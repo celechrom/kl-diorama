@@ -1,0 +1,49 @@
+{
+  "name": "Kuala Lumpur",
+  "slug": "kl",
+  "area": "City centre core: KLCC, Bukit Bintang, Bukit Nanas, Merdeka 118, Petaling Street, Dataran Merdeka, Masjid Jamek, KL Sentral edge",
+  "origin": {
+    "lon": 101.703,
+    "lat": 3.1505
+  },
+  "bbox": {
+    "west": 101.684,
+    "south": 3.133,
+    "east": 101.722,
+    "north": 3.168
+  },
+  "quantum_m": 0.5,
+  "utcOffsetHours": 8,
+  "timeZone": "Asia/Kuala_Lumpur",
+  "tzLabel": "MYT",
+  "data": {
+    "osm": "public/data/city.json.gz",
+    "dem": "public/data/city-dem.json",
+    "rawCache": ".cache/osm-tiles"
+  },
+  "tiles": {
+    "rows": 3,
+    "cols": 3
+  },
+  "overpass": [
+    "https://overpass-api.de/api/interpreter",
+    "https://lz4.overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter"
+  ],
+  "demGrid": {
+    "w": 43,
+    "h": 40
+  },
+  "start": {
+    "lon": 101.7116,
+    "lat": 3.1579,
+    "note": "Petronas Twin Towers (verify against OSM after fetch)"
+  },
+  "locale": "en-MY",
+  "features": {
+    "brandSigns": false,
+    "jakartaGrammars": false,
+    "transjakartaHaltes": false,
+    "_note": "JakSim Jakarta-only systems. Off for KL: they place Indonesian brands, Jakarta district rules and TransJakarta stops by coordinates."
+  }
+}

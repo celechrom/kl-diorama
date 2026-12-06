@@ -1,0 +1,102 @@
+# KL Diorama
+
+A real-time 3D architectural diorama of central Kuala Lumpur in the web browser.
+It uses real open data: OpenStreetMap for buildings, roads, rail, water and trees,
+and the Copernicus DEM for ground elevation.
+
+The engine is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by
+0xNihilist (MIT license). JakSim is a Jakarta diorama. KL Diorama keeps the
+engine and replaces the Jakarta data, landmarks and settings with Kuala Lumpur.
+
+## Status
+
+Version 0.1.0. Engine preparation is complete. The KL map data is not in the
+repository yet. You must fetch it before you can see Kuala Lumpur (see below).
+
+| Part | Status |
+| --- | --- |
+| City config (`city.config.json`) | Done |
+| OSM fetch and compile script (`scripts/fetch-city-osm.py`) | Done, not yet run on live data |
+| Elevation fetch script (`scripts/fetch-city-dem.mjs`) | Done, not yet run on live data |
+| Jakarta landmark modules | Removed from the boot sequence |
+| Indonesian shop brands, Jakarta district rules, TransJakarta stops | Turned off (`features` in `city.config.json`) |
+| Clock | MYT (UTC+8) |
+| Sun position | Real solar position for KL (latitude, longitude, date) |
+| Area labels | From OSM `place` nodes (no hand-placed coordinates) |
+| Page text | English (main controls). Some messages are still in Indonesian |
+| KL landmark models (Petronas, Merdeka 118, KL Tower, Sultan Abdul Samad) | Not started. OSM `building:part` massing shows until then |
+
+## Area
+
+City centre core, about 4.2 km × 3.9 km:
+
+- West: 101.6840° E, East: 101.7220° E
+- South: 3.1330° N, North: 3.1680° N
+- Origin (x = 0, z = 0): 101.7030° E, 3.1505° N
+
+This area includes KLCC, Bukit Bintang, Bukit Nanas and KL Tower,
+Merdeka 118, Petaling Street, Dataran Merdeka, Masjid Jamek, Masjid Negara
+and the edge of KL Sentral. To change the area, edit `bbox` and `origin` in
+`city.config.json`, then fetch the data again.
+
+## Coordinates
+
+- 1 unit = 1 metre.
+- `x = (lon − LON0) × KX` (+X = east)
+- `z = −(lat − LAT0) × KZ` (+Z = south)
+- `KX` and `KZ` are metres per degree on the WGS84 ellipsoid at the origin
+  latitude (KX ≈ 111152.3, KZ ≈ 110577.6 at 3.1505° N).
+
+## Get the data
+
+You need Python 3 and Node.js 22 or newer. The scripts connect to:
+
+- `overpass-api.de`, `lz4.overpass-api.de`, `overpass.kumi.systems` (OpenStreetMap)
+- `api.open-meteo.com` (Copernicus DEM GLO-90 elevation)
+
+```bash
+npm install
+npm run fetch:data      # elevation, then OSM (takes 2 to 5 minutes)
+npm run dev             # http://127.0.0.1:8098/
+```
+
+The OSM script keeps raw tiles in `.cache/osm-tiles/`. If a tile fails, run the
+script again. It continues from the cache.
+
+If you export OSM data yourself (for example, from overpass-turbo.eu as JSON),
+compile it with:
+
+```bash
+python3 scripts/fetch-city-osm.py --raw path/to/export.json
+```
+
+## Run
+
+```bash
+npm run dev       # development server
+npm run build     # compiles the world bakes, then builds to dist/
+npm run preview
+```
+
+Useful URL options: `?ll=101.7116,3.1579` (start at a longitude, latitude),
+`?cam=x,z,zoom,yaw`.
+
+## Data and licenses
+
+- Map data © OpenStreetMap contributors, ODbL 1.0.
+- Elevation: Copernicus DEM GLO-90 through the Open-Meteo Elevation API.
+- Ground textures: ambientCG (CC0). Audio: see `public/audio/CREDITS.md`.
+- Code: MIT. See `LICENSE`. JakSim engine © 0xNihilist.
+
+## Known work to do
+
+1. Fetch the live KL data and check landmark positions against OSM.
+2. Audit the hard-coded Jakarta coordinate rules in engine modules (about 250
+   rules, most in `trees-wind-bakes.js`, `osm-buildings.js`, `roads.js`,
+   `trains-peds-life.js`). They select Jakarta places by x/z position and can
+   change KL places at the same position.
+3. KL rail: LRT Kelana Jaya, Ampang/Sri Petaling, KL Monorail, MRT Kajang and
+   KTM liveries and stations.
+4. Bespoke KL landmark modules in `src/world/landmarks-kl/`.
+5. KL sounds (station announcements, street sound).
+6. Translate the remaining Indonesian UI messages.
