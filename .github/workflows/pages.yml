@@ -27,8 +27,12 @@ jobs:
       - name: Build (compiles world and parcel packs first)
         run: npm run build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          # Custom domain: set the repository variable CUSTOM_DOMAIN (e.g. dioramai.my); the site then lives at the domain root.
+          VITE_BASE: ${{ vars.CUSTOM_DOMAIN != '' && '/' || format('/{0}/', github.event.repository.name) }}
           VITE_STATIC_HOST: '1'
+      - name: CNAME for the custom domain
+        if: ${{ vars.CUSTOM_DOMAIN != '' }}
+        run: echo "${{ vars.CUSTOM_DOMAIN }}" > dist/CNAME
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
