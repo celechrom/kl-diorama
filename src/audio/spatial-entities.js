@@ -1168,7 +1168,9 @@ export function createSpatialEntities(ac, ambience, buses, frustum, director, ct
   // ==================== 6. HIGH-DYNAMIC-RANGE 6-ARCHETYPE CAMERA-TRACKED 3D HRTF THUNDER ENGINE ====================
   // 6 peak-normalized procedural thunder buffers (2 Close Whip-Crack/Boom, 2 Mid Canyon Roll, 2 Distant Deep Anvil):
   // Normalization guarantees calibrated dBFS loudness so close bolts shake the chest and far bolts roll softly!
-  const thunderBufs = (() => {
+  /* KL Diorama: thunder buffers are synthesised on the first strike, not at boot (was ~5 s of CPU in the headless test) */
+  let _thunderBufs = null;
+  const getThunderBufs = () => (_thunderBufs ||= (() => {
     const sr = ac.sampleRate;
     const specs = [
       // 0: Close violent whip-crack + double skyscraper-canyon rebound
@@ -1219,7 +1221,7 @@ export function createSpatialEntities(ac, ambience, buses, frustum, director, ct
       }
       return buf;
     });
-  })();
+  })());
 
   // 6 dedicated camera-tracked 3D HRTF thunder slots with priority preemption (NEVER drops a close superbolt!)
   const thunderSlots = Array.from({ length: 6 }, () => {
@@ -1282,7 +1284,7 @@ export function createSpatialEntities(ac, ambience, buses, frustum, director, ct
       : (isMid && (hasBolt || cls >= 1))
       ? (thunderMidBag.next() ?? 2)
       : (thunderFarBag.next() ?? 4);
-    const tBuf = thunderBufs[bufIdx];
+    const tBuf = getThunderBufs()[bufIdx];
     const dur = clamp(tBuf.duration * lerp(0.86, 1.0, clamp(dist3D / 1800, 0, 1)), 3.2, tBuf.duration - 0.04);
 
     slot.active = true;

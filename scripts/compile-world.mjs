@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { pdFilter } from '../src/core/jkbk-format.js';
 import crypto from 'node:crypto';
 import { compileCityBakes } from './world-compiler/city-bakes.mjs';
 import { compileOsmBuildingTiles } from './world-compiler/bldg-tiles.mjs';
@@ -138,10 +139,11 @@ function bakePbrTextures() {
     return [nx, ny, hn, fn];
   });
 
+  /* KL Diorama: 'pd' delta filter per plane (manifest pbr.filter) -> about 2.3x smaller gzip */
   const combined = new Uint8Array(wall.length + tile.length + water.length);
-  combined.set(wall, 0);
-  combined.set(tile, wall.length);
-  combined.set(water, wall.length + tile.length);
+  combined.set(pdFilter(wall, 512, 512), 0);
+  combined.set(pdFilter(tile, 256, 256), wall.length);
+  combined.set(pdFilter(water, 256, 256), wall.length + tile.length);
   const gz = zlib.gzipSync(combined, { level: 9 });
   fs.writeFileSync(path.join(OUT_DIR, 'pbr-bakes.bin.gz'), gz);
   console.log(`[compile-world] pbr-bakes.bin.gz: ${(gz.length / 1024).toFixed(1)} KB (${Math.round(performance.now() - t0)} ms)`);
@@ -306,7 +308,7 @@ fs.writeFileSync(MANIFEST_PATH, JSON.stringify({
   ts: windMeta.ts,
   slab: RAW[0].slab,
   wind: { gw: windMeta.gw, gh: windMeta.gh, nd: windMeta.nd, scale: 1.75 },
-  pbr: { wall: 512, tile: 256, water: 256 },
+  pbr: { wall: 512, tile: 256, water: 256, filter: 'pd' },
   cityBakes: cityBakesMeta,
   bldgTiles: bldgTilesMeta,
 }, null, 2));

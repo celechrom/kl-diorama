@@ -136,32 +136,22 @@ export async function loadParcelAssets(baseUrl = './') {
     const meta = await metaRes.json();
     if (!meta || meta.version !== PARCEL_VERSION || !meta.parcels || !meta.siteTrim) return null;
 
-    const [pBuf, tBuf] = await Promise.all([
-      fetchGunzip(`${base}compiled/parcels.bin.gz`),
-      fetchGunzip(`${base}compiled/site-trim.bin.gz`),
-    ]);
-
+    /* KL Diorama: parcels load at boot (small); the 1.5 MB site-trim sheet loads on demand (close-up facades) */
+    const pBuf = await fetchGunzip(`${base}compiled/parcels.bin.gz`);
     const store = new ParcelStore(pBuf, meta.parcels.count, meta.parcels.stride || PARCEL_STRIDE);
     const W = meta.siteTrim.w || meta.siteTrim.size || 512;
     const H = meta.siteTrim.h || meta.siteTrim.size || 512;
     const planeLen = W * H * 4;
-    const trimBytes = new Uint8Array(tBuf);
-    if (trimBytes.byteLength !== planeLen * 2) {
-      throw new Error(`Invalid site-trim size: ${trimBytes.byteLength}`);
-    }
-    return {
-      meta,
-      store,
-      siteTrim: {
-        w: W,
-        h: H,
-        cols: meta.siteTrim.cols || 2,
-        rows: meta.siteTrim.rows || 2,
-        size: W,
-        albedo: trimBytes.subarray(0, planeLen),
-        pbr: trimBytes.subarray(planeLen, planeLen * 2),
-      },
-    };
+    let _trimP = null;
+    const loadSiteTrim = () => (_trimP ||= fetchGunzip(`${base}compiled/site-trim.bin.gz`).then(tBuf => {
+      const trimBytes = new Uint8Array(tBuf);
+      if (trimBytes.byteLength !== planeLen * 2) throw new Error(`Invalid site-trim size: ${trimBytes.byteLength}`);
+      return {
+        w: W, h: H, cols: meta.siteTrim.cols || 2, rows: meta.siteTrim.rows || 2, size: W,
+        albedo: trimBytes.subarray(0, planeLen), pbr: trimBytes.subarray(planeLen, planeLen * 2),
+      };
+    }).catch(err => { console.warn('[parcel-loader] site-trim:', err?.message || err); return null; }));
+    return { meta, store, loadSiteTrim };
   } catch (err) {
     console.warn('[JakSim parcel-loader] Fallback to runtime parcel inference:', err?.message || err);
     return null;

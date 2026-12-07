@@ -24,7 +24,11 @@ const jaksimBannerPlugin = {
   },
 };
 
+/* Build id for caches (geometry cache, service worker): the git commit in CI, else 'dev' (caches off) */
+const KL_BUILD_ID = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 12) : (process.env.KL_BUILD_ID || 'dev');
+
 export default defineConfig({
+  define: { __KL_BUILD_ID__: JSON.stringify(KL_BUILD_ID) },
   /* GitHub Pages builds set VITE_BASE=/kl-diorama/ (see .github/workflows/pages.yml) */
   base: process.env.VITE_BASE || '/',
   publicDir: 'public',

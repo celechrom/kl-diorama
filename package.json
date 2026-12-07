@@ -18,7 +18,9 @@
     "check": "npm test && npm run audit:perf && npm run build",
     "fetch:osm": "python3 scripts/fetch-city-osm.py",
     "fetch:dem": "node scripts/fetch-city-dem.mjs",
-    "fetch:data": "npm run fetch:dem && npm run fetch:osm"
+    "fetch:data": "npm run fetch:dem && npm run fetch:osm",
+    "make:poster": "node scripts/make-poster.mjs",
+    "make:assets": "python3 scripts/make-kl-assets.py"
   },
   "dependencies": {
     "motion": "12.43.0",

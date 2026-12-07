@@ -11,6 +11,33 @@ export const JKBK_VERSION = 1;
 export const JKBK_HEADER_BYTES = 16;
 export const JKBK_CREATOR = '0xNihilist';
 
+
+/* KL Diorama: optional 'pd' filter (planar split + left/up byte delta, like a PNG Sub filter per channel plane).
+   Smooth raster maps then gzip about 2x smaller. Encoder: encodeJKBK(entries, { filter: name => bool }). */
+export function pdFilter(u8, w, h) {
+  const n = w * h, bpp = u8.length / n, out = new Uint8Array(u8.length);
+  let o = 0;
+  for (let c = 0; c < bpp; c++) {
+    for (let i = 0; i < n; i++) {
+      const v = u8[i * bpp + c];
+      const left = (i % w) ? u8[(i - 1) * bpp + c] : (i >= w ? u8[(i - w) * bpp + c] : 0);
+      out[o++] = (v - left) & 255;
+    }
+  }
+  return out;
+}
+export function pdUnfilter(src, w, h) {
+  const n = w * h, bpp = src.length / n, rec = new Uint8Array(src.length);
+  let o = 0;
+  for (let c = 0; c < bpp; c++) {
+    for (let i = 0; i < n; i++) {
+      const left = (i % w) ? rec[(i - 1) * bpp + c] : (i >= w ? rec[(i - w) * bpp + c] : 0);
+      rec[i * bpp + c] = (src[o++] + left) & 255;
+    }
+  }
+  return rec;
+}
+
 function align4(n) {
   return (n + 3) & ~3;
 }
@@ -19,15 +46,18 @@ function align4(n) {
  * Pack named typed-array raster maps into one binary JKBK v1 Uint8Array.
  * @param {Array<{name:string, w:number, h:number, format:'r8'|'rgba8'|'rgba16f', data:Uint8Array|Uint16Array, extra?:object}>} entries
  */
-export function encodeJKBK(entries) {
+export function encodeJKBK(entries, opts = {}) {
   const metaList = [];
   const rawChunks = [];
   let cursor = 0;
 
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
-    const u8 = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
+    let u8 = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
+    const useF = typeof opts.filter === 'function' ? !!opts.filter(e.name) : !!opts.filter;
+    if (useF && e.w > 0 && e.h > 0 && u8.length % (e.w * e.h) === 0) u8 = pdFilter(u8, e.w, e.h);
     metaList.push({
+      filter: useF ? 'pd' : undefined,
       name: e.name,
       w: e.w | 0,
       h: e.h | 0,
@@ -91,14 +121,15 @@ export function decodeJKBK(arrayBuffer) {
       throw new Error(`JKBK entry '${m.name}' out of bounds`);
     }
     let data;
+    const rawBytes = m.filter === 'pd' ? pdUnfilter(new Uint8Array(arrayBuffer, start, m.byteLength), m.w, m.h) : null;
     if (m.format === 'rgba16f') {
       const buf = new ArrayBuffer(m.byteLength);
-      new Uint8Array(buf).set(new Uint8Array(arrayBuffer, start, m.byteLength));
+      new Uint8Array(buf).set(rawBytes || new Uint8Array(arrayBuffer, start, m.byteLength));
       data = new Uint16Array(buf);
       transfer.push(buf);
     } else {
-      const copy = new Uint8Array(m.byteLength);
-      copy.set(new Uint8Array(arrayBuffer, start, m.byteLength));
+      const copy = rawBytes || new Uint8Array(m.byteLength);
+      if (!rawBytes) copy.set(new Uint8Array(arrayBuffer, start, m.byteLength));
       data = copy;
       transfer.push(copy.buffer);
     }

@@ -1759,7 +1759,7 @@ const NVAR = 3, TGROUPS = [], TREE_TILES = [], TREE_FAR_CITY = [], TREE_TILE_SZ 
   const getTreeGeo = (S, sp, va, lod) => {
     const gk = sp + ':' + va + ':' + lod;
     let g = geoCache.get(gk);
-    if (!g) { g = genTree(S, sp * 101 + va * 13 + 1, lod); geoCache.set(gk, g); }
+    if (!g) { g = ctx.geomCache ? (o => ({ wood: o.wood, leaf: o.leaf || null }))(ctx.geomCache.memoObj('tree.' + gk, () => genTree(S, sp * 101 + va * 13 + 1, lod))) : genTree(S, sp * 101 + va * 13 + 1, lod); geoCache.set(gk, g); }
     return g;
   };
   const _mTmp = new THREE.Matrix4(), _cTmp = new THREE.Color();

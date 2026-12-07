@@ -1,4 +1,5 @@
 import { decodeJKST } from './jkst-format.js';
+import { pdUnfilter } from './jkbk-format.js';
 import { decodeJKBK } from './jkbk-format.js';
 
 async function fetchGunzipArrayBuffer(url) {
@@ -107,7 +108,14 @@ export async function loadPrebakedAssets(baseUrl = './', pool = null) {
     const loadSurfHeight = () => (_surfP ||= hasCityBakes
       ? decodeJkbk(`${base}compiled/surf-height.bin.gz`).catch(() => null)
       : Promise.resolve(null));
-    const pbrBytes = new Uint8Array(pbrBuf);
+    let pbrBytes = new Uint8Array(pbrBuf);
+    if (manifest.pbr?.filter === 'pd') {
+      const wl = 512 * 512 * 4, tl = 256 * 256 * 4, out = new Uint8Array(pbrBytes.length);
+      out.set(pdUnfilter(pbrBytes.subarray(0, wl), 512, 512), 0);
+      out.set(pdUnfilter(pbrBytes.subarray(wl, wl + tl), 256, 256), wl);
+      out.set(pdUnfilter(pbrBytes.subarray(wl + tl), 256, 256), wl + tl);
+      pbrBytes = out;
+    }
     const windBytes = new Uint8Array(windBuf);
 
     const wallLen = 512 * 512 * 4;

@@ -264,7 +264,8 @@ export function initLiveLayer(ctx) {
   }
 
   /* ---------- polling (paused while the tab is hidden) ---------- */
-  const loop = (fn, s) => { let busy = false; const run = async () => { if (busy || document.hidden || !ctx.state.LIVE_ON) return; busy = true; try { await fn(); } finally { busy = false; } }; run(); return setInterval(run, s * 1000); };
+  /* KL Diorama: the first live fetch waits 4 s after the city shows (it is not needed for the first view) */
+  const loop = (fn, s) => { let busy = false; const run = async () => { if (busy || document.hidden || !ctx.state.LIVE_ON) return; busy = true; try { await fn(); } finally { busy = false; } }; setTimeout(run, 4000); return setInterval(run, s * 1000); };
   setInterval(drawRadar, 1000);
   loop(pollFlights, LIVE.flights.intervalS);
   loop(pollBuses, LIVE.buses.intervalS);

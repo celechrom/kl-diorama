@@ -375,8 +375,9 @@ export function initAudio(ctx) {
   window.addEventListener('keydown', onUserGesture, { capture: true, passive: true });
   window.addEventListener('touchstart', onUserGesture, { capture: true, passive: true });
   window.addEventListener('wheel', onUserGesture, { capture: true, passive: true });
-  // Pre-warm audio DSP graph + AudioWorklet + core samples immediately on Stage-0 boot (0 ms unlock wait!)
-  if (!muted && !document.hidden) ensureStarted();
+  /* KL Diorama: no pre-warm at boot (it built the whole sound graph and fetched samples before the city showed).
+     Sound starts on the first user gesture (click, tap, key, wheel). ?audioWarm=1 restores the pre-warm. */
+  if (!muted && !document.hidden && /[?&]audioWarm=1/.test(location.search)) ensureStarted();
 
   document.addEventListener('visibilitychange', () => {
     reconcileAudioState();

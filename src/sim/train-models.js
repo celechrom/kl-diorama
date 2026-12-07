@@ -15,7 +15,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  *    fluted stainless corrugation ribs, and multi-part cast-steel bogies (axleboxes, coil springs,
  *    air-spring bolsters, brake discs, yaw dampers, and LRT 750V DC third-rail collector shoes).
  *  - Official vector brand decals & fleet number plates loaded cleanly from
- *    `public/logos/rail-brand-atlas.png` (2048x1024, 4x4 grid).
+ *    `public/logos/rail-brand-atlas.webp` (2048x1024, 4x4 grid).
  */
 export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP, kl = false }) {
   /* =====================================================================
@@ -29,7 +29,7 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP, kl = fa
   const baseUrl = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL)
     ? import.meta.env.BASE_URL
     : './';
-  const railLogoTex = new THREE.TextureLoader().load(`${baseUrl.replace(/\/?$/, '/')}logos/rail-brand-atlas.png`);
+  const railLogoTex = new THREE.TextureLoader().load(`${baseUrl.replace(/\/?$/, '/')}logos/rail-brand-atlas.webp`);
   railLogoTex.colorSpace = THREE.SRGBColorSpace;
   railLogoTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   railLogoTex.needsUpdate = true;

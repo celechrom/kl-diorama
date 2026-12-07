@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * Fleet Livery & Decal System (KL Diorama: rows redrawn as plain KL liveries by scripts/make-kl-assets.py;
  * the row list below is the original JakSim order, which the KL atlas keeps by vehicle type)
  *
- * Uses ONE shared 2048x2688 official vector atlas (`public/logos/fleet-livery-atlas.png`,
+ * Uses ONE shared 2048x2688 official vector atlas (`public/logos/fleet-livery-atlas.webp`,
  * 21 authentic Indonesian fleet rows x 128px) and ONE shared PBR material (`fleetLivery`)
  * with per-instance row selection (`aFleetRow`) so thousands of moving Jakarta vehicles
  * display verified real logos & wraps at minimal draw-call & GPU cost:
@@ -275,7 +275,7 @@ export function createFleetLiverySystem(ctx, capacities, slabClip) {
   const baseUrl = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL)
     ? import.meta.env.BASE_URL
     : './';
-  const albedoTex = new THREE.TextureLoader().load(`${baseUrl.replace(/\/?$/, '/')}logos/fleet-livery-atlas.png`);
+  const albedoTex = new THREE.TextureLoader().load(`${baseUrl.replace(/\/?$/, '/')}logos/fleet-livery-atlas.webp`);
   albedoTex.colorSpace = THREE.SRGBColorSpace;
   albedoTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   albedoTex.needsUpdate = true;

@@ -1458,13 +1458,42 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
      2) 'dki' (JPO Revitalisasi DKI Thamrin/Sudirman/Merdeka/Senen/S.Parman): dek kayu conwood hangat + rusuk portal parametrik putih-perunggu + skylight + LED emas malam;
      3) 'std' (JPO Arteri Standar): rangka truss baja galvanis matte + atap polikarbonat netral lembut! */
   if (JPOSEG.length) {
-    const G = [], GLED = [], GCAN = [], M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Yv = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1);
-    const pushTo = (arr, g, col, ang, cx, cy, cz, rx = 0, rz = 0, ly = 0, lz = 0) => {
-      g.deleteAttribute('uv'); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(0, ly, lz);
-      Q.setFromAxisAngle(Yv, ang); M4.compose(P.set(cx, cy, cz), Q, S1); g.applyMatrix4(M4);
-      arr.push(colorize(g.toNonIndexed(), () => col));
+    /* footbridges: merged geometry kept in the geometry cache (deploy file / browser) */
+    const JPO = ctx.geomCache ? ctx.geomCache.memoObj('roads.jpo', () => buildJPO()) : buildJPO();
+    function buildJPO() {
+    /* Fast indexed box writer (same transform order as BoxGeometry -> rotateX -> rotateZ -> translate(0, ly, lz) ->
+       yaw about Y -> translate(cx, cy, cz)); 24 vertices + 36 indices per box, no temporary geometries. */
+    const mkB = () => ({ P: new GF32(1 << 16), N: new GF32(1 << 16), C: new GF32(1 << 16), I: [], n: 0 });
+    const G = mkB(), GLED = mkB(), GCAN = mkB(), _sc = new THREE.Color();
+    const FACES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(n => {
+      const ax = n.findIndex(v => v !== 0), u = (ax + 1) % 3, v = (ax + 2) % 3, cs = [];
+      for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const c = [0, 0, 0]; c[ax] = n[ax]; c[u] = su; c[v] = sv; cs.push(c); }
+      const e1 = cs[1].map((x, i) => x - cs[0][i]), e2 = cs[2].map((x, i) => x - cs[0][i]);
+      const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0) cs.reverse();
+      return { n, cs };
+    });
+    const box = (w, h, d, ly, lz, col, ang, cx, cy, cz, B = G, rx = 0, rz = 0) => {
+      _sc.setRGB(col[0], col[1], col[2], THREE.SRGBColorSpace);
+      const cX = Math.cos(rx), sX = Math.sin(rx), cZ = Math.cos(rz), sZ = Math.sin(rz), cY = Math.cos(ang), sY = Math.sin(ang);
+      const tf = (x, y, z, isN) => {
+        let y1 = y * cX - z * sX, z1 = y * sX + z * cX, x1 = x;              // rotateX
+        const x2 = x1 * cZ - y1 * sZ, y2 = x1 * sZ + y1 * cZ;               // rotateZ
+        let x3 = x2, y3 = y2, z3 = z1;
+        if (!isN) { y3 += ly; z3 += lz; }                                    // translate(0, ly, lz)
+        const x4 = x3 * cY + z3 * sY, z4 = -x3 * sY + z3 * cY;              // yaw about Y
+        return isN ? [x4, y3, z4] : [x4 + cx, y3 + cy, z4 + cz];
+      };
+      for (const F of FACES) {
+        const nn = tf(F.n[0], F.n[1], F.n[2], true), b0 = B.n;
+        for (const c of F.cs) {
+          const p = tf(c[0] * w / 2, c[1] * h / 2, c[2] * d / 2, false);
+          B.P.push(p[0], p[1], p[2]); B.N.push(nn[0], nn[1], nn[2]); B.C.push(_sc.r, _sc.g, _sc.b);
+        }
+        B.I.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3); B.n += 4;
+      }
     };
-    const box = (w, h, d, ly, lz, col, ang, cx, cy, cz, arr = G, rx = 0, rz = 0) => pushTo(arr, new THREE.BoxGeometry(w, h, d), col, ang, cx, cy, cz, rx, rz, ly, lz);
+    const RIBK = JKT ? 1 : 1.6; // KL covered walkways: wider frame bays (PROPOSED), fewer boxes
     const STL = [0.24, 0.27, 0.31], DKSTL = [0.18, 0.20, 0.23], WHT = [0.90, 0.90, 0.89], CRM = [0.93, 0.91, 0.87];
     const GRY = [0.56, 0.58, 0.60], SILV = [0.74, 0.76, 0.78], TEAK = [0.54, 0.37, 0.22], BRZ = [0.74, 0.48, 0.26];
     const CAN_STD = [0.68, 0.75, 0.80], CAN_SMK = [0.24, 0.29, 0.34], CAN_CLR = [0.76, 0.83, 0.86];
@@ -1492,7 +1521,7 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
         box(l + 0.44, 0.10, W + 0.96, 2.90, 0, WHT, ang, cx, cy, cz);
         box(l + 0.46, 0.10, W + 1.02, 3.00, 0, GRY, ang, cx, cy, cz);
         box(l + 0.18, 0.06, 0.18, 2.82, 0, LED_WHT, ang, cx, cy, cz, GLED);
-        const nRib = Math.max(2, Math.round(l / 3.6));
+        const nRib = Math.max(2, Math.round(l / (3.6 * RIBK)));
         for (let i = 0; i <= nRib; i++) {
           const f = i / nRib, rx2 = a[0] + dx * f, rz2 = a[1] + dz * f, ry2 = ya + (yb - ya) * f;
           for (const sd of [-1, 1]) box(0.14, 2.92, 0.14, 1.44, sd * (W / 2 + 0.04), STL, ang, rx2, ry2, rz2);
@@ -1515,7 +1544,7 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
         box(l + 0.38, 0.10, 0.20, 3.10, 0, DKSTL, ang, cx, cy, cz);
         box(l + 0.20, 0.06, 0.14, 2.98, 0, LED_GOLD, ang, cx, cy, cz, GLED);
         /* rusuk cincin portal parametrik bergaya JPO GBK/Senen tiap 2.5 m */
-        const nRib = Math.max(2, Math.round(l / 2.5));
+        const nRib = Math.max(2, Math.round(l / (2.5 * RIBK)));
         for (let i = 0; i <= nRib; i++) {
           const f = i / nRib, rx2 = a[0] + dx * f, rz2 = a[1] + dz * f, ry2 = ya + (yb - ya) * f;
           const ribCol = i % 3 === 0 ? BRZ : CRM;
@@ -1539,7 +1568,7 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
         }
         box(l + 0.44, 0.14, 0.18, 3.10, 0, STL, ang, cx, cy, cz);
         box(l + 0.2, 0.07, 0.14, 2.95, 0, LED_GOLD, ang, cx, cy, cz, GLED);
-        const nRib = Math.max(2, Math.round(l / 3.2));
+        const nRib = Math.max(2, Math.round(l / (3.2 * RIBK)));
         for (let i = 0; i <= nRib; i++) {
           const f = i / nRib, rx2 = a[0] + dx * f, rz2 = a[1] + dz * f, ry2 = ya + (yb - ya) * f;
           for (const sd of [-1, 1]) {
@@ -1553,9 +1582,24 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
         }
       }
     }
+    const toGeo = B => {
+      if (!B.n) return null;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(B.P.array().slice(), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(B.N.array().slice(), 3));
+      g.setAttribute('color', new THREE.BufferAttribute(B.C.array().slice(), 3));
+      g.setIndex(new THREE.BufferAttribute(B.n > 65535 ? Uint32Array.from(B.I) : Uint16Array.from(B.I), 1));
+      return g;
+    };
+    const out = {};
+    if (G.n) out.G = toGeo(G);
+    if (GCAN.n) out.GCAN = toGeo(GCAN);
+    if (GLED.n) out.GLED = toGeo(GLED);
+    return out;
+    }
     const jpoMat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0.38 }), 'jpo');
-    const m = new THREE.Mesh(mergeGeometries(G), jpoMat); m.castShadow = m.receiveShadow = true; scene.add(m);
-    if (GCAN.length) {
+    if (JPO.G) { const m = new THREE.Mesh(JPO.G, jpoMat); m.castShadow = m.receiveShadow = true; scene.add(m); }
+    if (JPO.GCAN) {
       const canMat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.14, transparent: true, opacity: 0.56, depthWrite: false, side: THREE.DoubleSide }), 'jpoCan', sh => {
         sh.fragmentShader = rep(sh.fragmentShader, '#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           {
@@ -1566,12 +1610,12 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
             totalEmissiveRadiance += _jSky * _jFr * 0.36;
           }`);
       });
-      const mc = new THREE.Mesh(mergeGeometries(GCAN), canMat); mc.castShadow = true; mc.receiveShadow = true; scene.add(mc);
+      const mc = new THREE.Mesh(JPO.GCAN, canMat); mc.castShadow = true; mc.receiveShadow = true; scene.add(mc);
     }
-    if (GLED.length) {
+    if (JPO.GLED) {
       const ledMat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, emissive: 0xffffff, emissiveIntensity: 0.02 }), 'jpoLed', sh => {
         sh.fragmentShader = rep(sh.fragmentShader, '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (0.04 + 2.35 * smoothstep(0.05, 0.65, uNight));'); });
-      scene.add(new THREE.Mesh(mergeGeometries(GLED), ledMat));
+      scene.add(new THREE.Mesh(JPO.GLED, ledMat));
     }
   }
 }

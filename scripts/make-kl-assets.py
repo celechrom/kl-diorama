@@ -25,6 +25,12 @@ FC = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf"
 FR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
 
+def save_both(im, path_png):
+    """Write the PNG (source) and a lossless WebP copy (what the app loads, about 2-3x smaller)."""
+    im.save(path_png, optimize=True)
+    im.save(path_png[:-4] + ".webp", "WEBP", lossless=True, method=6)
+
+
 def font(path, px):
     return ImageFont.truetype(path, px)
 
@@ -119,7 +125,7 @@ def make_fleet():
             text_fit(d, ((R0 + R1) / 2, y0 + 40), R1 - R0 - 30, rtxt, FB, 46, ink, anchor="mm")
         if pl:
             plate(d, (R0 + R1) / 2 + (60 if rstyle == "hazard" else 0), y0 + 96, pl, 36)
-    im.save(os.path.join(LOGOS, "fleet-livery-atlas.png"), optimize=True)
+    save_both(im, os.path.join(LOGOS, "fleet-livery-atlas.png"))
 
 
 # ---------------------------------------------------------------- city bus atlas
@@ -177,8 +183,8 @@ def make_bus():
         text_fit(sd, (RH / 2, 74), RH - 20, title, FB, 40, acc, anchor="mm")
         alb.paste(strip.rotate(90, expand=True), (1792, y0))
         d.rectangle([1968, y0, 2047, y1], fill=band)
-    alb.save(os.path.join(LOGOS, "tj-bus-albedo.png"), optimize=True)
-    emi.save(os.path.join(LOGOS, "tj-bus-emissive.png"), optimize=True)
+    save_both(alb, os.path.join(LOGOS, "tj-bus-albedo.png"))
+    save_both(emi, os.path.join(LOGOS, "tj-bus-emissive.png"))
 
 
 # ---------------------------------------------------------------- aviation atlas (4 x 4 cells, 512 x 256)
@@ -222,7 +228,7 @@ def make_aviation():
     cell_text(1, 2, "PENYELAMAT", (20, 42, 72), 64)
     # Malaysian flag in the flag cell
     im.paste(malaysia_flag(360, 180), (3 * 512 + 76, 3 * 256 + 38))
-    im.save(os.path.join(LOGOS, "aviation-brand-atlas.png"), optimize=True)
+    save_both(im, os.path.join(LOGOS, "aviation-brand-atlas.png"))
 
 
 def make_rail():

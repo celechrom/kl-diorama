@@ -10,7 +10,7 @@
 <style id="boot">
 /* critical: tampil benar sebelum main.css siap, tanpa kedip putih / elemen mentah */
 html,body{margin:0;height:100%;background:#10120f;color-scheme:dark;overflow:hidden}
-#loader{position:fixed;inset:0;z-index:9;background:#10120f}
+#loader{position:fixed;inset:0;z-index:9;background:#10120f}#loader::before{content:'';position:absolute;inset:0;background:#10120f url(/poster.jpg) center/cover no-repeat;filter:saturate(.92) brightness(.9);opacity:1;transition:opacity .6s}#loader::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(16,18,15,.15) 0,rgba(16,18,15,.55) 70%)}#loader #lmap{opacity:.28}#loader .lcap{z-index:2}
 html:not(.css-ok) body>:not(#loader){visibility:hidden}
 html:not(.css-ok) #loader>*{visibility:hidden}
 #loader .lcap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -18,6 +18,7 @@ html:not(.fonts-ok) #loader .lcap{opacity:0;transition:none}
 html:not(.css-ok) #loader *{transition:none!important;animation:none!important}
 </style>
 <title>KL Diorama | Kuala Lumpur 3D</title>
+<link rel="preload" as="image" href="/poster.jpg" fetchpriority="high">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="shortcut icon" href="/favicon.ico">

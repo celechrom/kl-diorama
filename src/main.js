@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CITY } from './config/city.js';
+import { createGeomCache } from './core/geom-cache.js';
 import './styles/main.css';
 
 /* Runtime creator signature (0xNihilist) */
@@ -131,6 +132,9 @@ async function boot() {
     _detailOn = true; ctx.state.detailOn = true;
     for (const fn of _detailQ.splice(0)) Promise.resolve().then(fn).catch(e => console.error('[detail]', e));
   };
+  /* geometry cache (deploy file or browser IndexedDB); fetched in parallel with the city data */
+  ctx.geomCache = createGeomCache({ base: import.meta.env?.BASE_URL || './', buildId: typeof __KL_BUILD_ID__ !== 'undefined' ? __KL_BUILD_ID__ : 'dev' });
+  window.__klGeomCache = ctx.geomCache;
   await step('dom', () => initDom(ctx));
   ctx.tileDecodePool = createTileDecodePool(2);
   ctx.resources.createScope('core').trackCleanup(() => ctx.tileDecodePool?.dispose?.());
@@ -143,6 +147,7 @@ async function boot() {
   await step('buildingMat', () => initBuildingMat(ctx));
   await step('facadeModules', () => initFacadeModules(ctx));
   await step('ground', () => initGround(ctx));
+  await step('geomCache', () => ctx.geomCache.ready);
   await step('roads', () => initRoads(ctx));
   await step('osmBuildings', () => initOsmBuildings(ctx));
   await step('landmarkToolkit', () => initLandmarkToolkit(ctx));
@@ -166,6 +171,16 @@ async function boot() {
   await step('frameLoop', () => initFrameLoop(ctx));
 
   const totalMs = Math.round(performance.now() - _tBoot0);
+  /* service worker: repeat visits read the static files from the browser (not in dev builds) */
+  try {
+    const bid = typeof __KL_BUILD_ID__ !== 'undefined' ? __KL_BUILD_ID__ : 'dev';
+    if ('serviceWorker' in navigator && !bid.startsWith('dev') && !/[?&]sw=0/.test(location.search)) {
+      const base = import.meta.env?.BASE_URL || '/';
+      setTimeout(() => navigator.serviceWorker.register(`${base}sw.js?v=${bid}`, { scope: base }).catch(() => {}), 3000);
+    }
+  } catch (e) { /* no service worker */ }
+  /* save the geometry built in this visit for the next visit (idle, after the first view) */
+  setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => ctx.geomCache.persist().then(ok => { window.__klGeomPersisted = ok; }), { timeout: 5000 }), 6000);
   window.__bootProfile = {
     totalMs,
     hydratedMs: null,
@@ -179,6 +194,8 @@ async function boot() {
   // Stage 1: Budgeted post-reveal hydration (yields between modules so user can pan/zoom immediately)
   const yieldFrame = () => new Promise(r => requestAnimationFrame(r));
   const stage1Tasks = [
+    /* KL Diorama: close-up building detail (facade modules + zoom streamer). JakSim started it from a Jakarta landmark. */
+    ['facadeModules', () => ctx.buildModules?.(ctx.MODB)],
     ...CITY_LANDMARKS_STAGE1.map((init, i) => [`cityLandmark${i}`, () => init(ctx)]),
     ['lmkFlushStage1', () => {
       if (ctx.LMK?.bins?.size) ctx.LMK.flush();

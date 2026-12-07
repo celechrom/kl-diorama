@@ -4,8 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 /**
  * TransJakarta Real Official Vector Fleet Livery, Route LED Matrix & Dwell Lighting System
  *
- * Uses ONE shared 2048x1536 official baked vector atlas (`public/logos/tj-bus-albedo.png` &
- * `tj-bus-emissive.png`) rasterized from verified Wikimedia Commons `TransJakarta_Logo.svg`
+ * Uses ONE shared 2048x1536 official baked vector atlas (`public/logos/tj-bus-albedo.webp` &
+ * `tj-bus-emissive.webp`) rasterized from verified Wikimedia Commons `TransJakarta_Logo.svg`
  * & `JakLingko.svg` across 6 authentic Jakarta BRT fleet liveries:
  *   Row 0: Classic Royal Blue-White Articulated BRT (Koridor 1 BLOK M - KOTA, Scania K320IA)
  *   Row 1: EV Bus Listrik Electric Blue-White (Koridor 2 PULOGADUNG - MONAS, Zhongtong EV)
@@ -122,12 +122,12 @@ export function createTransJakartaLiverySystem(ctx, maxBuses, slabClip) {
     : './';
   const loader = new THREE.TextureLoader();
   const maxAniso = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 8;
-  const albedoTex = loader.load(`${baseUrl.replace(/\/?$/, '/')}logos/tj-bus-albedo.png`);
+  const albedoTex = loader.load(`${baseUrl.replace(/\/?$/, '/')}logos/tj-bus-albedo.webp`);
   albedoTex.colorSpace = THREE.SRGBColorSpace;
   albedoTex.anisotropy = maxAniso;
   albedoTex.needsUpdate = true;
 
-  const emissiveTex = loader.load(`${baseUrl.replace(/\/?$/, '/')}logos/tj-bus-emissive.png`);
+  const emissiveTex = loader.load(`${baseUrl.replace(/\/?$/, '/')}logos/tj-bus-emissive.webp`);
   emissiveTex.anisotropy = Math.min(4, maxAniso);
   emissiveTex.needsUpdate = true;
 

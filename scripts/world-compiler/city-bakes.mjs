@@ -878,8 +878,9 @@ export function compileCityBakes(RAW, outDir) {
     surfEntries.push({ name: 'height', w: surfRes.HX, h: surfRes.HZ, format: 'rgba16f', data: surfRes.hData, extra: { g4: 4 } });
   }
 
-  const coreGz = zlib.gzipSync(encodeJKBK(coreEntries), { level: 7 });
-  const surfGz = zlib.gzipSync(encodeJKBK(surfEntries), { level: 6 });
+  /* KL Diorama: 'pd' delta filter halves these packs (greenBlur is smaller unfiltered); gzip level 9 */
+  const coreGz = zlib.gzipSync(encodeJKBK(coreEntries, { filter: n => n !== 'greenBlur' }), { level: 9 });
+  const surfGz = zlib.gzipSync(encodeJKBK(surfEntries, { filter: true }), { level: 9 });
   fs.writeFileSync(path.join(outDir, 'core-bakes.bin.gz'), coreGz);
   fs.writeFileSync(path.join(outDir, 'surf-height.bin.gz'), surfGz);
   const ms = Math.round(performance.now() - t0);

@@ -220,7 +220,7 @@ export function initAviation(ctx, { cloudU, CLOUD_OVL_U }) {
     const im = new Image();
     im.crossOrigin = 'anonymous';
     im.onload = () => { _avBrandImg = im; for (const fn of _avBrandCbs) fn(im); _avBrandCbs.length = 0; };
-    im.src = `${_avBase.replace(/\/?$/, '/')}logos/aviation-brand-atlas.png`;
+    im.src = `${_avBase.replace(/\/?$/, '/')}logos/aviation-brand-atlas.webp`;
   }
   const drawAvCell = (ctx, im, col, row, dx, dy, dw, dh, mir = false) => {
     if (!im) return;

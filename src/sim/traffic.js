@@ -795,7 +795,7 @@ export async function initTraffic(ctx) {
   };
 
   /* Geometri 3D kendaraan + 40ft Container Semi-Trailer + Alphard MPV + Executive Sedan + Armada Lengkap Jakarta */
-  const VGEO = buildVehicleGeometries({ colorize, fillAttr });
+  const VGEO = ctx.geomCache ? ctx.geomCache.memoObj('traffic.vgeo', () => buildVehicleGeometries({ colorize, fillAttr })) : buildVehicleGeometries({ colorize, fillAttr });
 
   renderer.localClippingEnabled = true;
   const SLAB_CLIP = [

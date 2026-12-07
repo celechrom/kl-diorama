@@ -1319,7 +1319,10 @@ const __prepMs = Math.round(performance.now() - __fl0);
 const __wt0 = performance.now();
 try {
   if (renderer.compileAsync) {
-    await Promise.race([renderer.compileAsync(scene, ortho), new Promise(r => setTimeout(r, 200))]);
+    /* KL Diorama: wait for parallel shader compile (KHR_parallel_shader_compile) up to 20 s. The driver compiles in the
+       background and the main thread stays free (the poster and loader keep moving); the first render then does not block. */
+    await Promise.race([renderer.compileAsync(scene, ortho), new Promise(r => setTimeout(r, 20000))]);
+    window.__klPrograms = renderer.info.programs?.length || 0;
   } else {
     renderer.compile(scene, ortho);
   }

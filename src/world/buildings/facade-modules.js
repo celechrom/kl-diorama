@@ -528,7 +528,7 @@ export function initFacadeModules(ctx) {
       patchArchRoleMat(sh, 0.029);
     });
 
-    const matSiteSurf = createSiteSurfaceMaterial(ctx, parcelAssets?.siteTrim || null);
+    const matSiteSurf = createSiteSurfaceMaterial(ctx, (await parcelAssets?.loadSiteTrim?.()) || parcelAssets?.siteTrim || null);
 
     const bTex = buildJakartaBrandAtlas(renderer);
     ctx.resources?.markShared?.(bTex);
