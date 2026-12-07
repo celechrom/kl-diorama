@@ -111,7 +111,7 @@ out skel qt;"""
 
 def fetch_tile(row, col, s, w, n, e, offline=False):
     os.makedirs(TILE_DIR, exist_ok=True)
-    cache = os.path.join(TILE_DIR, f"tile_{row}_{col}.json")
+    cache = os.path.join(TILE_DIR, f"tile{CFG['tiles']['rows']}x{CFG['tiles']['cols']}_{row}_{col}.json")
     if os.path.exists(cache) and os.path.getsize(cache) > 1000:
         data = json.load(open(cache, encoding="utf-8"))
         if len(data.get("elements", [])) > 10:
@@ -121,8 +121,8 @@ def fetch_tile(row, col, s, w, n, e, offline=False):
         raise SystemExit(f"No cached tile ({row},{col}) and --offline was given")
     payload = urllib.parse.urlencode({"data": build_query(s, w, n, e)}).encode()
     last = None
-    for attempt in range(6):
-        url = ENDPOINTS[attempt % len(ENDPOINTS)]
+    for attempt in range(8):
+        url = ENDPOINTS[0] if attempt % 3 != 2 else ENDPOINTS[(attempt // 3 + 1) % len(ENDPOINTS)]
         try:
             print(f"  [fetch] tile ({row},{col}) try {attempt + 1} via {url.split('/')[2]}", flush=True)
             req = urllib.request.Request(url, data=payload, headers={
@@ -519,6 +519,75 @@ def point_in_ring(x, z, ring):
     return inside
 
 
+
+def apply_simple_3d_buildings(B, P):
+    """OSM Simple 3D Buildings: when building:part features lie inside a building
+    outline, the parts carry the 3D shape and the outline is not rendered.
+    The engine extrudes only 'b' records (with min height 'mh'), so each part
+    becomes a 'b' record and the outline is removed. The outline name goes to
+    its tallest part so labels and picking keep the real building name."""
+    def cen(ring):
+        xs, zs = ring[0::2], ring[1::2]
+        return sum(xs) / len(xs), sum(zs) / len(zs)
+
+    def pts(ring):
+        return list(zip(ring[0::2], ring[1::2]))
+
+    cell = 400  # quantized units (200 m) spatial hash for outlines
+    grid = {}
+    for bid, b in B.items():
+        xs, zs = b["r"][0][0::2], b["r"][0][1::2]
+        for gx in range(min(xs) // cell, max(xs) // cell + 1):
+            for gz in range(min(zs) // cell, max(zs) // cell + 1):
+                grid.setdefault((gx, gz), []).append(bid)
+    host_parts = {}
+    for pid, p in P.items():
+        cx, cz = cen(p["r"][0])
+        best, best_area = None, None
+        for bid in grid.get((int(cx // cell), int(cz // cell)), []):
+            ring = pts(B[bid]["r"][0])
+            if point_in_ring(cx, cz, ring):
+                a = abs(ring_area(ring))
+                if best is None or a < best_area:
+                    best, best_area = bid, a
+        if best:
+            host_parts.setdefault(best, []).append(pid)
+    removed = 0
+    for bid, pids in host_parts.items():
+        host = B.pop(bid)
+        removed += 1
+        tallest = max(pids, key=lambda i: P[i]["h"])
+        for pid in pids:
+            p = P[pid]
+            rec = classify_building({"building": host.get("t", "yes"), "height": str(p["h"])},
+                                    abs(ring_area(pts(p["r"][0]))), 0, 0)
+            rec.update({"r": p["r"], "id": pid, "h": p["h"], "hs": p["hs"], "fl": host.get("fl", 3.8), "part": 1})
+            if p.get("mh"):
+                rec["mh"] = p["mh"]
+            if p.get("c") or host.get("c"):
+                rec["c"] = p.get("c") or host.get("c")
+            if host.get("n"):
+                rec["n"] = host["n"]
+                rec["host"] = bid
+            if host.get("rc"):
+                rec["rc"] = host["rc"]
+            B[pid] = rec
+    # Parts with no host outline are still real 3D parts: render them as buildings too
+    orphans = 0
+    for pid, p in list(P.items()):
+        if pid in B:
+            continue
+        rec = classify_building({"building": "yes", "height": str(p["h"])}, abs(ring_area(pts(p["r"][0]))), 0, 0)
+        rec.update({"r": p["r"], "id": pid, "h": p["h"], "hs": p["hs"], "part": 1})
+        if p.get("mh"):
+            rec["mh"] = p["mh"]
+        if p.get("n"):
+            rec["n"] = p["n"]
+        B[pid] = rec
+        orphans += 1
+    print(f"Simple 3D Buildings: {len(P)} parts -> 'b' records; {removed} outlines hidden; {orphans} parts without outline", flush=True)
+    P.clear()
+
 def compile_city(nodes, ways, rels):
     B, P, R, L, W, A = {}, {}, {}, {}, {}, {}
     trees, sig, xw, stop, flag = [], [], [], [], []
@@ -784,6 +853,7 @@ def compile_city(nodes, ways, rels):
         elif tags.get("man_made") == "flagpole":
             flag.extend([qx, qz])
 
+    apply_simple_3d_buildings(B, P)
     return dict(b=B, p=P, r=R, l=L, w=W, a=A, trees=trees, sig=sig, xw=xw, stop=stop, flag=flag,
                 fount_n=fount_n, fount_p=fount_p, bar=bar, lu=lu, art=art, places=places)
 
