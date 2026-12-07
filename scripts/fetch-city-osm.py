@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Tiled Overpass OSM extractor and compiler for KL Diorama.
+Tiled Overpass OSM extractor and compiler for Dioramai.
 
 Reads city.config.json (origin, bbox, data paths), fetches OpenStreetMap
 features from the Overpass API in tiles (with a raw tile cache so a broken run
 can continue), and writes the compact engine schema to public/data/city.json.gz.
 
-The schema is the same as the JakSim engine's city.json.gz format:
+The schema is the same as the Dioramai engine's city.json.gz format:
   [meta, ...records('b','p','r','l','w','a'), singletons(trees, roof, sig, xw,
    stop, flag, fount, bar, lu, art)]
 

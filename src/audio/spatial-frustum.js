@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { clamp, smoothstep, lerp } from './event-director.js';
 
 /**
- * JakSim Hybrid Diorama Spatial Acoustics — World-Space Listener + Screen-Coherent Projection.
+ * Dioramai Hybrid Diorama Spatial Acoustics — World-Space Listener + Screen-Coherent Projection.
  *
  * Acoustic Architecture Note (Isometric/Orthographic vs Perspective Diorama):
  *   A raw 1:1 Three.js camera listener fails for orthographic/isometric dioramas because the
  *   orthographic camera sits ~4,000 m back along the view ray; placing Web Audio's AudioListener
  *   at the raw camera position collapses distance cues and makes nearby street sounds silent.
- *   Instead, JakSim uses a **Hybrid Virtual-Ear Model**:
+ *   Instead, Dioramai uses a **Hybrid Virtual-Ear Model**:
  *     - Listener world position sits directly above the focal point `CAM.cur` at zoom-derived
  *       virtual ear altitude `earY` (10 m street micro .. 2400 m full-city macro), oriented along
  *       the active camera's horizontal basis `(right, fwd)` and pitch.

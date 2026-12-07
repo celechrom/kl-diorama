@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Interactive 3D KAI Level Crossing (JPL / Perlintasan Sebidang) System for JakSim.
+ * Interactive 3D KAI Level Crossing (JPL / Perlintasan Sebidang) System for Dioramai.
  * Renders authentic Jakarta KAI crossing infrastructure at every auto-detected at-grade
  * road-rail intersection in `ctx.WORLD_ANCHORS.railCrossings`:
  *  - Dual animated red-white striped hydraulic boom gates (`Palang Pintu KAI`)

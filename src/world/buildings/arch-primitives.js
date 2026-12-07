@@ -10,7 +10,7 @@ import {
 import { paintGeoLinear } from '../arch/material-roles.js';
 
 /**
- * Architectural & Streetscape 3D Primitive Library for JakSim Procedural Buildings.
+ * Architectural & Streetscape 3D Primitive Library for Dioramai Procedural Buildings.
  * Every unit geometry is normalized, non-indexed with exact linear vertex colors (no uv attribute)
  * so it merges cleanly into facade-modules.js / place-streamer.js packed cell buffers.
  *

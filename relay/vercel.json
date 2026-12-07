@@ -13,7 +13,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/api/adsb/:path*", "destination": "https://api.adsb.lol/:path*" },
-    { "source": "/api/airlive/:path*", "destination": "https://api.airplanes.live/:path*" }
+    { "source": "/api/adsb/:path*", "destination": "https://api.adsb.lol/:path*" }
   ]
 }

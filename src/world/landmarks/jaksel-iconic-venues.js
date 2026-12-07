@@ -26,7 +26,7 @@ export function initJakselIconicVenues(ctx) {
   if (!window.__EXTRA_SHRUBS) window.__EXTRA_SHRUBS = [];
   const waSeats = WORLD_ANCHORS ? WORLD_ANCHORS.seats : null;
 
-  /* ---- Material PBR Khusus Jakarta Selatan Venues (harmonized with JakSim lighting/wet/cel!) ---- */
+  /* ---- Material PBR Khusus Jakarta Selatan Venues (harmonized with Dioramai lighting/wet/cel!) ---- */
   const matJccDome    = archSolidPBR(new THREE.MeshStandardMaterial({ color: 0x267988, roughness: 0.36, metalness: 0.28 }), 'jccDomeTeal', { scale: 0.36, wetK: 0.24 });
   const matJccMetal   = archSolidPBR(new THREE.MeshStandardMaterial({ color: 0xbfc6cc, roughness: 0.34, metalness: 0.46 }), 'jccMetalRoof', { scale: 0.40, wetK: 0.20 });
   const matGolfRough  = patch(new THREE.MeshStandardMaterial({ color: 0x255c2b, roughness: 0.91, metalness: 0.01 }), 'golfRoughBase');

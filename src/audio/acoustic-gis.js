@@ -1,7 +1,7 @@
 import { clamp, smoothstep } from './event-director.js';
 
 /**
- * JakSim Data-Driven Acoustic GIS & Regional Sound Zone System.
+ * Dioramai Data-Driven Acoustic GIS & Regional Sound Zone System.
  *
  * Replaces static coordinate-only hubs with a 14-channel OSM-derived acoustic geography baked
  * once at initialization (< 25 ms, zero per-frame OSM scans):
@@ -611,7 +611,7 @@ export function createAcousticGIS(ctx) {
     }
   }
 
-  // Enrich from JakSim's existing 100 m morphological district classifier (`ctx.state.ZONEAT`)
+  // Enrich from Dioramai's existing 100 m morphological district classifier (`ctx.state.ZONEAT`)
   const zoneAt = ctx.state?.ZONEAT;
   if (zoneAt) {
     for (let iz = 0; iz < GH; iz++) {

@@ -1294,7 +1294,7 @@ let _hitRoad = null, _worstBld = null, _minBldSignedDist = null;
   ]) {
     if (!hit(px, pz, 2.4)) TREES.push([px, pz, sp, 0, sc]);
   }
-  /* 5 pohon peneduh tropis organik di taman sudut NE Simpang Susun Tomang (100% tajuk & angin asli JakSim!) */
+  /* 5 pohon peneduh tropis organik di taman sudut NE Simpang Susun Tomang (100% tajuk & angin asli Dioramai!) */
   for (const [px, pz, sp, sc] of [
     [-3456, -523, 0, 1.15], [-3446, -518, 6, 1.08], [-3439, -516, 7, 1.02],
     [-3448, -527, 0, 1.22], [-3437, -524, 10, 1.05],
@@ -2621,12 +2621,12 @@ if (ctx.state.MONAS) { const [mx, mz] = ctx.state.MONAS.c; for (let k = 0; k < 4
 { const im = REC.b.find(b => b.n === 'Istana Merdeka'); if (im) { const fr = LK.obbOf(orient(im.r.map(pts2))[0]); FLAGS.push([fr.cx, -1419, 16.5, 1.42, 1]); } } // Sang Saka Merah Putih 18 m halaman depan Istana Merdeka (berkibar dinamis mengikuti angin)
 if (REC.b.some(b => b.n === 'Mahkamah Agung')) FLAGS.push([-114.0, -1404.5, 14.6, 1.25, 1]); // Sang Saka Merah Putih 16 m halaman depan Mahkamah Agung RI
 if (CITY.features.jakartaGrammars) FLAGS.push([-1224.0, -1036.0, 12.2, 1.15, 0]); // Sang Saka Merah Putih lapangan apel Mako Paspampres (Jl. Kesehatan / Tanah Abang II)
-/* KL Diorama: tall flagpoles drawn by landmark modules (e.g. Dataran Merdeka 95 m): raise the flag, hide the default 11 m pole */
+/* Dioramai: tall flagpoles drawn by landmark modules (e.g. Dataran Merdeka 95 m): raise the flag, hide the default 11 m pole */
 for (const T of ctx.state.KL_TALL_FLAGPOLES || []) { const f = FLAGS.find(F => Math.hypot(F[0] - T.x, F[1] - T.z) < 3); if (f) { f[2] = T.flagY; f[3] = T.scale; f[4] = 1; } else FLAGS.push([T.x, T.z, T.flagY, T.scale, 1]); }
 let flagMesh = null, poleMesh = null;
 if (FLAGS.length) {
-  /* KL Diorama: national flag per city (CITY.flag). 'MY' = Jalur Gemilang (ratio 1:2, 14 red-white
-     stripes, blue canton with yellow crescent and 14-point star); default = JakSim Merah Putih. */
+  /* Dioramai: national flag per city (CITY.flag). 'MY' = Jalur Gemilang (ratio 1:2, 14 red-white
+     stripes, blue canton with yellow crescent and 14-point star); default = Dioramai Merah Putih. */
   const _my = CITY.flag === 'MY';
   const fg = _my ? new THREE.PlaneGeometry(3.0, 1.5, 16, 8).translate(1.5, 0, 0) : new THREE.PlaneGeometry(2.7, 1.8, 16, 8).translate(1.35, 0, 0); const fp = fg.attributes.position, fc = new Float32Array(fp.count * 3);
   const red = new THREE.Color().setRGB(0.78, 0.07, 0.09, THREE.SRGBColorSpace), wht = new THREE.Color().setRGB(0.95, 0.95, 0.93, THREE.SRGBColorSpace);

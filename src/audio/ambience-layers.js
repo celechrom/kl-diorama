@@ -1,5 +1,5 @@
 /**
- * JakSim Living Spatial Soundscape v5 — True 3D Quad-Surround Ambience, Monotonic Zoom Strata,
+ * Dioramai Living Spatial Soundscape v5 — True 3D Quad-Surround Ambience, Monotonic Zoom Strata,
  * & Context-Aware Jakarta Bed Layers.
  *
  * Key upgrades over v4:
@@ -107,7 +107,7 @@ export async function createAmbienceLayers(ac, buses, director, sampleBank) {
   if (ac.audioWorklet) {
     try {
       await ac.audioWorklet.addModule(noiseWorkletUrl);
-      workletNode = new AudioWorkletNode(ac, 'jaksim-noise-dsp', {
+      workletNode = new AudioWorkletNode(ac, 'dioramai-noise-dsp', {
         numberOfInputs: 0,
         numberOfOutputs: 7,
         outputChannelCount: [4, 4, 2, 2, 2, 2, 4],

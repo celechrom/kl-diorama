@@ -138,17 +138,17 @@ export async function initBenchHarness(ctx) {
     report.scenarios.default_monas = await measureFrames(90);
 
     // 2. City Overview
-    window.__jaksimJump(0, 1200, 0.45, 0, 0, 14);
+    window.__dioramaiJump(0, 1200, 0.45, 0, 0, 14);
     await sleep(1200);
     report.scenarios.overview = await measureFrames(90);
 
     // 3. Street-level Bundaran HI
-    window.__jaksimJump(-985, 2512, 6.0, 0.4, 0, 14);
+    window.__dioramaiJump(-985, 2512, 6.0, 0.4, 0, 14);
     await sleep(1200);
     report.scenarios.street_hi = await measureFrames(90);
 
     // 4. Continuous Pan + Zoom Sweep
-    window.__jaksimJump(0, 0, 1.5, 0, 0, 14);
+    window.__dioramaiJump(0, 0, 1.5, 0, 0, 14);
     await sleep(900);
     report.scenarios.pan_zoom_sweep = await measureFrames(120, i => {
       ctx.CAM.goal.x += 18;
@@ -157,7 +157,7 @@ export async function initBenchHarness(ctx) {
     });
 
     // 5. Time-of-Day Scrub + Night
-    window.__jaksimJump(-985, 2512, 1.8, 0, 0, 6);
+    window.__dioramaiJump(-985, 2512, 1.8, 0, 0, 6);
     await sleep(900);
     report.scenarios.time_scrub = await measureFrames(90, i => {
       ctx.ENV.hour = 6 + (16 * i) / 90;
@@ -178,10 +178,10 @@ export async function initBenchHarness(ctx) {
     await sleep(800);
 
     // 7. Perspective Mode
-    window.__jaksimJump(-985, 2512, 2.2, 0.3, 1, 14);
+    window.__dioramaiJump(-985, 2512, 2.2, 0.3, 1, 14);
     await sleep(1200);
     report.scenarios.perspective = await measureFrames(90);
-    window.__jaksimJump(-985, 2512, 1.8, 0, 0, 14);
+    window.__dioramaiJump(-985, 2512, 1.8, 0, 0, 14);
     await sleep(800);
 
     // 8. World B Toggle & Switch Delta
@@ -290,15 +290,15 @@ export async function initBenchHarness(ctx) {
     };
   }
 
-  let pre = document.getElementById('jaksim-bench-out');
+  let pre = document.getElementById('dioramai-bench-out');
   if (!pre) {
     pre = document.createElement('pre');
-    pre.id = 'jaksim-bench-out';
+    pre.id = 'dioramai-bench-out';
     pre.style.cssText = 'position:fixed;inset:12px;z-index:99999;background:rgba(10,12,16,0.95);color:#e6edf3;font:11px/1.35 monospace;padding:12px;overflow:auto;border:1px solid #30363d;border-radius:8px;white-space:pre-wrap;user-select:text;';
     document.body.appendChild(pre);
   }
   pre.dataset.status = 'done';
   pre.textContent = JSON.stringify(report);
-  document.title = 'JAKSIM_BENCH_DONE';
+  document.title = 'DIORAMAI_BENCH_DONE';
   window.__benchReport = report;
 }

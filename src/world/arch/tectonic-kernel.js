@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paintGeoLinear } from './material-roles.js';
 
 /**
- * JakSim Shared Tectonic Geometry Kernel (`src/world/arch/tectonic-kernel.js`).
+ * Dioramai Shared Tectonic Geometry Kernel (`src/world/arch/tectonic-kernel.js`).
  *
  * Single source of truth loaded BEFORE both procedural buildings (`src/world/buildings/*`)
  * and bespoke landmarks (`src/world/landmarks/*`).

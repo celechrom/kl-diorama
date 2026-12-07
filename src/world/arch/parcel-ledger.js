@@ -1,5 +1,5 @@
 /**
- * JakSim Unified 2D Forecourt Reservation Ledger & Street-Furniture Exclusion Bridge.
+ * Dioramai Unified 2D Forecourt Reservation Ledger & Street-Furniture Exclusion Bridge.
  *
  * Eliminates double-spawning collisions between `commercial-kits.js`, `jakarta-retail-kits.js`,
  * `parcel-composer.js`, `place-emitter.js`, and generic `street-furniture.js` props!

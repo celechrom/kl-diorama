@@ -1,7 +1,7 @@
 import { clamp, smoothstep, lerp, safeSetTarget } from './event-director.js';
 
 /**
- * JakSim Acoustic Propagation, Cached Spatial Occlusion & Multi-Environment Space Engine.
+ * Dioramai Acoustic Propagation, Cached Spatial Occlusion & Multi-Environment Space Engine.
  *
  * Implements physically grounded urban acoustic propagation within real-time Web Audio budgets:
  *   1. Per-Emitter Distance Attenuation Models:

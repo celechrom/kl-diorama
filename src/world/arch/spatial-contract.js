@@ -1,7 +1,7 @@
 import { pointInRing, ringSignedArea, distToRingBoundary } from './tectonic-kernel.js';
 
 /**
- * JakSim Declarative Multi-Level Complex & Spatial-Graph Contract Validator (`src/world/arch/spatial-contract.js`).
+ * Dioramai Declarative Multi-Level Complex & Spatial-Graph Contract Validator (`src/world/arch/spatial-contract.js`).
  *
  * Enforces structural and topological invariants for multi-level malls, atriums, inner parks,
  * terraced galleries, skybridges, vertical circulation, and architectural attachments.

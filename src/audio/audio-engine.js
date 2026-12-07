@@ -14,7 +14,7 @@ import { createFoleySynth } from './foley-synth.js';
 import { createSampleBank } from './sample-bank.js';
 
 /**
- * JakSim Living Acoustic World Engine v7.
+ * Dioramai Living Acoustic World Engine v7.
  *
  * Architectural Guarantees:
  *   1. True Frame-Rate-Independent Two-Tier Scheduler:
@@ -331,7 +331,7 @@ export function initAudio(ctx) {
         }
         return true;
       } catch (err) {
-        console.warn('[JakSim Audio init skipped]', err);
+        console.warn('[Dioramai Audio init skipped]', err);
         if (sampleBank) { try { sampleBank.dispose(); } catch (_) {} }
         if (acousticSpace) { try { acousticSpace.dispose(); } catch (_) {} }
         if (localAc) { try { localAc.close(); } catch (_) {} }
@@ -375,7 +375,7 @@ export function initAudio(ctx) {
   window.addEventListener('keydown', onUserGesture, { capture: true, passive: true });
   window.addEventListener('touchstart', onUserGesture, { capture: true, passive: true });
   window.addEventListener('wheel', onUserGesture, { capture: true, passive: true });
-  /* KL Diorama: no pre-warm at boot (it built the whole sound graph and fetched samples before the city showed).
+  /* Dioramai: no pre-warm at boot (it built the whole sound graph and fetched samples before the city showed).
      Sound starts on the first user gesture (click, tap, key, wheel). ?audioWarm=1 restores the pre-warm. */
   if (!muted && !document.hidden && /[?&]audioWarm=1/.test(location.search)) ensureStarted();
 

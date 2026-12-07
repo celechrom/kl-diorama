@@ -1,5 +1,5 @@
 /**
- * JakSim Shared Architectural Material Roles, Exact sRGB->Linear Conversion & Brand NightGain Calibration.
+ * Dioramai Shared Architectural Material Roles, Exact sRGB->Linear Conversion & Brand NightGain Calibration.
  *
  * Consumed by BOTH procedural buildings (`src/world/buildings/*`) and landmarks (`src/world/landmarks/*`)
  * so every surface distinguishes concrete, plaster, teak/wood, brushed metal, painted steel,

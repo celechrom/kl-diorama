@@ -124,7 +124,7 @@ export async function initOsmData(ctx) {
           const o = L[done++]; if (!o.vis) continue;
           if (o.rk !== rk) {
             if (rk >= 0) g2d.stroke();
-            rk = o.rk; g2d.beginPath(); g2d.lineWidth = STY[rk][0]; g2d.strokeStyle = `rgba(201,242,59,${STY[rk][1]})`;
+            rk = o.rk; g2d.beginPath(); g2d.lineWidth = STY[rk][0]; g2d.strokeStyle = `rgba(79,227,214,${STY[rk][1]})`;
           }
           const s = o.s; g2d.moveTo(s[0], s[1]);
           for (let i = 2; i < s.length; i += 2) g2d.lineTo(s[i], s[i + 1]);
@@ -217,7 +217,7 @@ function loop(){if(!on)return;const t=performance.now()/1000;
     REC.b = REC.b.filter(r => !DROP_B.has(r.id));
     REC.p = REC.p.filter(r => !DROP_B.has(r.id));
   }
-  /* KL Diorama: buildings drawn by bespoke landmark modules (src/world/landmarks-kl) */
+  /* Dioramai: buildings drawn by bespoke landmark modules (src/world/landmarks-kl) */
   for (const r of REC.b) {
     const note = KL_OWNED_BUILDINGS.get(r.id) || (r.host && KL_OWNED_HOSTS.get(r.host)); if (note) r.lm = { kind: 'own', note };
     const nm = KL_NAME_FIX.get(r.id); if (nm && !r.n) r.n = nm;
@@ -227,7 +227,7 @@ function loop(){if(!on)return;const t=performance.now()/1000;
     REC.r = REC.r.filter(r => !DROP_R.has(r.id));
   }
 
-  $('#sub').textContent = CITY.name + ' ⁕ 3D Diorama';
+  $('#sub').textContent = CITY.name + ' · 3D';
   if ($('#osmts')) {
     $('#osmts').textContent = 'data ' + new Date(META.ts).toLocaleString(CITY.locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: CITY.timeZone }) + ' ' + CITY.tzLabel;
   }

@@ -1,6 +1,6 @@
-# KL Diorama note
+# Dioramai note
 
-This repository is KL Diorama, a Kuala Lumpur fork of the JakSim engine. The rules below come from JakSim and still apply to the engine.
+This repository is Dioramai, a Kuala Lumpur diorama on an engine first made for Jakarta. The rules below come from that engine and still apply.
 KL-specific rules:
 
 - City settings live in `city.config.json` (origin, bbox, time zone, feature switches). Do not hard-code KL coordinates in engine modules; use OSM IDs, OSM names or the config.
@@ -10,9 +10,9 @@ KL-specific rules:
 
 ---
 
-# AGENTS.md: JakSim Architectural & Engineering Constitution
+# AGENTS.md: Dioramai Architectural & Engineering Constitution
 
-JakSim is a real-time WebGL2 / Three.js r180 architectural diorama and living-city simulation of Jakarta built procedurally in ES modules (no Blender or `.glb` pipeline) on top of OpenStreetMap geometry.
+Dioramai is a real-time WebGL2 / Three.js r180 architectural diorama and living-city simulation of Jakarta built procedurally in ES modules (no Blender or `.glb` pipeline) on top of OpenStreetMap geometry.
 
 **North Star:** Do not build a city-shaped pile of primitive meshes. Build a coherent 3D urban environment whose volumes, floors, voids, connections, rooftops, parcels, terrain, and vegetation understand each other spatially, structurally, and visually.
 
@@ -34,7 +34,7 @@ Automated code checks enforce mechanical invariants; never rely on memory alone:
 - **Procedural Buildings & Parcels (`src/world/buildings/`)**: `osm-buildings.js`, `facade-modules.js`, `arch-primitives.js`, `commercial-kits.js`, `jakarta-retail-kits.js`, `jakarta-apartment-kits.js`, `parcel-composer.js`, `place-emitter.js`, `place-streamer.js`, `building-mat.js`, `site-surface-mat.js`, `regional-grammars/`.
 - **Core, Rendering & Simulation**: `src/data/osm-loader.js`, `src/world/{ground.js, terrain-engine.js, roads.js}`, `src/core/{math.js, resource-registry.js, bench-harness.js}`, `src/loop/{frame-loop.js, shadows-wind-aq.js}`, `src/post/pipeline.js`, `src/world-b/`, `src/world/streetscape/`.
 
-### Hard JakSim Engineering Contracts
+### Hard Dioramai Engineering Contracts
 
 - **Coordinate System**: `1 Three.js unit = 1 meter`. Projection in `src/data/osm-loader.js`: `toXZ(lon, lat) = [(lon - LON0) * KX, -(lat - LAT0) * KZ]` (`+X = East`, `+Y = Up`, `+Z = South`). Always orient facade/parcel geometry via right-handed `createEdgeFrame` / `fromParcelEdge` / `fromLandmarkFrame` (never mix handedness or raw lat/lon).
 - **OSM Immutability & Scope**: Never alter raw OSM source data to force visual beauty. Anchor bespoke refinements to OSM IDs / named anchors and scope changes strictly to the requested corridor or zone while preserving terrain, road, sidewalk, setback, and sightline continuity to neighbors.
@@ -67,7 +67,7 @@ Automated geometry tests prove **topological legality**, never **architectural t
 - **Terraced Galleries**: Use floor-aware curved or stepped profiles (splines, sampled contours, continuous slab fascia, soffits, glass balustrades, recessed shopfronts, structural columns), never stacked shifted boxes.
 - **Skybridges & Pedestrian Bridges**: Must span two genuine host floors/wings with portal openings, landing geometry, structural deck depth, guardrails, and traversable approach circulation. Never invent decorative floating bridges or stretch a single box for curved spans.
 - **Vertical Circulation**: Stairs, escalators, ramps, and elevator cores must visibly link real floor elevations with believable slope, landing clearances, and core integration rather than boxes pasted onto walls.
-- **Fifth Facade (Rooftops)**: JakSim's elevated/ortho camera makes rooftops primary architecture. Match roof typology: group and screen mechanical HVAC/cooling yards with maintenance access; build recreational decks with real pool basins/coping/waterlines, layered planter roof gardens, and structurally coherent pergolas (never cyan boxes or green slabs).
+- **Fifth Facade (Rooftops)**: Dioramai's elevated/ortho camera makes rooftops primary architecture. Match roof typology: group and screen mechanical HVAC/cooling yards with maintenance access; build recreational decks with real pool basins/coping/waterlines, layered planter roof gardens, and structurally coherent pergolas (never cyan boxes or green slabs).
 - **Parcel, Entrance Sequence & Landscape Architecture**: Model complete ground-to-building transitions (`street -> sidewalk -> curb cut -> driveway -> gate/security -> forecourt -> drop-off -> canopy -> entrance portal`) with steps, ramps, and drainage. Design inner parks and grounds with curvilinear paths, paving transitions, planter walls, seating, water basins, and layered tropical Jakarta botany (canopy trees, palms, ornamentals, shrubs, groundcover, root/crown clearance; ban lollipop spheres or single-template scaling).
 - **Coherent Assembly & Tectonic Load Paths**: Derive every component from its host surface and structural logic (windows with reveals/jambs/sills/mullions; canopies with columns, brackets, or point-to-point `tubeBetween` tie-rods; signage mounted to real fascia or grounded pylons). Preserve crisp hard joints where construction calls for them; apply bevels/chamfers selectively, never everywhere.
 - **Material & Geometric Fidelity (Diorama Realism)**: Target believable diorama coherence rather than noisy photorealism. Differentiate physical surface response (concrete, plaster, stone, metal, ceramic tile, glass, asphalt, water, wet PBR) via `material-roles.js` and existing shaders; never fake missing silhouette, recess depth, or structural connections with flat stickers or shader tricks.
@@ -99,7 +99,7 @@ No visual or spatial edit is complete merely because code compiles. Run the full
    - `section` (`{ axis: 'y'|'x'|'z', pos }`): clips floors/walls to inspect atrium voids, inner slabs, bridge portals, and vertical circulation.
    - `audit`: renders color-coded 3D defect wire-boxes (red floating, magenta z-fight, yellow overlap, cyan bridge end) over the scene.
    - `mat` and `lit` (day, rain/wet, night + bloom): material transitions and lighting check.
-3. **Layer 3: Surgical Multi-Angle Sweep (`window.__inspectTarget(cx, cz, radius, view, opts)`)**: Always inspect `plan`, `obliqueNE`/`obliqueSW`, all 4 low perspective grazing views (`grazingN/E/S/W` to expose vertical gaps), `courtyardUp` (for malls/atriums), and temporal z-fight flicker (`.dev/jaksim-flicker-harness.js`) when shimmer is suspected. Fix primary massing errors before adding micro-detail.
+3. **Layer 3: Surgical Multi-Angle Sweep (`window.__inspectTarget(cx, cz, radius, view, opts)`)**: Always inspect `plan`, `obliqueNE`/`obliqueSW`, all 4 low perspective grazing views (`grazingN/E/S/W` to expose vertical gaps), `courtyardUp` (for malls/atriums), and temporal z-fight flicker (`.dev/dioramai-flicker-harness.js`) when shimmer is suspected. Fix primary massing errors before adding micro-detail.
 
 ### Three Mandatory Strip-Down Litmus Tests & Stopping Criterion
 

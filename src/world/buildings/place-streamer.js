@@ -190,9 +190,9 @@ export class CellGeometryBuilder {
   }
 
   addBrandSign(x, y, z, ang, sw, sh, brandId) {
-    if (!CITY.features.brandSigns) return; // KL Diorama: no JakSim (Indonesian) brand atlas on KL shops
+    if (!CITY.features.brandSigns) return; // Dioramai: no upstream Indonesian brand atlas on KL shops
     // Hard Aspect-Lock Invariant: fit strictly inside `[sw, sh]` at exact `BRAND_ATLAS_ASPECT` (2.00:1)
-    // so NO caller anywhere in JakSim can ever emit a stretched, squished, or distorted brand sign!
+    // so NO caller anywhere in Dioramai can ever emit a stretched, squished, or distorted brand sign!
     const fitted = fitBrandSign(sw, sh, BRAND_ATLAS_ASPECT);
     let d = this.brandData;
     const o = this.brandLen;

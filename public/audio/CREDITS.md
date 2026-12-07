@@ -1,6 +1,6 @@
-# KL Diorama Sound Assets: Provenance, Credits & Licenses
+# Dioramai Sound Assets: Provenance, Credits & Licenses
 
-KL Diorama removed the JakSim Indonesian recordings (station announcement, market, street and cafe beds). The files below are generic city, rail, weather and aircraft recordings. No recording below is from Kuala Lumpur yet.
+Dioramai removed the upstream Indonesian recordings (station announcement, market, street and cafe beds). The files below are generic city, rail, weather and aircraft recordings. No recording below is from Kuala Lumpur yet.
 
 All audio assets in `public/audio/` are processed excerpts of open-licensed real-world field recordings. Provenance is documented honestly: genuine Indonesian field recordings are labeled **Indonesia Verified**, East/Southeast Asian urban equivalents are labeled **Asian Regional Proxy**, and physical transport/weather equivalents recorded outside Indonesia are explicitly labeled **Global Physical Proxy** (never misrepresented as Jakarta recordings).
 

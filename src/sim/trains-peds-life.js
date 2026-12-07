@@ -226,7 +226,7 @@ const RAIL_STATIONS = [];
       byN['Rangkas-B'].sharedTrunkCorr  = byN['Cikarang-B']; byN['Rangkas-B'].sharedTrunkMode  = 'end';
     }
   }
-  /* ===================== KL Diorama rail services (JKT off) =====================
+  /* ===================== Dioramai rail services (JKT off) =====================
      Lines come from OSM route relations (way tag 'ln' set by scripts/fetch-city-osm.py).
      Each service: the longest track chains in its subgraph (both tracks, and each visible piece between tunnels).
      Direction: left-hand running (INFERRED for KTM and Rapid KL lines): a chain runs so that its partner track is on its right.
@@ -323,7 +323,7 @@ const RAIL_STATIONS = [];
   addStn('Stasiun LRT Kuningan', [630.1, 5001.5], ['lrt'], 'lrt', 10.5);
   }
   /* Tambahkan HANYA stasiun KRL OSM bernama lain (Cikini/Sawah Besar bila masuk slab); abaikan poligon tanpa nama agar nol stop hantu di tengah rel! */
-  /* KL Diorama: stations from OSM public_transport=stop_area relations (name, ref codes, centre). Ref prefix -> service. */
+  /* Dioramai: stations from OSM public_transport=stop_area relations (name, ref codes, centre). Ref prefix -> service. */
   if (!JKT) {
     const svcOf = ref => {
       const out = new Set();
@@ -615,7 +615,7 @@ const RAIL_STATIONS = [];
     arsHead, arsTail, arsMid, arsMidP, arsDCab, arsDMid,
     trainGangway, trainLocoCoupler,
   ];
-  /* KL Diorama fleet pools (no decal meshes: KL trains carry no logos) */
+  /* Dioramai fleet pools (no decal meshes: KL trains carry no logos) */
   const KL_POOLS = {};
   if (G.kl) for (const [fleet, n] of Object.entries(klFleetN)) {
     const g = G.kl[fleet], nc = (fleet === 'amy' || fleet === 'ktm92') ? 6 : 4;

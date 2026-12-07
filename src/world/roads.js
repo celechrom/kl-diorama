@@ -1981,7 +1981,7 @@ const RAILPL = [];
       else       { pushRQ(q[6], q[5], q[2], q[1], RC_WEB); pushRQ(q[5], q[4], q[3], q[2], RC_WEB); }
     }
   };
-  /* ---------- KL Diorama rail levels (JKT off): ramps between levels, KTM bridge height, KL Monorail guideway ----------
+  /* ---------- Dioramai rail levels (JKT off): ramps between levels, KTM bridge height, KL Monorail guideway ----------
      OSM gives each rail way one level (bridge/layer). Where a lower way meets a higher way at a shared node, the lower way
      ramps up over <= 220 m (smoothstep vertical curve) so tracks and trains stay continuous.
      PROPOSED: KTM over-road bridges (Jalan Parlimen, Jalan Sultan Salahuddin) at 6.8 m (about 5.3 m clearance + deck);

@@ -1,6 +1,6 @@
 /**
  * Exact 2m/4m Surface Class Map + 4m Heightfield + 24-tap Height-Aware Sky Visibility AO kernel.
- * Preserves 100% identical RGBA channel semantics to JakSim shaders:
+ * Preserves 100% identical RGBA channel semantics to Dioramai shaders:
  * - uSurfTex:   R = sVal (grass..hardscape..asphalt), G = pVal (kampung..paving..plaza), B = dist*4, A = lotHash
  * - uHeightTex: R = hB (building height), G = hT (tree canopy), B = skyVis (sky AO), A = hMax (16m max envelope)
  */

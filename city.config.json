@@ -45,7 +45,7 @@
     "brandSigns": false,
     "jakartaGrammars": false,
     "transjakartaHaltes": false,
-    "_note": "JakSim Jakarta-only systems. Off for KL: they place Indonesian brands, Jakarta district rules and TransJakarta stops by coordinates.",
+    "_note": "Dioramai Jakarta-only systems. Off for KL: they place Indonesian brands, Jakarta district rules and TransJakarta stops by coordinates.",
     "syntheticJets": false
   },
   "skyline": {
@@ -97,8 +97,7 @@
         }
       ],
       "staticUrls": [
-        "https://api.adsb.lol/v2/point/{lat}/{lon}/{nm}",
-        "https://api.airplanes.live/v2/point/{lat}/{lon}/{nm}"
+        "https://dioramai-relay.vercel.app/api/adsb/v2/point/{lat}/{lon}/{nm}"
       ]
     },
     "buses": {

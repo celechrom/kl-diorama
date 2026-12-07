@@ -103,7 +103,7 @@ export async function loadPrebakedAssets(baseUrl = './', pool = null) {
     if (hasCityBakes) tasks.push(decodeJkbk(`${base}compiled/core-bakes.bin.gz`));
 
     const [pbrBuf, windBuf, coreBakes] = await Promise.all(tasks);
-    /* KL Diorama: the 12.5 MB ground-detail map loads on demand (first zoom-in), not at boot */
+    /* Dioramai: the 12.5 MB ground-detail map loads on demand (first zoom-in), not at boot */
     let _surfP = null;
     const loadSurfHeight = () => (_surfP ||= hasCityBakes
       ? decodeJkbk(`${base}compiled/surf-height.bin.gz`).catch(() => null)
@@ -145,7 +145,7 @@ export async function loadPrebakedAssets(baseUrl = './', pool = null) {
       get surfHeightPromise() { return loadSurfHeight(); },
     };
   } catch (err) {
-    console.warn('[JakSim compiled-loader] Fallback to runtime bakes:', err?.message || err);
+    console.warn('[Dioramai compiled-loader] Fallback to runtime bakes:', err?.message || err);
     return null;
   }
 }

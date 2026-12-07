@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * JakSim Pre-Merge Geometric, Connectivity, Z-Fighting & Overlap Auditor (`src/world/arch/geo-audit.js`).
+ * Dioramai Pre-Merge Geometric, Connectivity, Z-Fighting & Overlap Auditor (`src/world/arch/geo-audit.js`).
  *
  * Runs identically in Node (`node --test`) and live browser (`?geoAudit=1` / `window.__runGeoAudit()`).
  * Captures parts BEFORE `LMK.flush()` / `CellGeometryBuilder` merges them and drops CPU vertex arrays,

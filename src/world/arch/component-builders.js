@@ -12,7 +12,7 @@ import {
 import { MAT_ROLE } from './material-roles.js';
 
 /**
- * JakSim Shared Piecewise Tectonic Component & Living Parcel Sub-Building Builders.
+ * Dioramai Shared Piecewise Tectonic Component & Living Parcel Sub-Building Builders.
  *
  * Backend-agnostic: every builder emits unscaled parametric `BufferGeometry` through a thin
  * `GeometrySink` adapter (`emit(bucket, geo, anchor, opts)`), so BOTH procedural 210m cells

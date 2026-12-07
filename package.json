@@ -1,5 +1,5 @@
 {
-  "name": "kl-diorama",
+  "name": "dioramai",
   "version": "0.1.0",
   "author": "Satria Bebas Ahlong",
   "license": "MIT",
@@ -29,5 +29,5 @@
   "devDependencies": {
     "vite": "^6.3.5"
   },
-  "description": "Kuala Lumpur real-time 3D architectural diorama. Engine forked from JakSim (MIT) by 0xNihilist."
+  "description": "Kuala Lumpur real-time 3D architectural diorama. Engine code by 0xNihilist (MIT)."
 }

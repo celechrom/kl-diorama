@@ -1,5 +1,5 @@
 /**
- * KL Diorama geometry cache (load-time trick 3 + 4).
+ * Dioramai geometry cache (load-time trick 3 + 4).
  *
  * Heavy, deterministic geometry builders (footbridges, vehicle models, tree models) run once and their
  * BufferGeometry results are kept:

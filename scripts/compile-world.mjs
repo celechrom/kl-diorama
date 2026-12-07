@@ -139,7 +139,7 @@ function bakePbrTextures() {
     return [nx, ny, hn, fn];
   });
 
-  /* KL Diorama: 'pd' delta filter per plane (manifest pbr.filter) -> about 2.3x smaller gzip */
+  /* Dioramai: 'pd' delta filter per plane (manifest pbr.filter) -> about 2.3x smaller gzip */
   const combined = new Uint8Array(wall.length + tile.length + water.length);
   combined.set(pdFilter(wall, 512, 512), 0);
   combined.set(pdFilter(tile, 256, 256), wall.length);

@@ -1,5 +1,5 @@
 /**
- * JakSim Regional Sound Asset Library, Zone-Based Residency & Anti-Repetition Dual-Deck Engine.
+ * Dioramai Regional Sound Asset Library, Zone-Based Residency & Anti-Repetition Dual-Deck Engine.
  *
  * Guarantees:
  *   1. Honest Provenance & Rich 11-Field Metadata (`SAMPLE_METADATA`):

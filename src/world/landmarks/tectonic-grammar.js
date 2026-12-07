@@ -8,7 +8,7 @@ import {
 } from '../arch/tectonic-kernel.js';
 
 /**
- * Shared Tectonic Architectural Shape Grammar for JakSim (`ctx.TEC`).
+ * Shared Tectonic Architectural Shape Grammar for Dioramai (`ctx.TEC`).
  *
  * Replaces arbitrary box/cylinder stacking with true constructed architecture:
  *  - Chamfered polygon massing (`chamferRing`) & lofted/profiled curved shells (`extrudeLoftedShell`)

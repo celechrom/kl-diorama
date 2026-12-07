@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Shared geometry helpers for KL Diorama landmark modules.
+ * Shared geometry helpers for Dioramai landmark modules.
  * Triangle soups are collected per material and flushed into the LMK batcher.
  * All rings are arrays of [x, z] in engine metres (+X east, +Z south).
  */

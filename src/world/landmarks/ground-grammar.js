@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /* ============================================================================
-   JAKSIM ARCHITECTURAL LAND-USE GROUND GRAMMAR & BIODIVERSE PLANTING ENGINE
+   DIORAMAI ARCHITECTURAL LAND-USE GROUND GRAMMAR & BIODIVERSE PLANTING ENGINE
    ============================================================================
    Eliminates generic single-plane landmark parcels, blank setbacks, unfinished
    forecourts, and monotone vegetation. Every parcel surface is articulated from

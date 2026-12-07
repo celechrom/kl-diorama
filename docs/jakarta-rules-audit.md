@@ -1,11 +1,11 @@
-# Jakarta rules audit (KL Diorama)
+# Jakarta rules audit (Dioramai)
 
 Date: 2026-12-07
 
 ## Purpose
 
-The JakSim engine has many rules that use fixed Jakarta positions (x/z in metres
-from the Jakarta origin). KL Diorama uses the same x/z frame with a KL origin
+The Dioramai engine has many rules that use fixed Jakarta positions (x/z in metres
+from the Jakarta origin). Dioramai uses the same x/z frame with a KL origin
 (101.7030 E, 3.1505 N). Thus a Jakarta rule with a box inside the KL slab
 (x −2112…2112, z −1936…1936) can change KL by mistake.
 

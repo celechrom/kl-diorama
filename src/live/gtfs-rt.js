@@ -1,6 +1,6 @@
 /**
  * Minimal GTFS Realtime (protobuf) decoder for VehiclePosition feeds.
- * Only the fields KL Diorama uses are read; unknown fields are skipped.
+ * Only the fields Dioramai uses are read; unknown fields are skipped.
  * Spec: https://gtfs.org/realtime/reference/
  *
  * FeedMessage { header = 1; repeated entity = 2 }

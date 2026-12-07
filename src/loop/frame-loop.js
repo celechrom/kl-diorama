@@ -141,11 +141,11 @@ function tick(rafNow) {
     const msg = String(err?.stack || err?.message || err);
     if (msg !== _lastFaultMsg || _faultBurst <= 3) {
       _lastFaultMsg = msg;
-      console.error(`[JakSim tick fault #${ctx.state._loopFaultCount}]`, err);
+      console.error(`[Dioramai tick fault #${ctx.state._loopFaultCount}]`, err);
     }
     if (_faultBurst >= 10) {
       _shouldReschedule = false;
-      console.error('[JakSim] Circuit breaker halted frame loop after 10 consecutive faults in 1s');
+      console.error('[Dioramai] Circuit breaker halted frame loop after 10 consecutive faults in 1s');
     }
   } finally {
     shadowFrameEnd();
@@ -186,7 +186,7 @@ function tickBody(rafNow) {
     CITY_SCHED.update(ENV.hour);
   }
   { const ck = fmt(ENV.hour);
-    if (ck !== window.__lastCk) { clockEl.textContent = ck; window.__lastCk = ck; }
+    if (ck !== window.__lastCk) { clockEl.textContent = ck; window.__lastCk = ck; const tc = (window.__tclk ||= document.getElementById('tclk')); if (tc) tc.textContent = ck; }
     updatePhaseUI(ENV.hour); }
   /* Integrasikan kamera & matriks proyeksi SEBELUM skyDome/CELESTIAL/orrery/lens-flare agar bebas 1-frame lag & Halton jitter lama! */
   { const w = REDUCED ? 60 : THREE.MathUtils.lerp(2.4, 9.5, THREE.MathUtils.smoothstep(t, 0.4, 3.4)), n = 3, h = dt / n;
@@ -203,7 +203,7 @@ function tickBody(rafNow) {
       CAM.cur.proj = u * u * u * (u * (u * 6 - 15) + 10);
       CAM.vel.proj = dp;
     } else { CAM.projLin = CAM.goal.proj; CAM.cur.proj = CAM.goal.proj; CAM.vel.proj = 0; }
-    /* KL Diorama skyline blend (smoothstep-eased, about 1.2 s) */
+    /* Dioramai skyline blend (smoothstep-eased, about 1.2 s) */
     { const ds = (CAM.goal.sky || 0) - (CAM.cur.sky || 0); CAM.cur.sky = Math.abs(ds) < 1e-4 ? (CAM.goal.sky || 0) : (CAM.cur.sky || 0) + ds * Math.min(1, dt * (REDUCED ? 60 : 3.2)); } }
   applyCamera();
   ctx.state.cam.updateMatrixWorld();
@@ -949,7 +949,7 @@ function tickBody(rafNow) {
   if (GRADE.uniforms.uPersp) GRADE.uniforms.uPersp.value = pProj;
   if (GRADE.uniforms.uStr) GRADE.uniforms.uStr.value = str;
   if (GRADE.uniforms.uScrim) GRADE.uniforms.uScrim.value = scrimVal;
-  if (ctx.state.KL_CLEAN) str = 0; /* KL Diorama clean inspection mode: no tilt-shift blur */
+  if (ctx.state.KL_CLEAN) str = 0; /* Dioramai clean inspection mode: no tilt-shift blur */
   str *= 1 - 0.85 * (CAM.cur.sky || 0); /* skyline view: almost no tilt-shift */
   if (GRADE.uniforms.uStr && ctx.state.KL_CLEAN) GRADE.uniforms.uStr.value = 0;
   TILTS.forEach(p => {
@@ -1278,8 +1278,8 @@ window.__inspectTarget = (cx, cz, radius = 90, view = 'plan', opts = {}) => {
     courtyardup: [cx, cz, Math.max(5.5, baseZ * 2.2), Math.PI * 0.25, 1],
   };
   const [tx, tz, zoom, yaw, proj] = presets[v] || presets.plan;
-  if (typeof window.__jaksimJump === 'function') {
-    window.__jaksimJump(tx, tz, zoom, yaw, proj, opts.hour ?? null);
+  if (typeof window.__dioramaiJump === 'function') {
+    window.__dioramaiJump(tx, tz, zoom, yaw, proj, opts.hour ?? null);
   }
   if (opts.mode) {
     window.__setArchDebugMode(opts.mode, opts);
@@ -1288,7 +1288,7 @@ window.__inspectTarget = (cx, cz, radius = 90, view = 'plan', opts = {}) => {
   return { view: v, cx: tx, cz: tz, zoom: +zoom.toFixed(2), yaw: +yaw.toFixed(3), proj, mode: opts.mode || null };
 };
 
-window.__jaksimInspect = window.__setArchDebugMode;
+window.__dioramaiInspect = window.__setArchDebugMode;
 {
   const _qs = new URLSearchParams(location.search);
   const _dbgMode = (_qs.get('archDebug') || _qs.get('inspect') || '').toLowerCase();
@@ -1319,7 +1319,7 @@ const __prepMs = Math.round(performance.now() - __fl0);
 const __wt0 = performance.now();
 try {
   if (renderer.compileAsync) {
-    /* KL Diorama: wait for parallel shader compile (KHR_parallel_shader_compile) up to 20 s. The driver compiles in the
+    /* Dioramai: wait for parallel shader compile (KHR_parallel_shader_compile) up to 20 s. The driver compiles in the
        background and the main thread stays free (the poster and loader keep moving); the first render then does not block. */
     await Promise.race([renderer.compileAsync(scene, ortho), new Promise(r => setTimeout(r, 20000))]);
     window.__klPrograms = renderer.info.programs?.length || 0;
@@ -1383,7 +1383,7 @@ loaderSet('Ready', 1);
   /* Hard failsafe: #loader tidak boleh pernah terkunci permanen di "OK" walau tab sempat throttled / backgrounded atau ada error pasca-warmup */
   const _revealFailsafe = setTimeout(() => {
     if (!_revealed) {
-      console.warn('[JakSim] Loader reveal failsafe triggered after OK');
+      console.warn('[Dioramai] Loader reveal failsafe triggered after OK');
       if (!_rafId && !ctx.state.contextLost) { try { scheduleNext(); } catch (e) {} }
       finishReveal();
     }
@@ -1444,7 +1444,7 @@ loaderSet('Ready', 1);
       }
       if (/[?&]perf=1/.test(location.search) && !window.__perfBadge) {
         const el = document.createElement('div');
-        el.id = 'jaksim-perf-badge';
+        el.id = 'dioramai-perf-badge';
         el.style.cssText = 'position:fixed;top:64px;right:12px;z-index:9999;pointer-events:none;background:rgba(10,12,16,0.86);color:#7ee787;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;padding:5px 8px;border:1px solid rgba(126,231,135,0.35);border-radius:6px;white-space:nowrap;';
         el.textContent = 'PERF: init...';
         document.body.appendChild(el);

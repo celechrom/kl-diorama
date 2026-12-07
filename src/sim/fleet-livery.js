@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
- * Fleet Livery & Decal System (KL Diorama: rows redrawn as plain KL liveries by scripts/make-kl-assets.py;
- * the row list below is the original JakSim order, which the KL atlas keeps by vehicle type)
+ * Fleet Livery & Decal System (Dioramai: rows redrawn as plain KL liveries by scripts/make-kl-assets.py;
+ * the row list below is the original Dioramai order, which the KL atlas keeps by vehicle type)
  *
  * Uses ONE shared 2048x2688 official vector atlas (`public/logos/fleet-livery-atlas.webp`,
  * 21 authentic Indonesian fleet rows x 128px) and ONE shared PBR material (`fleetLivery`)
@@ -36,7 +36,7 @@ const N_ROWS = 21;
 
 /* Factory-matched body/chassis base colors per branded fleet row so surrounding paint never clashes with official wrap */
 export const FLEET_BODY_COL = {
-  /* KL Diorama rows (scripts/make-kl-assets.py): plain liveries, no brand logos */
+  /* Dioramai rows (scripts/make-kl-assets.py): plain liveries, no brand logos */
   3: new THREE.Color('#d6d8da'),  // KONKRIT SIAP CAMPUR (ready-mix)
   4: new THREE.Color('#f6f6f6'),  // KURIER EKSPRES
   5: new THREE.Color('#c41e24'),  // KARGO DARAT

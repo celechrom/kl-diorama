@@ -696,7 +696,7 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP, kl = fa
     const B = MK();
     const isCLI = series === 'cli125';
     const isTM  = series === 'tm6000';
-    /* pal (KL Diorama, CLI body only): { body, band, pin } replace grey body, red band and white pin stripe */
+    /* pal (Dioramai, CLI body only): { body, band, pin } replace grey body, red band and white pin stripe */
     const CLI_GRY = pal?.body || CLI_GRY0, RED = pal?.band || RED0, WHT = pal?.pin || WHT0;
     const bodyBase = isCLI ? CLI_GRY : SS;
     const doorBase = isCLI ? [0.76, 0.78, 0.80] : SSD;
@@ -880,7 +880,7 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP, kl = fa
      ===================================================================== */
   const buildLrtCar = (cab, tail, pal = null) => {
     const B = MK();
-    /* pal (KL Diorama): { wht, red, blk, stripes } — stripes: thin accent ribbons on a white skirt (Innovia Metro 300) */
+    /* pal (Dioramai): { wht, red, blk, stripes } — stripes: thin accent ribbons on a white skirt (Innovia Metro 300) */
     const LRT_WHT = pal?.wht || LRT_WHT0, LRT_RED = pal?.red || LRT_RED0, LRT_BLK = pal?.blk || LRT_BLK0;
     const STRIPES = Boolean(pal?.stripes);
     const SEC_LRT = STRIPES ? SEC_LRT_STR : SEC_LRT0;
@@ -923,7 +923,7 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP, kl = fa
 
 
   /* =====================================================================
-     KL MONORAIL — Scomi SUTRA straddle-beam car (KL Diorama)
+     KL MONORAIL — Scomi SUTRA straddle-beam car (Dioramai)
      VERIFIED (Wikipedia, Scomi SUTRA): end car 11.2 m, intermediate car 9.5 m, width 3.08 m incl. doors, 4-car set 45.4 m.
      PROPOSED: section heights, skirt depth, nose shape, livery (white body, black window band, line-green MR accent).
      Local frame: y = 0 is 0.40 m above the beam top (the sim puts elevated cars at rail y + 0.40);
@@ -1217,7 +1217,7 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP, kl = fa
   };
 
   if (kl) {
-    /* KL Diorama fleets. Liveries are PROPOSED (fleet operators repaint and wrap trains with adverts);
+    /* Dioramai fleets. Liveries are PROPOSED (fleet operators repaint and wrap trains with adverts);
        sizes: Wikipedia (AMY 84.0 m / 6 cars / 2.65 m wide; Class 92 138.6 m / 6 cars; SUTRA 45.4 m / 4 cars).
        Innovia Metro 300 skirt: "white with thin ribbon-stripes at the bottom" (C. Moore, urbanrail.net KL report). */
     const scaleX = (g, k) => { const c = g.clone(); c.scale(k, 1, 1); c.computeVertexNormals(); return c; };

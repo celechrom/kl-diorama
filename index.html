@@ -1,55 +1,54 @@
 <!doctype html>
-<!-- KL Diorama | Kuala Lumpur 3D Diorama | Engine: JakSim by 0xNihilist (MIT) -->
+<!-- Dioramai | Kuala Lumpur 3D | engine code by 0xNihilist (MIT) -->
 <html lang="en" data-creator="0xNihilist">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="0xNihilist">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#10120f">
+<meta name="theme-color" content="#0b0f12">
 <style id="boot">
 /* critical: tampil benar sebelum main.css siap, tanpa kedip putih / elemen mentah */
-html,body{margin:0;height:100%;background:#10120f;color-scheme:dark;overflow:hidden}
-#loader{position:fixed;inset:0;z-index:9;background:#10120f}#loader::before{content:'';position:absolute;inset:0;background:#10120f url(/poster.jpg) center/cover no-repeat;filter:saturate(.92) brightness(.9);opacity:1;transition:opacity .6s}#loader::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(16,18,15,.15) 0,rgba(16,18,15,.55) 70%)}#loader #lmap{opacity:.28}#loader .lcap{z-index:2}
+html,body{margin:0;height:100%;background:#0b0f12;color-scheme:dark;overflow:hidden}
+#loader{position:fixed;inset:0;z-index:9;background:#0b0f12}#loader::before{content:'';position:absolute;inset:0;background:#0b0f12 url(/poster.jpg) center/cover no-repeat;filter:saturate(.92) brightness(.9);opacity:1;transition:opacity .6s}#loader::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(9,13,16,.15) 0,rgba(9,13,16,.55) 70%)}#loader #lmap{opacity:.28}#loader .lcap{z-index:2}
 html:not(.css-ok) body>:not(#loader){visibility:hidden}
 html:not(.css-ok) #loader>*{visibility:hidden}
 #loader .lcap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 html:not(.fonts-ok) #loader .lcap{opacity:0;transition:none}
 html:not(.css-ok) #loader *{transition:none!important;animation:none!important}
 </style>
-<title>KL Diorama | Kuala Lumpur 3D</title>
+<title>Dioramai | Kuala Lumpur 3D</title>
 <link rel="preload" as="image" href="/poster.jpg" fetchpriority="high">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="gfonts" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet" media="print">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet"></noscript>
+<link id="gfonts" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet" media="print">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"></noscript>
 </head>
 <body>
-<canvas id="gl" tabindex="0" data-creator="0xNihilist" aria-label="KL Diorama: isometric 3D city of central Kuala Lumpur. Drag to pan, scroll to zoom, Q and E to turn."></canvas>
+<canvas id="gl" tabindex="0" data-creator="0xNihilist" aria-label="Dioramai: isometric 3D city of central Kuala Lumpur. Drag to pan, scroll to zoom, Q and E to turn."></canvas>
 <div id="labels"></div>
 
 <header id="top" class="ui">
-  <div>
-    <div id="brand">
-      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" role="img" aria-label="KL Diorama" style="--g:#52a67f;--l:#8bc7aa;--w:#f6f7f2"><path d="M60 64a200 200 0 0 1 400 0" fill="none" stroke="var(--l)" stroke-width="3" stroke-linecap="round"/><path d="M40 92h440M40 170h440" stroke="var(--l)" stroke-width="2.4" stroke-linecap="round" opacity=".88"/><text x="260" y="154" text-anchor="middle" font-family="Bricolage Grotesque,Instrument Sans,sans-serif" font-weight="800" font-size="66" letter-spacing="2"><tspan fill="var(--w)">KL</tspan><tspan fill="var(--g)" dx="14">DIORAMA</tspan></text></svg>
-      <div><div class="t1 sr">KL Diorama</div><div class="t2" id="sub">Kuala Lumpur ⁕ 3D Diorama</div><div id="here"><span>AREA</span><b id="hereT">Kuala Lumpur</b></div><div id="coords"><span>CURSOR</span><b id="ll">3.15790°, 101.71160°</b></div></div>
-    </div>
+  <div id="brand">
+    <div class="wm" aria-hidden="true">DIORAMA<i>I</i></div>
+    <div class="t1 sr">Dioramai</div><div class="t2" id="sub">Kuala Lumpur · 3D</div>
   </div>
+  <div id="rule" aria-hidden="true"><span></span></div>
+  <div id="readout"><div id="here"><span>AREA</span><b id="hereT">Kuala Lumpur</b></div><div id="coords"><span>CURSOR</span><b id="ll">3.15790°, 101.71160°</b></div></div>
+  <div id="tclkw" aria-hidden="true"><b id="tclk">16:40</b><span>MYT</span></div>
   <div id="nav">
     <div id="scale"><span class="lbl">Scale</span><div class="bar" id="sbar"></div><span class="v" id="sval">100 m</span></div>
     <button id="compass" aria-label="Turn back to north">
-      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
-        <g id="needle"><path d="M22 6 26 22H18z" fill="#c9f23b"/><path d="M22 38 26 22H18z" fill="rgba(255,255,255,.55)"/><text x="22" y="4.6" text-anchor="middle" font-size="6" font-family="JetBrains Mono,monospace" fill="#f6f7f2">N</text></g></svg>
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="none" stroke="rgba(214,228,234,.42)" stroke-width="1"/><circle cx="22" cy="22" r="15.5" fill="none" stroke="rgba(214,228,234,.16)" stroke-width="1" stroke-dasharray="1 3.06"/>
+        <g id="needle"><path d="M22 6 25 22H19z" fill="#4fe3d6"/><path d="M22 38 26 22H18z" fill="rgba(255,255,255,.55)"/><text x="22" y="4.6" text-anchor="middle" font-size="6" font-family="IBM Plex Mono,monospace" fill="#eef4f6">N</text></g></svg>
     </button>
   </div>
 </header>
 
 <div id="dock" class="ui glass">
-  <div id="dockBg" aria-hidden="true"></div>
-  <svg id="dockRim" aria-hidden="true"><defs><linearGradient id="dockStrokeG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(255,255,255,.24)"/><stop offset="55%" stop-color="rgba(255,255,255,.10)"/><stop offset="100%" stop-color="rgba(255,255,255,.06)"/></linearGradient></defs><path id="dockRimPath" fill="none" stroke="url(#dockStrokeG)" stroke-width="1"/></svg>
   <button class="ib" id="dockTog" aria-expanded="true" aria-label="Fold panel" title="Fold / open panel (M)"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5 7 9l3.5-3.5"/></svg></button>
   <div class="card" id="timecard">
     <div><div id="clock" class="mono">16:40</div><div id="phase"><span id="phaseIcon" hidden aria-hidden="true"></span><span id="phaseTxt">Afternoon</span></div></div>
@@ -117,8 +116,8 @@ html:not(.css-ok) #loader *{transition:none!important;animation:none!important}
 <path class="tree" d="M24 150v-6a7 7 0 1 1 6-11a6 6 0 1 1 10 4a6 6 0 0 1-4 13M58 150v-5a8 8 0 1 1 9-10a7 7 0 1 1 9 9a5 5 0 0 1-6 6M118 150v-5a6 6 0 1 1 7-8a6 6 0 1 1 8 7a4 4 0 0 1-4 6M140 150v-4a5 5 0 1 1 7-5a4 4 0 1 1 3 9"/>
 <path class="tree" d="M258 150v-4a5 5 0 1 1 7-6a5 5 0 1 1 6 7a4 4 0 0 1-4 3M300 150v-6a8 8 0 1 1 9-10a7 7 0 1 1 9 10a5 5 0 0 1-6 6M342 150v-5a7 7 0 1 1 8-9a6 6 0 1 1 8 8a4 4 0 0 1-5 6M372 150v-4a5 5 0 1 1 6-6a5 5 0 1 1 5 8"/>
 <path class="mon" d="M168 150V84H171V66H174V52H177V40H179L180 18L181 40H183V52H186V66H189V84H192V150M208 150V84H211V66H214V52H217V40H219L220 18L221 40H223V52H226V66H229V84H232V150M192 100H208M192 104H208"/>
-</svg></div><div class="lt" role="img" aria-label="KL Diorama">KL Diorama</div></div><div class="ls">Kuala Lumpur<span class="sep">⁕</span>Diorama</div><div class="lpw"><span id="lpct">0%</span></div><div class="bar"><div id="lbar"></div></div><div class="lmeta"><span id="lquip" aria-hidden="true">Opening the Kuala Lumpur map…</span></div><div id="ltxt" class="sr" role="status" aria-live="polite">Loading OSM data…</div></div></div>
-<a id="creator" href="https://github.com/alexandephilia/JakSim" target="_blank" rel="noopener">Engine: JakSim by 0xNihilist · Map data © OpenStreetMap contributors</a>
+</svg></div><div class="lt" role="img" aria-label="Dioramai">DIORAMA<i>I</i></div></div><div class="ls">Kuala Lumpur<span class="sep">·</span>3D City</div><div class="lpw"><span id="lpct">0%</span></div><div class="bar"><div id="lbar"></div></div><div class="lmeta"><span id="lquip" aria-hidden="true">Opening the Kuala Lumpur map…</span></div><div id="ltxt" class="sr" role="status" aria-live="polite">Loading OSM data…</div></div></div>
+<a id="creator" href="https://github.com/celechrom/kl-diorama" target="_blank" rel="noopener">Dioramai · engine code © 0xNihilist (MIT) · map data © OpenStreetMap contributors</a>
 <div id="err"></div>
 
 <script type="module" src="/src/main.js"></script>

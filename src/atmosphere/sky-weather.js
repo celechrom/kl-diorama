@@ -21,7 +21,7 @@ const skyScene = new THREE.Scene();
    Matahari fisik (cakram + korona Mie + halo senja) & Bulan berkawah (cakram perak + maria + halo biru + bintang berkelip)
    terlihat nyata saat zoom out / orbit, dengan gaya khusus Realism vs Ilustrasi (Makoto Shinkai / Ghibli)! */
 const SKY_UNI = {
-  uFarCity: { value: 1 }, /* KL Diorama: procedural far-city horizon band strength (0 in skyline view) */
+  uFarCity: { value: 1 }, /* Dioramai: procedural far-city horizon band strength (0 in skyline view) */
   uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() },
   uSun: { value: new THREE.Vector3(0.5, 0.6, 0.2) }, uSunTrue: { value: new THREE.Vector3(0.5, 0.6, 0.2) },
   uMoon: { value: new THREE.Vector3(-0.45, 0.78, 0.35).normalize() },
@@ -700,7 +700,7 @@ function updateSky(dt) {
      Orbit Matahari & Bulan 100% terpadu (Orrery, SkyDome, Directional Light, Bayangan Gedung, Awan Volumetrik, & Bayangan Awan).
      Kemiringan orbit -0.72 rad (ke utara -Z) mengunci elevasi puncak jam 12:00 di ~48.7°; override manual CLOUD_P.sunAzimuth/moonAzimuth
      otomatis ikut menyelaraskan posisi celestial sehingga sebab-akibat arah cahaya 1:1 di seluruh dunia! */
-  /* KL Diorama: real solar position for the city origin (lat/lon, MYT, day of year).
+  /* Dioramai: real solar position for the city origin (lat/lon, MYT, day of year).
      ENV.hour is the local clock; ENV.solarHour is local apparent solar time (KL is about 1 h 10 min
      behind the MYT clock), and the time-of-day colour phases below use the solar hour. */
   const rn = ENV.rainT;

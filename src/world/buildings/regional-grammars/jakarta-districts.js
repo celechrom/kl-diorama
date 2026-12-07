@@ -2,7 +2,7 @@ import { CITY } from '../../../config/city.js';
 /**
  * City-Wide Jakarta Socio-Spatial District Intelligence & Regional Grammar Resolver.
  *
- * Maps any OSM building centroid `(cx, cz)` inside JakSim's 5.6 km x 9.1 km world
+ * Maps any OSM building centroid `(cx, cz)` inside Dioramai's 5.6 km x 9.1 km world
  * (`x: [-4450..1185], z: [-1986..7150]`) to its real-world Jakarta neighborhood
  * character, 3-tier residential class (`kampung_gang` | `middle_class` | `elite_villa`),
  * and district-appropriate weighted brand & cafe pools.
@@ -23,7 +23,7 @@ import { CITY } from '../../../config/city.js';
  * Resolve real Jakarta neighborhood district ID from world coordinates `(cx, cz)`.
  */
 export function resolveJakartaDistrict(cx, cz, zone = 'mixed') {
-  if (!CITY.features.jakartaGrammars) return 'generic'; // KL Diorama: Jakarta district bounds do not apply
+  if (!CITY.features.jakartaGrammars) return 'generic'; // Dioramai: Jakarta district bounds do not apply
   // 1) Menteng / Taman Suropati / Gondangdia / Diponegoro (Old Elite Colonial Garden City)
   if (cx >= -420 && cx <= 1185 && cz >= 620 && cz <= 2180) {
     // Exclude dense western Kebon Kacang/Melati edge west of Thamrin

@@ -39,8 +39,8 @@ const CAM = { cur: { x: initX, z: initZ, zoom: initZoom, yaw: initYaw, proj: ini
 const SLAB_DIAG = Math.hypot(SW, SD);
 const D = Math.max(6000, Math.ceil(SLAB_DIAG * 0.85)), PITCH = CFG.pitch, viewH = z => CFG.frustumH / z;
 const _tgtV = new THREE.Vector3(), _offV = new THREE.Vector3();
-/* KL Diorama skyline view: CAM.cur.sky (0..1) lowers the camera pitch and raises the look-at point so
-   450-680 m towers stay in frame. sky = 0 is the original JakSim isometric camera. */
+/* Dioramai skyline view: CAM.cur.sky (0..1) lowers the camera pitch and raises the look-at point so
+   450-680 m towers stay in frame. sky = 0 is the original Dioramai isometric camera. */
 const SKY_PITCH = 9.5 * Math.PI / 180, SKY_TGT_Y = 230;
 const curPitch = () => PITCH + (SKY_PITCH - PITCH) * (CAM.cur.sky || 0);
 const offDir = yaw => { const p = curPitch(); return _offV.set(Math.cos(p) * Math.sin(yaw), Math.sin(p), Math.cos(p) * Math.cos(yaw)); };
@@ -58,7 +58,7 @@ function _syncQaHud(flashNormal = false) {
     el.id = 'qaModeToast';
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
-    el.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;display:none;padding:5px 11px;border-radius:7px;background:rgba(14,16,13,.78);border:1px solid rgba(255,255,255,.16);color:#f6f7f2;font:500 11px/1.2 var(--mono,monospace);letter-spacing:.05em;text-transform:uppercase;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 10px rgba(0,0,0,.38);';
+    el.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;display:none;padding:5px 11px;border-radius:7px;background:rgba(14,19,23,.84);border:1px solid rgba(255,255,255,.16);color:#eef4f6;font:500 11px/1.2 var(--mono,monospace);letter-spacing:.05em;text-transform:uppercase;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 10px rgba(0,0,0,.38);';
     document.body.appendChild(el);
     _qaToastEl = el;
   }
@@ -66,8 +66,8 @@ function _syncQaHud(flashNormal = false) {
   if (GRAY.on || WIRE.on) {
     const label = GRAY.on && WIRE.on ? 'QA · CLAY + WIREFRAME (G / W)' : GRAY.on ? 'QA · CLAY (G)' : 'QA · WIREFRAME (W)';
     _qaToastEl.textContent = label;
-    _qaToastEl.style.borderColor = 'rgba(201,242,59,.45)';
-    _qaToastEl.style.color = '#c9f23b';
+    _qaToastEl.style.borderColor = 'rgba(79,227,214,.45)';
+    _qaToastEl.style.color = '#4fe3d6';
     _qaToastEl.style.display = 'block';
   } else if (flashNormal) {
     _qaToastEl.textContent = 'QA · NORMAL';
@@ -489,7 +489,7 @@ function setHover(fi) { if (!HOVER_ON) fi = -1; if (fi === ctx.state.hoverF) ret
    Kenapa: tint di shader ikut ke-modulasi shadow map + GTAO + tilt-shift, jadi warnanya "berdenyut" tiap bayangan pohon/awan lewat.
    Outline terpisah: lebar konstan dalam piksel, tidak menerima bayangan, tidak masuk GBuffer AO.
    Dua pass: depan (depth-tested, tepi digeser 0,3 m keluar footprint supaya tidak z-fight) + tersembunyi (tanpa depth, 22%). */
-const OUTLINE_COL = new THREE.Color('#c9f23b');
+const OUTLINE_COL = new THREE.Color('#4fe3d6');
 function miterOut(ring, d) { const n = ring.length, o = [];
   for (let i = 0; i < n; i++) { const a = ring[(i - 1 + n) % n], b = ring[i], c = ring[(i + 1) % n];
     let e1x = b[0] - a[0], e1z = b[1] - a[1], e2x = c[0] - b[0], e2z = c[1] - b[1]; const l1 = Math.hypot(e1x, e1z) || 1, l2 = Math.hypot(e2x, e2z) || 1; e1x /= l1; e1z /= l1; e2x /= l2; e2z /= l2;
@@ -586,7 +586,7 @@ function onClick(sx, sy) {
   ctx.state.pinnedF = fi; ctx.state.tipF = -2; showTip(fi); focusOn(fi);
 }
 /* dock lipat: animasi CSS (grid-rows 1fr→0fr + fade), status disimpan. Tombol Mode Pilih: jika nonaktif, hover & klik gedung sama-sama diblokir */
-{ const dock = $('#dock'), tg = $('#dockTog'), hb = $('#hovb'); const setDock = c => { dock.classList.toggle('collapsed', c); tg.setAttribute('aria-expanded', !c); tg.setAttribute('aria-label', c ? 'Buka panel' : 'Lipat panel'); safeSet('dio.dock', c ? '1' : '0'); };
+{ const dock = $('#dock'), tg = $('#dockTog'), hb = $('#hovb'); const setDock = c => { dock.classList.toggle('collapsed', c); tg.setAttribute('aria-expanded', !c); tg.setAttribute('aria-label', c ? 'Open panel' : 'Fold panel'); safeSet('dio.dock', c ? '1' : '0'); };
   setDock(safeGet('dio.dock') === '1'); tg.addEventListener('click', () => setDock(!dock.classList.contains('collapsed')));
   const setHov = on => { HOVER_ON = on; hb.setAttribute('aria-pressed', on); safeSet('dio.hover', on ? '1' : '0'); if (!on) { setHover(-1); unpin(); setOutline(-1); } }; setHov(HOVER_ON); hb.addEventListener('click', () => setHov(!HOVER_ON));
   addEventListener('keydown', e => { if (_isTxtIn(e.target)) return; if (e.key === 'm' || e.key === 'M') setDock(!dock.classList.contains('collapsed')); if (e.key === 'h' || e.key === 'H') setHov(!HOVER_ON); }); }
@@ -600,7 +600,7 @@ function unpin(keepTiltLock = false) {
    Zoom jauh (viewH ≳ 1,0 km, z < 0.95): nama KAWASAN MAKRO, teks peta rata tanpa wadah/kotak.
    Zoom dekat (z >= 0.95): bersih tanpa tooltip regional mengambang, orientasi dipegang breadcrumb #here di header.
    Rentang zoom 0.18 – 36, viewH = frustumH / zoom (900 m @ zoom 1). */
-/* KL Diorama: area labels come from OSM place nodes in the city data (record 'pl':
+/* Dioramai: area labels come from OSM place nodes in the city data (record 'pl':
    [lon, lat, name, place, name:en]). suburb/quarter = macro area; neighbourhood = sub-area
    for the header breadcrumb, parented to the nearest macro area. No hand-placed coordinates. */
 const _PL = (ctx.DX?.pl?.d) || [];
@@ -699,17 +699,8 @@ addEventListener('resize', () => { for (const M of MACROS) M.w = 0; _lblKey = ''
 /* Tinggi minimap disamakan presisi dengan tinggi menu dock kiri (expanded) agar sejajar rapi di dasar layar */
 const mm = $('#mm');
 {
-  const dockEl = $('#dock');
-  const miniEl = $('#mini');
-  const wasCollapsed = dockEl?.classList.contains('collapsed');
-  if (wasCollapsed) dockEl.classList.remove('collapsed');
-  const dockH = dockEl ? dockEl.getBoundingClientRect().height : 0;
-  if (wasCollapsed) dockEl.classList.add('collapsed');
-  const targetOuterH = dockH > 120 ? dockH : 194;
-  const lblH = miniEl?.querySelector('.lbl')?.getBoundingClientRect().height || 17;
-  const chromeH = Math.round(lblH + 14); /* padding 6px*2 + border 1px*2 + label */
-  const cssMaxH = Math.max(120, Math.min(170, Math.round(targetOuterH - chromeH)));
-  const cssMaxW = 132;
+  /* KL UI: minimap is a fixed square instrument under the top bar */
+  const cssMaxH = 150, cssMaxW = 150;
   const cssScale = Math.min(cssMaxW / SW, cssMaxH / SD);
   const cssW = Math.max(88, Math.round(SW * cssScale));
   const cssH = Math.max(88, Math.round(SD * cssScale));
@@ -725,7 +716,7 @@ const mmBase = document.createElement('canvas'); mmBase.width = MMW; mmBase.heig
 { const c = mmBase.getContext('2d'), [a, b] = mmP(SX0, SZ0); c.fillStyle = 'rgba(255,255,255,.04)'; c.fillRect(a, b, SW * mmS, SD * mmS);
   c.fillStyle = 'rgba(120,160,90,.55)'; for (const g of GREEN) c.fill(pathOf(g, mmP), 'evenodd'); c.fillStyle = 'rgba(80,140,160,.7)'; for (const g of WATERP) c.fill(pathOf(g, mmP));
   c.lineCap = 'round'; for (const { pl, r } of ROADS) { const cls = (ROADCLS[r.c] || [0, 0])[1]; if (cls < 4 && r.c !== 'busway') continue; c.beginPath(); pl.p.forEach((q, i) => { const [x, y] = mmP(q[0], q[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.strokeStyle = r.c === 'busway' ? 'rgba(220,120,90,.8)' : 'rgba(235,232,222,.6)'; c.lineWidth = cls >= 5 ? 1.4 : 0.8; c.stroke(); }
-  for (const { pl } of RAILPL) { c.beginPath(); pl.p.forEach((q, i) => { const [x, yy] = mmP(q[0], q[1]); i ? c.lineTo(x, yy) : c.moveTo(x, yy); }); c.strokeStyle = 'rgba(201,242,59,.7)'; c.lineWidth = 1; c.stroke(); } }
+  for (const { pl } of RAILPL) { c.beginPath(); pl.p.forEach((q, i) => { const [x, yy] = mmP(q[0], q[1]); i ? c.lineTo(x, yy) : c.moveTo(x, yy); }); c.strokeStyle = 'rgba(79,227,214,.75)'; c.lineWidth = 1; c.stroke(); } }
 function drawMini() {
   const c = CAM.cur, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight);
   const mKey = `${c.x.toFixed(1)}|${c.z.toFixed(1)}|${c.zoom.toFixed(3)}|${c.yaw.toFixed(3)}|${c.proj.toFixed(3)}|${vpW}x${vpH}`;
@@ -733,7 +724,7 @@ function drawMini() {
   _miniKey = mKey;
   mx.clearRect(0, 0, MMW, MMH); mx.drawImage(mmBase, 0, 0);
   const cs = [[0, 0], [vpW, 0], [vpW, vpH], [0, vpH]].map(([a, b]) => groundAt(a, b)).filter(Boolean);
-  if (cs.length === 4) { mx.beginPath(); cs.forEach((p, i) => { const [x, y] = mmP(p.x, p.z); i ? mx.lineTo(x, y) : mx.moveTo(x, y); }); mx.closePath(); mx.fillStyle = 'rgba(201,242,59,.12)'; mx.fill(); mx.strokeStyle = '#c9f23b'; mx.lineWidth = 2; mx.stroke(); } }
+  if (cs.length === 4) { mx.beginPath(); cs.forEach((p, i) => { const [x, y] = mmP(p.x, p.z); i ? mx.lineTo(x, y) : mx.moveTo(x, y); }); mx.closePath(); mx.fillStyle = 'rgba(79,227,214,.12)'; mx.fill(); mx.strokeStyle = '#4fe3d6'; mx.lineWidth = 2; mx.stroke(); } }
 mm.addEventListener('click', e => { ctx.audio?.playUiTick?.('btn'); const r = mm.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * MMW, y = (e.clientY - r.top) / r.height * MMH; CAM.goal.x = (x - mmOX) / mmS + SX0; CAM.goal.z = (y - mmOY) / mmS + SZ0; clampT(); });
 
 /* ---------- kompas, skala, koordinat ---------- */
@@ -885,7 +876,7 @@ $('#celb').addEventListener('click', toggleCel);
 addEventListener('keydown', e => { if (_isTxtIn(e.target)) return; if (e.key === 'c' || e.key === 'C') toggleCel(); });
 document.querySelectorAll('button').forEach(b => press(b, el => { if (!REDUCED) animate(el, { scale: 0.93 }, { type: 'spring', stiffness: 700, damping: 30 }); return () => { if (!REDUCED) animate(el, { scale: 1 }, { type: 'spring', stiffness: 500, damping: 22 }); }; }));
 if ($('#st')) $('#st').textContent = TREES.length.toLocaleString('id-ID'); if ($('#sp')) $('#sp').textContent = PEDS.length.toLocaleString('id-ID');
-/* KL Diorama: full-skyline view (button #skyb, key K, ?skyline=1, window.__klSkyline(on)).
+/* Dioramai: full-skyline view (button #skyb, key K, ?skyline=1, window.__klSkyline(on)).
    Frames the landmarks listed in city.config.json (skyline.frame). */
 const SKYLINE_PRESET = (() => {
   const sk = CITY.skyline, pts = (sk?.frame || []).map(p => toXZ(p.lon, p.lat));
@@ -914,7 +905,7 @@ $('#skyb')?.addEventListener('click', () => { ctx.audio?.playUiTick?.('proj', CA
 addEventListener('keydown', e => { if (_isTxtIn(e.target)) return; if (e.key === 'k' || e.key === 'K') setSkyline(!(CAM.goal.sky > 0.5)); });
 if (/[?&]skyline=1\b/.test(location.search)) setTimeout(() => setSkyline(true), 0);
 
-/* KL Diorama dev helper for inspection renders: hide clouds and turn off tilt-shift blur (?clean=1 or window.__klClean()) */
+/* Dioramai dev helper for inspection renders: hide clouds and turn off tilt-shift blur (?clean=1 or window.__klClean()) */
 window.__klClean = (on = true) => {
   ctx.state.KL_CLEAN = !!on;
   for (const m of [ctx.cloudMesh, ctx.cloudVeilMesh]) if (m) m.visible = !on;
@@ -923,7 +914,7 @@ window.__klClean = (on = true) => {
 };
 if (/[?&]clean=1\b/.test(location.search)) setTimeout(() => window.__klClean(true), 0);
 if (/[?&]debug=1\b/.test(location.search)) window.__klCtx = ctx; /* dev only */
-window.__jaksimJump = (x, z, zoom, yaw, proj = 0, hour = null) => {
+window.__dioramaiJump = (x, z, zoom, yaw, proj = 0, hour = null) => {
   CAM.goal.sky = CAM.cur.sky = 0; $('#skyb')?.setAttribute('aria-pressed', 'false');
   CAM.goal.x = CAM.cur.x = x;
   CAM.goal.z = CAM.cur.z = z;
@@ -943,7 +934,7 @@ window.__jaksimJump = (x, z, zoom, yaw, proj = 0, hour = null) => {
   return { x: CAM.cur.x, z: CAM.cur.z, zoom: CAM.cur.zoom, yaw: CAM.cur.yaw, hour: ENV.hour };
 };
 let _wireMat = null;
-window.__jaksimRenderMode = (mode = 'normal') => {
+window.__dioramaiRenderMode = (mode = 'normal') => {
   if (mode === 'clay') {
     GRAY.on = true; WIRE.on = false;
   } else if (mode === 'wireframe') {
@@ -964,15 +955,15 @@ const _applyHashCam = () => {
   const camH = hp.get('cam');
   const tH = hp.get('t');
   const modeH = hp.get('mode');
-  if (modeH) window.__jaksimRenderMode(modeH);
+  if (modeH) window.__dioramaiRenderMode(modeH);
   const hourVal = tH !== null && Number.isFinite(+tH) ? +tH : null;
   if (camH) {
     const p = camH.split(',').map(Number);
     if (Number.isFinite(p[0]) && Number.isFinite(p[1])) {
-      window.__jaksimJump(p[0], p[1], Number.isFinite(p[2]) ? p[2] : CAM.cur.zoom, Number.isFinite(p[3]) ? p[3] : CAM.cur.yaw, p[4] === 1 ? 1 : 0, hourVal);
+      window.__dioramaiJump(p[0], p[1], Number.isFinite(p[2]) ? p[2] : CAM.cur.zoom, Number.isFinite(p[3]) ? p[3] : CAM.cur.yaw, p[4] === 1 ? 1 : 0, hourVal);
     }
   } else if (hourVal !== null) {
-    window.__jaksimJump(CAM.cur.x, CAM.cur.z, CAM.cur.zoom, CAM.cur.yaw, CAM.cur.proj > 0.5 ? 1 : 0, hourVal);
+    window.__dioramaiJump(CAM.cur.x, CAM.cur.z, CAM.cur.zoom, CAM.cur.yaw, CAM.cur.proj > 0.5 ? 1 : 0, hourVal);
   }
 };
 addEventListener('hashchange', _applyHashCam);

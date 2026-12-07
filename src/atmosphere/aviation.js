@@ -931,7 +931,7 @@ export function initAviation(ctx, { cloudU, CLOUD_OVL_U }) {
   /* ================================================================
      2. HELIKOPTER TWIN-TURBINE MODERN (3 OPERATOR RESMI: POLRI, BASARNAS SAR, PELITA AIR VIP!)
      ================================================================ */
-  /* KL Diorama (PROPOSED colours, generic words; tail cells drawn by scripts/make-kl-assets.py) */
+  /* Dioramai (PROPOSED colours, generic words; tail cells drawn by scripts/make-kl-assets.py) */
   const HELI_LIV = [
     { name: 'Polis Udara', upper: '#f2f5f8', lower: '#14285a', stripe: '#c8102e', gold: '#f2c230', fin: '#14285a', finTip: '#c8102e', doghouse: '#1b3266', skid: '#262b33' },
     { name: 'Bomba Udara', upper: '#c8161c', lower: '#f2f2f2', stripe: '#f8d018', gold: '#ffffff', fin: '#c8161c', finTip: '#f8d018', doghouse: '#a81216', skid: '#242930' },
@@ -1579,7 +1579,7 @@ export function initAviation(ctx, { cloudU, CLOUD_OVL_U }) {
       contrailAttr.array[idx * 2] = Math.pow(1.0 - age01, 1.35);
       contrailAttr.array[idx * 2 + 1] = age01;
     }
-    /* KL Diorama: the 6 synthetic JakSim jets (Indonesian liveries) and their contrails are off when
+    /* Dioramai: the 6 synthetic upstream jets (Indonesian liveries) and their contrails are off when
        CITY.features.syntheticJets is false; live ADS-B aircraft come from src/live/live-layer.js */
     const _synJ = CITY.features.syntheticJets !== false;
     airJetMesh.visible = airJetLights.visible = _synJ && !inCel;

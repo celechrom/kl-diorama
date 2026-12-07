@@ -1,5 +1,5 @@
 /**
- * JakSim Spatial Soundscape v5 — Event Director, Anti-Repetition Shuffle Bags,
+ * Dioramai Spatial Soundscape v5 — Event Director, Anti-Repetition Shuffle Bags,
  * Seamless Equal-Power Crossfade Buffers, & Race-Free Safe AudioParam Guards.
  *
  * Invariants guaranteed:

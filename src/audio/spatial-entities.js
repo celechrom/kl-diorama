@@ -1,5 +1,5 @@
 /**
- * JakSim Living Spatial Soundscape v5 — SimCity-Grade Frustum-Gated 3D HRTF Entity Engine.
+ * Dioramai Living Spatial Soundscape v5 — SimCity-Grade Frustum-Gated 3D HRTF Entity Engine.
  *
  * Key upgrades over v4:
  *   1. Zero Live Graph Rewiring: dedicated fixed-route HRTF pools (trafEventPool, trainEventPool, ecoEventPool, thunderSlots).
@@ -575,7 +575,7 @@ export function createSpatialEntities(ac, ambience, buses, frustum, director, ct
 
   /** Authentic Indonesian KAI station PA announcement (verified Wikimedia Commons field recording). */
   function triggerIndonesianStationPa(pr, now, vol, canyonH, isNight) {
-    /* KL Diorama: the JakSim Indonesian (KAI) announcement recording is removed; no KL recording yet */
+    /* Dioramai: the upstream Indonesian (KAI) announcement recording is removed; no KL recording yet */
     if (!sampleBank || !sampleBank.has?.('station_pa_indo')) return false;
     if (director && !director.tryAcquire('station_pa_real', now, 18.0, 'normal')) return false;
     const revAmt = frustum.computeReverbSend(clamp(pr.dist3D / 240, 0, 1), 0.10, canyonH, isNight, 0.45);
@@ -1168,7 +1168,7 @@ export function createSpatialEntities(ac, ambience, buses, frustum, director, ct
   // ==================== 6. HIGH-DYNAMIC-RANGE 6-ARCHETYPE CAMERA-TRACKED 3D HRTF THUNDER ENGINE ====================
   // 6 peak-normalized procedural thunder buffers (2 Close Whip-Crack/Boom, 2 Mid Canyon Roll, 2 Distant Deep Anvil):
   // Normalization guarantees calibrated dBFS loudness so close bolts shake the chest and far bolts roll softly!
-  /* KL Diorama: thunder buffers are synthesised on the first strike, not at boot (was ~5 s of CPU in the headless test) */
+  /* Dioramai: thunder buffers are synthesised on the first strike, not at boot (was ~5 s of CPU in the headless test) */
   let _thunderBufs = null;
   const getThunderBufs = () => (_thunderBufs ||= (() => {
     const sr = ac.sampleRate;

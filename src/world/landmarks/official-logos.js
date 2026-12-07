@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Real Official Logo Asset Engine for JakSim Notable Landmarks & Hotels.
+ * Real Official Logo Asset Engine for Dioramai Notable Landmarks & Hotels.
  * Loads authentic verified Wikimedia Commons transparent PNGs from `public/logos/`
  * onto crisp anisotropic CanvasTextures with architectural mounting modes:
  *   - 'cutout'     : direct transparent logo mounted onto facade/attic/glass

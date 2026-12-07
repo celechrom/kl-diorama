@@ -38,5 +38,5 @@ __pycache__/
 # (100% deterministically generated via npm run compile:world && npm run compile:parcels)
 public/compiled/
 
-# KL Diorama
+# Dioramai
 .cache/

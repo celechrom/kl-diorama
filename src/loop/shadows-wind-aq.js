@@ -394,7 +394,7 @@ function fitShadow(L) {
   /* Radius filter halus spatiotemporal Vogel PCSS (1.25..2.00 tx -> penumbra creamy tanpa tangga atau pasir!) */
   sun.shadow.radius = THREE.MathUtils.lerp(THREE.MathUtils.clamp(1.25 + (1 - THREE.MathUtils.smoothstep(ppmS, 0.18, 1.25)) * 0.75, 1.25, 2.00), 0.35, CEL.cur);
 }
-/* ---------- ALIRAN ANGIN ARSITEKTURAL JAKSIM (Silky Micro-Streamlines, bukan pita tebal kartun!):
+/* ---------- ALIRAN ANGIN ARSITEKTURAL DIORAMAI (Silky Micro-Streamlines, bukan pita tebal kartun!):
    Garis arus udara gossamer halus yang mengalir mengikuti koridor menara CBD, menangkap cahaya matahari/hujan secara subtil,
    & memudar elegan di overview maupun malam hari. ---------- */
 const _windPref = (() => { try { return localStorage.getItem('dio.wind') !== '0'; } catch (_) { return true; } })();

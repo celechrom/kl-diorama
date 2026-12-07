@@ -1,5 +1,5 @@
 /**
- * JakSim Living Spatial Soundscape v5 — Off-Main-Thread Physical DSP AudioWorklet.
+ * Dioramai Living Spatial Soundscape v5 — Off-Main-Thread Physical DSP AudioWorklet.
  * Zero per-quantum allocations, 7 decorrelated phase-continuous outputs (zero loop seams!):
  *   Output 0 (4ch): 4-Quadrant Decorrelated Atmospheric/Wind/Rain Pink+Brown Noise with irrational-ratio drift
  *   Output 1 (4ch): 4-Quadrant Decorrelated Urban Traffic/Asphalt Broadband Noise with organic drift
@@ -9,7 +9,7 @@
  *   Output 5 (2ch): 2-Voice KRL Stepped GTO-VVVF & MRT Ratangga Smooth IGBT Traction Inverter + Gearbox Harmonic
  *   Output 6 (4ch): 4-Voice Realistic Urban Vehicle Physics (Tyre-on-Asphalt + Warm Idle + CVT Moto + Bajaj + Diesel Turbo)
  */
-class JakSimNoiseProcessor extends AudioWorkletProcessor {
+class DioramaiNoiseProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {
     const p = [
       { name: 'brownMix',     defaultValue: 0.35, minValue: 0, maxValue: 1,    automationRate: 'k-rate' },
@@ -562,4 +562,4 @@ class JakSimNoiseProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('jaksim-noise-dsp', JakSimNoiseProcessor);
+registerProcessor('dioramai-noise-dsp', DioramaiNoiseProcessor);

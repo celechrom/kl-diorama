@@ -1,5 +1,5 @@
 /**
- * JakSim Unified Architectural Diorama Terrain & Carved Hydrology Engine (`src/world/terrain-engine.js`).
+ * Dioramai Unified Architectural Diorama Terrain & Carved Hydrology Engine (`src/world/terrain-engine.js`).
  *
  * Single source of truth shared across offline compilers (`scripts/world-compiler/city-bakes.mjs`),
  * runtime ground/roads/trees/boats/picking (`src/world/ground.js`, `roads.js`, `camera-picking-hud.js`),

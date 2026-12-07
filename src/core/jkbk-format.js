@@ -12,7 +12,7 @@ export const JKBK_HEADER_BYTES = 16;
 export const JKBK_CREATOR = '0xNihilist';
 
 
-/* KL Diorama: optional 'pd' filter (planar split + left/up byte delta, like a PNG Sub filter per channel plane).
+/* Dioramai: optional 'pd' filter (planar split + left/up byte delta, like a PNG Sub filter per channel plane).
    Smooth raster maps then gzip about 2x smaller. Encoder: encodeJKBK(entries, { filter: name => bool }). */
 export function pdFilter(u8, w, h) {
   const n = w * h, bpp = u8.length / n, out = new Uint8Array(u8.length);

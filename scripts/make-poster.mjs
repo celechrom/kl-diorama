@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * KL Diorama: render the loading poster (public/poster.jpg) from a running build.
+ * Dioramai: render the loading poster (public/poster.jpg) from a running build.
  * The poster shows the same far view as the first camera, so the swap to the live city is smooth.
  * Usage: npm run build && npx vite preview &  then  node scripts/make-poster.mjs [url]
  * Needs Playwright with Chromium (dev only). Software rendering takes 1-3 minutes.
@@ -18,7 +18,7 @@ for (let i = 0; i < 120; i++) { await p.waitForTimeout(2000); if (await p.evalua
 // late morning light, no UI, no clouds in front of the view
 await p.evaluate(() => {
   const C = window.__klCtx?.CAM?.cur;
-  if (window.__jaksimJump && C) window.__jaksimJump(C.x, C.z, C.zoom, C.yaw, 0, 10.5);
+  if (window.__dioramaiJump && C) window.__dioramaiJump(C.x, C.z, C.zoom, C.yaw, 0, 10.5);
   const st = document.createElement('style');
   st.textContent = 'body > :not(#gl){visibility:hidden !important}';
   document.head.appendChild(st);

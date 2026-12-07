@@ -4,10 +4,10 @@
  * Repeat visits skip multi-second CPU rasterization & canvas baking completely.
  */
 
-const DB_NAME = 'jaksim-bake-cache';
+const DB_NAME = 'dioramai-bake-cache';
 const DB_STORE = 'blobs';
 const CACHE_SCHEMA = 'v3';
-const KEY_PREFIX = `jaksim-${CACHE_SCHEMA}-`;
+const KEY_PREFIX = `dioramai-${CACHE_SCHEMA}-`;
 const HEADER_SIZE = 16;
 
 function sanitizePart(val, fallback = '0') {
@@ -147,7 +147,7 @@ async function writeIDB(key, val) {
 export async function pruneStaleCache(activeMetaTs) {
   const activePrefix = activeMetaTs ? `${KEY_PREFIX}${sanitizePart(activeMetaTs, '0')}-` : null;
   const isStale = (key) => {
-    if (typeof key !== 'string' || !key.startsWith('jaksim-')) return false;
+    if (typeof key !== 'string' || !key.startsWith('dioramai-')) return false;
     if (!key.startsWith(KEY_PREFIX)) return true;
     return activePrefix !== null && !key.startsWith(activePrefix);
   };

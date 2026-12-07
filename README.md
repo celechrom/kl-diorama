@@ -1,4 +1,4 @@
-# KL Diorama
+# Dioramai
 
 A real-time 3D architectural diorama of central Kuala Lumpur in the web browser.
 It uses real open data: OpenStreetMap for buildings, roads, rail, water and trees,
@@ -6,9 +6,9 @@ and the Copernicus DEM for ground elevation.
 
 **Live:** https://celechrom.github.io/kl-diorama/ (GitHub Pages, built from `main` by `.github/workflows/pages.yml`).
 
-The engine is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by
-0xNihilist (MIT license). JakSim is a Jakarta diorama. KL Diorama keeps the
-engine and replaces the Jakarta data, landmarks and settings with Kuala Lumpur.
+Dioramai is built on an MIT-licensed diorama engine by 0xNihilist that was first made
+for Jakarta. Dioramai keeps the engine and replaces the Jakarta data, landmarks,
+settings, assets and interface with Kuala Lumpur ones.
 
 ## Status
 
@@ -32,13 +32,13 @@ repository yet. You must fetch it before you can see Kuala Lumpur (see below).
 | KL Tower module | Done (`src/world/landmarks-kl/kl-tower.js`): shaft, pod (276 m deck, 282 m restaurant, 300 m Sky Deck, 335 m roof), antenna to 421 m, night lights. Rendered and inspected; not compared side by side with photos |
 | Bukit Nanas | OSM forest seeded on a 10 m grid (closed canopy). Ground stays flat (diorama mode), so the hill is not raised |
 | Dataran Merdeka heritage module | Done (`src/world/landmarks-kl/heritage-merdeka.js`): Sultan Abdul Samad Building (brick with white banding, two-storey arcades, copper onion domes, clock tower to 41 m, clock faces), National Textile Museum towers, Masjid Jamek (three white onion domes, main 21.3 m; banded minarets with chhatris, 27 m), 95 m flagpole with the Malaysian flag, night floodlight. Rendered and inspected; not compared side by side with photos |
-| Flags | All OSM flagpoles fly the Jalur Gemilang (`flag: "MY"` in `city.config.json`); the JakSim Jakarta flagpole is off |
+| Flags | All OSM flagpoles fly the Jalur Gemilang (`flag: "MY"` in `city.config.json`); the upstream Jakarta flagpole is off |
 | Skyline view | Done. Button **Skyline** or key **K** (`?skyline=1`) |
 | Live flights | Done. adsb.lol (ODbL) through the same-site proxy `/api/adsb` (Vite dev/preview proxy and Vercel rewrite). Radar panel at true scale; 3D aircraft within 14 km at true position and heading, height not to scale |
 | Live buses | Done. Rapid KL and MRT feeder buses from data.gov.my GTFS Realtime (CC BY 4.0), snapped to OSM roads, updated every 30 s. Key **L** turns the live layer on or off (`?live=0`) |
 | Live road congestion | Not available as open data. Simulated cars stay |
 | KL rail | Done. Lines and stations from OSM route relations and stop areas: LRT Ampang/Sri Petaling (AMY, 6 cars), LRT Kelana Jaya (Innovia, 4 cars), KL Monorail (Scomi SUTRA, 4 cars, on a 0.85 m beam with T-piers), KTM Komuter (Class 92, 6 cars). Ramps where a line changes level; LRT tunnels run 12 m under the ground (hidden). Liveries are PROPOSED (no logos) |
-| JakSim assets | Replaced. Jakarta brand and government logos removed; vehicle, bus, helicopter and rail textures redrawn for KL by `scripts/make-kl-assets.py` (no logos, Malaysian plates); Indonesian sound recordings removed; new favicon |
+| Upstream Jakarta assets | Replaced. Jakarta brand and government logos removed; vehicle, bus, helicopter and rail textures redrawn for KL by `scripts/make-kl-assets.py` (no logos, Malaysian plates); Indonesian sound recordings removed; new favicon |
 | Gradual loading | The first view is a far view of the whole centre. Street furniture, transit decor, trains, people, landmark detail and the 12.5 MB ground-detail map load on the first zoom-in (`detail.zoom` in `city.config.json`; `?full=1` loads all at start). Flyover and girder meshes use Float32 buffers (about 300 MB less heap at start in the headless test) |
 | Fast loading | Poster image at once (`public/poster.jpg`, `npm run make:poster`); sound starts on the first click, thunder is made on the first storm; live data waits 4 s; parallel shader compile; delta-filtered packs (start data 4.9 → 2.3 MB, materials 1.4 → 0.6 MB, ground detail 12.5 → 6.3 MB); lossless WebP atlases (0.66 → 0.24 MB); site-trim loads on zoom-in; fast footbridge builder; geometry cache in IndexedDB and a service worker for repeat visits. Start download 11.8 → 6.3 MB (headless test) |
 | Inspection mode | `?clean=1` or `window.__klClean()` hides clouds and turns off tilt-shift blur |
@@ -104,7 +104,7 @@ Useful URL options: `?ll=101.7116,3.1579` (start at a longitude, latitude),
 - Elevation: Copernicus DEM GLO-90 through the Open-Meteo Elevation API.
 - Live flights: adsb.lol (ODbL 1.0). Live buses: data.gov.my GTFS Realtime (CC BY 4.0).
 - Ground textures: ambientCG (CC0). Audio: see `public/audio/CREDITS.md`.
-- Code: MIT. See `LICENSE`. JakSim engine © 0xNihilist.
+- Code: MIT. See `LICENSE`. Original engine code © 0xNihilist (MIT).
 
 ## Known work to do
 

@@ -195,7 +195,7 @@ export async function initSurfaceMaps(ctx) {
 
   // Fast Path 1: Pre-compiled offline surf-height.bin.gz decoded in parallel Web Worker (0 ms critical path!)
   if (!forceProc && ctx.PREBAKED?.loadSurfHeight && ctx.whenDetail) {
-    /* KL Diorama: neutral 1x1 maps at boot; the prebaked map attaches when street detail starts (first zoom-in) */
+    /* Dioramai: neutral 1x1 maps at boot; the prebaked map attaches when street detail starts (first zoom-in) */
     if (!U.uSurfTex.value) {
       const pSurf = new THREE.DataTexture(new Uint8Array([128, 128, 255, 128]), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType);
       pSurf._isSurfPlaceholder = true; pSurf.needsUpdate = true;

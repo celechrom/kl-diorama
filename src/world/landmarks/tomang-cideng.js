@@ -544,7 +544,7 @@ const addDet = (id, fn) => { const b = getB(id); if (b) fn(b); };
               }
             }
           }
-          /* (5 pohon peneduh tropis taman sudut NE disuntikkan ke sistem TREES organik JakSim agar 100% menyatu dengan tajuk & angin diorama!) */
+          /* (5 pohon peneduh tropis taman sudut NE disuntikkan ke sistem TREES organik Dioramai agar 100% menyatu dengan tajuk & angin diorama!) */
           /* Pulau sudut segitiga (wedge island) di ujung barat (-3458, -498): PAYUNG POS OKTAGONAL, bangku, pot bougainvillea, & lampu PJU ganda! */
           const [ux, uz] = [-3458.0, -498.0], fU = frame(ux, uz, -0.45);
           LMK.put(matPadGry, cyl(ux, uz, 0.16, 0.22, 3.15, 3.30, 12), -1);

@@ -136,7 +136,7 @@ export async function loadParcelAssets(baseUrl = './') {
     const meta = await metaRes.json();
     if (!meta || meta.version !== PARCEL_VERSION || !meta.parcels || !meta.siteTrim) return null;
 
-    /* KL Diorama: parcels load at boot (small); the 1.5 MB site-trim sheet loads on demand (close-up facades) */
+    /* Dioramai: parcels load at boot (small); the 1.5 MB site-trim sheet loads on demand (close-up facades) */
     const pBuf = await fetchGunzip(`${base}compiled/parcels.bin.gz`);
     const store = new ParcelStore(pBuf, meta.parcels.count, meta.parcels.stride || PARCEL_STRIDE);
     const W = meta.siteTrim.w || meta.siteTrim.size || 512;
@@ -153,7 +153,7 @@ export async function loadParcelAssets(baseUrl = './') {
     }).catch(err => { console.warn('[parcel-loader] site-trim:', err?.message || err); return null; }));
     return { meta, store, loadSiteTrim };
   } catch (err) {
-    console.warn('[JakSim parcel-loader] Fallback to runtime parcel inference:', err?.message || err);
+    console.warn('[Dioramai parcel-loader] Fallback to runtime parcel inference:', err?.message || err);
     return null;
   }
 }

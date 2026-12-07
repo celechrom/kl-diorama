@@ -3,10 +3,10 @@
  * Jl. Jenderal Sudirman (Z = 1300..5350, ~4.0 km) & Jl. Jenderal Gatot Subroto (X = -3150..+1185, ~6.2 km)
  * centered on Simpang Susun Semanggi (-1552, 4189), with 165m bilateral urban-morphology corridor buffer.
  *
- * Grounded in live OpenStreetMap v0.6 XML (2,100 tagged nodes, 7,538 tagged ways), JakSim OSM footprints
+ * Grounded in live OpenStreetMap v0.6 XML (2,100 tagged nodes, 7,538 tagged ways), Dioramai OSM footprints
  * (2,252 buildings in corridor), Google Maps satellite imagery, and 12 verified street-level photographs.
  *
- * Designed as a pluggable Regional Grammar module: integrates directly into JakSim's existing 6-layer
+ * Designed as a pluggable Regional Grammar module: integrates directly into Dioramai's existing 6-layer
  * `osm-buildings.js` -> `place-emitter.js` -> `jakarta-retail-kits.js` -> `parcel-composer.js`
  * pipeline with ZERO duplicate systems and deterministic FNV-1a seeded variation.
  */
@@ -18,7 +18,7 @@ export const SUDIRMAN_GATSU_BOUNDS = {
   z1: 6600,
 };
 
-/** VERIFIED OSM polylines for Jl. Jenderal Sudirman & Jl. Jenderal Gatot Subroto in JakSim XZ meters. */
+/** VERIFIED OSM polylines for Jl. Jenderal Sudirman & Jl. Jenderal Gatot Subroto in Dioramai XZ meters. */
 const SUDIRMAN_POLY = [
   [-496, 1400], [-493, 1900], [-562, 2300], [-613, 2700], [-799, 3100],
   [-1062, 3500], [-1446, 3900], [-1780, 4160], [-2008, 4340], [-1920, 4700], [-2055, 5260],

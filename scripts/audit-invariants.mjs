@@ -241,7 +241,7 @@ findings.push(...checkWorldDeterminism(fileMap));
   const mn = fs.readFileSync('src/main.js', 'utf8');
   const cityCfg = JSON.parse(fs.readFileSync('city.config.json', 'utf8'));
   if (cityCfg.slug && cityCfg.slug !== 'jakarta') {
-    /* KL Diorama: Stage 0 builds the city landmark list, then flushes the LMK batcher */
+    /* Dioramai: Stage 0 builds the city landmark list, then flushes the LMK batcher */
     const kIdx = mn.indexOf("step('cityLandmarks'");
     const kSlice = kIdx >= 0 ? mn.slice(kIdx, kIdx + 700) : '';
     if (!kSlice.includes('CITY_LANDMARKS_STAGE0') || !kSlice.includes('LMK.flush()')) {
@@ -559,7 +559,7 @@ findings.push(...checkWorldDeterminism(fileMap));
   }
 }
 
-console.log('=== JakSim Performance & Lifecycle Invariant Audit ===');
+console.log('=== Dioramai Performance & Lifecycle Invariant Audit ===');
 for (const w of warnings) console.log(w);
 for (const f of findings) console.log(f);
 console.log(`Summary: ${findings.length} violation(s), ${warnings.length} note(s).`);

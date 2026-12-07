@@ -3,22 +3,23 @@ import { CITY } from './config/city.js';
 import { createGeomCache } from './core/geom-cache.js';
 import './styles/main.css';
 
-/* Runtime creator signature (0xNihilist) */
-export const JAKSIM_META = Object.freeze({
-  project: 'JakSim',
-  version: '2.0.0',
+/* Runtime signature (Dioramai; engine code by 0xNihilist, MIT) */
+export const DIORAMAI_META = Object.freeze({
+  project: 'Dioramai',
+  version: '0.2.0',
   creator: '0xNihilist',
   handle: '0xnihilist',
   license: 'MIT',
-  repo: 'https://github.com/alexandephilia/JakSim',
+  repo: 'https://github.com/celechrom/kl-diorama',
+  engine: 'original engine code by 0xNihilist (MIT)',
 });
 if (typeof window !== 'undefined') {
-  Object.defineProperty(window, '__jaksim', { value: JAKSIM_META, enumerable: true, configurable: false, writable: false });
+  Object.defineProperty(window, '__dioramai', { value: DIORAMAI_META, enumerable: true, configurable: false, writable: false });
   if (typeof console !== 'undefined' && console.info) {
     console.info(
-      '%c JAKSIM %c Jakarta 3D Diorama · Created by 0xNihilist ',
-      'background:#52a67f;color:#0e120f;font-weight:700;padding:2px 6px;border-radius:3px 0 0 3px;',
-      'background:#141816;color:#8bc7aa;font-weight:500;padding:2px 8px;border-radius:0 3px 3px 0;'
+      '%c DIORAMAI %c Kuala Lumpur 3D · engine code by 0xNihilist (MIT) ',
+      'background:#4fe3d6;color:#0b0f12;font-weight:700;padding:2px 6px;border-radius:3px 0 0 3px;',
+      'background:#161c20;color:#cfe9ec;font-weight:500;padding:2px 8px;border-radius:0 3px 3px 0;'
     );
   }
 }
@@ -86,7 +87,7 @@ document.documentElement.classList.add('css-ok');
   const t = setTimeout(ok, 1200);
   const gate = () => {
     const f = document.fonts;
-    (f && f.load ? Promise.all([f.load('400 48px "Bricolage Grotesque"'), f.load('780 48px "Bricolage Grotesque"')]) : Promise.resolve())
+    (f && f.load ? Promise.all([f.load('200 48px "Barlow Semi Condensed"'), f.load('500 12px "IBM Plex Mono"')]) : Promise.resolve())
       .catch(() => {}).then(() => { clearTimeout(t); ok(); });
   };
   // aktifkan stylesheet Google Fonts (non-blocking, tanpa inline onload karena CSP), baru tunggu fontnya
@@ -122,7 +123,7 @@ async function boot() {
     AVIATION_MESHES: [], REAL_JETS: [],
   };
 
-  /* KL Diorama: gradual loading. The first view is far; detail tasks (street furniture, transit decor, trains,
+  /* Dioramai: gradual loading. The first view is far; detail tasks (street furniture, transit decor, trains,
      people, landmark detail, the ground-detail map) wait for the first zoom-in past CITY.detailZoom, or ?full=1. */
   const _detailQ = [];
   let _detailOn = false;
@@ -152,8 +153,8 @@ async function boot() {
   await step('osmBuildings', () => initOsmBuildings(ctx));
   await step('landmarkToolkit', () => initLandmarkToolkit(ctx));
   await step('cityLandmarks', () => {
-    /* KL Diorama: bespoke landmark modules register here (see src/world/landmarks-kl/).
-       The JakSim Jakarta landmark modules are not loaded; OSM buildings and building:part
+    /* Dioramai: bespoke landmark modules register here (see src/world/landmarks-kl/).
+       The upstream Jakarta landmark modules are not loaded; OSM buildings and building:part
        records carry the real KL massing. */
     for (const init of CITY_LANDMARKS_STAGE0) init(ctx);
     if (ctx.LMK?.bins?.size) ctx.LMK.flush();
@@ -194,7 +195,7 @@ async function boot() {
   // Stage 1: Budgeted post-reveal hydration (yields between modules so user can pan/zoom immediately)
   const yieldFrame = () => new Promise(r => requestAnimationFrame(r));
   const stage1Tasks = [
-    /* KL Diorama: close-up building detail (facade modules + zoom streamer). JakSim started it from a Jakarta landmark. */
+    /* Dioramai: close-up building detail (facade modules + zoom streamer). Upstream started it from a Jakarta landmark. */
     ['facadeModules', () => ctx.buildModules?.(ctx.MODB)],
     ...CITY_LANDMARKS_STAGE1.map((init, i) => [`cityLandmark${i}`, () => init(ctx)]),
     ['lmkFlushStage1', () => {
@@ -213,9 +214,7 @@ async function boot() {
   ];
   const hint = document.createElement('div');
   hint.id = 'klDetailHint';
-  hint.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;padding:7px 14px;border-radius:999px;'
-    + 'background:rgba(16,18,15,.78);color:#e9f5c8;font:500 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.02em;pointer-events:none;'
-    + 'border:1px solid rgba(200,240,49,.35);transition:opacity .6s';
+  hint.className = 'kl-hint';
   hint.textContent = 'Zoom in to load street detail';
   document.body.appendChild(hint);
   const FULL = /[?&]full=1/.test(location.search);
@@ -249,7 +248,7 @@ async function boot() {
 }
 
 boot().catch(err => {
-  console.error('[KL Diorama boot failed]', err);
+  console.error('[Dioramai boot failed]', err);
   const el = document.getElementById('err');
   if (el) {
     el.style.display = 'block';

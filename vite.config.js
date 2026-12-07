@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-const JAKSIM_BANNER = '/*! KL Diorama | Engine: JakSim 2.0 by 0xNihilist (https://github.com/alexandephilia/JakSim) | MIT License | Map data (c) OpenStreetMap contributors */\n';
+const DIORAMAI_BANNER = '/*! Dioramai | Kuala Lumpur 3D | Engine code (c) 0xNihilist, MIT License (see LICENSE) | Map data (c) OpenStreetMap contributors */\n';
 
 /* Same-site proxy for live ADS-B aircraft (api.adsb.lol sends no CORS headers). Vercel: see vercel.json rewrites. */
 const LIVE_PROXY = {
@@ -12,13 +12,13 @@ const LIVE_PROXY = {
   },
 };
 
-const jaksimBannerPlugin = {
-  name: 'jaksim-creator-banner',
+const dioramaiBannerPlugin = {
+  name: 'dioramai-creator-banner',
   apply: 'build',
   generateBundle(_, bundle) {
     for (const chunk of Object.values(bundle)) {
       if (chunk.type === 'chunk' && chunk.fileName.endsWith('.js')) {
-        chunk.code = JAKSIM_BANNER + chunk.code;
+        chunk.code = DIORAMAI_BANNER + chunk.code;
       }
     }
   },
@@ -32,7 +32,7 @@ export default defineConfig({
   /* GitHub Pages builds set VITE_BASE=/kl-diorama/ (see .github/workflows/pages.yml) */
   base: process.env.VITE_BASE || '/',
   publicDir: 'public',
-  plugins: [jaksimBannerPlugin],
+  plugins: [dioramaiBannerPlugin],
   server: {
     host: '127.0.0.1',
     port: 8098,

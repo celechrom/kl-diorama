@@ -215,16 +215,25 @@ export function initLiveLayer(ctx) {
   panel.innerHTML = `<header><b>LIVE</b><span id="klLiveSt"></span><button id="klLiveX" aria-label="Hide live layer" title="Live layer on / off (L)">on</button></header>
     <canvas id="klRadar" width="360" height="360" aria-label="Flight radar, true scale"></canvas>
     <ol id="klLiveList"></ol>
-    <footer>Flights: ${/airplanes\.live/.test((LIVE.flights.staticUrls || [])[LIVE.flights._okIdx ?? -1] && import.meta.env?.VITE_STATIC_HOST ? LIVE.flights.staticUrls[LIVE.flights._okIdx] : '') ? 'airplanes.live' : 'adsb.lol (ODbL)'} · Buses: data.gov.my (CC BY 4.0) · 3D flight height not to scale</footer>`;
+    <footer>Flights: adsb.lol (ODbL) · Buses: data.gov.my (CC BY 4.0) · 3D flight height not to scale</footer>`;
   document.body.appendChild(panel);
   const css = document.createElement('style');
-  css.textContent = `#klLive{position:fixed;right:16px;top:96px;width:208px;z-index:30;background:rgba(18,22,26,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#e8ecef;font:11px/1.35 "JetBrains Mono",ui-monospace,monospace;padding:8px 10px}
-#klLive header{display:flex;align-items:center;gap:6px;margin-bottom:6px}#klLive header b{color:#c8f169;letter-spacing:.08em}#klLiveSt{flex:1;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#klLiveX{background:rgba(255,255,255,.08);border:0;border-radius:6px;color:inherit;font:inherit;padding:2px 6px;cursor:pointer}
-#klRadar{width:188px;height:188px;display:block;border-radius:8px;background:#0d1114}
-#klLiveList{list-style:none;margin:6px 0 4px;padding:0;max-height:120px;overflow:auto}#klLiveList li{display:flex;justify-content:space-between;gap:6px;opacity:.92}
-#klLive footer{font-size:9px;opacity:.55;margin-top:4px}#klLive.off canvas,#klLive.off ol{display:none}
-@media (max-width:760px){#klLive{top:auto;bottom:150px;right:8px;width:160px}#klRadar{width:140px;height:140px}}`;
+  css.textContent = `#klLive{position:fixed;left:calc(var(--gap,16px) + env(safe-area-inset-left,0px));top:calc(var(--gap,16px) + 70px + env(safe-area-inset-top,0px));width:206px;z-index:30;
+  background:var(--brush,none),var(--steel,rgba(22,28,32,.88));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line,rgba(196,218,228,.13));border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 28px rgba(0,0,0,.35);color:#eef4f6;font:400 10.5px/1.35 var(--mono,ui-monospace,monospace);padding:8px 9px}
+#klLive header{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+#klLive header b{font-weight:500;color:var(--teal,#4fe3d6);letter-spacing:.16em;text-shadow:0 0 8px rgba(79,227,214,.5)}
+#klLive header b::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--teal,#4fe3d6);box-shadow:0 0 6px var(--teal,#4fe3d6);vertical-align:1px;animation:klLivePulse 2s ease-in-out infinite}
+@keyframes klLivePulse{50%{opacity:.35}}
+#klLiveSt{flex:1;color:rgba(222,234,239,.74);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#klLiveX{background:transparent;border:1px solid rgba(79,227,214,.42);border-radius:2px;color:var(--teal,#4fe3d6);font:500 9.5px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;cursor:pointer}
+#klLiveX[aria-pressed=false]{color:rgba(222,234,239,.6);border-color:rgba(196,218,228,.27)}
+#klRadar{width:186px;height:186px;display:block;background:radial-gradient(circle,#0f171b 0,#0a1013 70%);border:1px solid rgba(196,218,228,.13)}
+#klLiveList{list-style:none;margin:7px 0 4px;padding:0;max-height:112px;overflow:auto}#klLiveList li{display:flex;justify-content:space-between;gap:6px;color:rgba(222,234,239,.9);padding:1px 0;border-bottom:1px solid rgba(196,218,228,.07)}
+#klLive footer{font-size:8.5px;letter-spacing:.04em;color:rgba(196,214,222,.5);margin-top:5px}#klLive.off canvas,#klLive.off ol{display:none}
+@media (max-width:900px){#klLive{width:150px}#klRadar{width:130px;height:130px}}
+@media (max-width:640px){#klLive{top:calc(var(--gap,12px) + 58px);width:auto;max-width:180px}#klLive canvas,#klLive ol,#klLive footer{display:none}}
+@media (prefers-reduced-motion:reduce){#klLive header b::before{animation:none}}`;
   document.head.appendChild(css);
   const setOn = on => { ctx.state.LIVE_ON = !!on; panel.classList.toggle('off', !on); $('#klLiveX').textContent = on ? 'on' : 'off'; $('#klLiveX').setAttribute('aria-pressed', String(!!on)); };
   $('#klLiveX').addEventListener('click', () => setOn(!ctx.state.LIVE_ON));
@@ -246,7 +255,7 @@ export function initLiveLayer(ctx) {
     const W = radar.width, H = radar.height, R = LIVE.flights.radiusNm * 1852, k = (W / 2 - 8) / R;
     g2.clearRect(0, 0, W, H);
     g2.save(); g2.translate(W / 2, H / 2);
-    g2.strokeStyle = 'rgba(200,241,105,.18)'; g2.lineWidth = 1;
+    g2.strokeStyle = 'rgba(79,227,214,.18)'; g2.lineWidth = 1;
     for (const rr of [0.25, 0.5, 0.75, 1]) { g2.beginPath(); g2.arc(0, 0, R * rr * k, 0, Math.PI * 2); g2.stroke(); }
     g2.strokeStyle = 'rgba(255,255,255,.55)'; g2.strokeRect(SX0 * k, SZ0 * k, (SX1 - SX0) * k, (SZ1 - SZ0) * k); // diorama area
     g2.fillStyle = 'rgba(255,255,255,.7)'; g2.font = '18px ui-monospace,monospace';
@@ -264,7 +273,7 @@ export function initLiveLayer(ctx) {
   }
 
   /* ---------- polling (paused while the tab is hidden) ---------- */
-  /* KL Diorama: the first live fetch waits 4 s after the city shows (it is not needed for the first view) */
+  /* Dioramai: the first live fetch waits 4 s after the city shows (it is not needed for the first view) */
   const loop = (fn, s) => { let busy = false; const run = async () => { if (busy || document.hidden || !ctx.state.LIVE_ON) return; busy = true; try { await fn(); } finally { busy = false; } }; setTimeout(run, 4000); return setInterval(run, s * 1000); };
   setInterval(drawRadar, 1000);
   loop(pollFlights, LIVE.flights.intervalS);

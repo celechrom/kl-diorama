@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""KL Diorama: build the vehicle texture atlases and favicons that replace the JakSim (Jakarta) assets.
+"""Dioramai: build the vehicle texture atlases and favicons that replace the upstream Jakarta assets.
 
 All artwork is drawn here from plain shapes and text. There are no third-party logos.
 Words on vehicles are generic Malay service words (BOMBA, POLIS, AMBULANS, TEKSI ...).
 Emergency numbers: 999 (police / ambulance), 994 (fire and rescue) -- Malaysian MERS 999 system.
 Plates: Malaysian style, white characters on black; KL private plates start with W, taxis with H.
 
-Outputs (same file names and layouts as the JakSim atlases, so the engine code stays the same):
+Outputs (same file names and layouts as the upstream atlases, so the engine code stays the same):
   public/logos/fleet-livery-atlas.png   2048 x 2688, 21 rows x 128 px  (side | front | rear)
   public/logos/tj-bus-albedo.png        2048 x 1536,  6 rows x 256 px  (side | front | rear | roof strip)
   public/logos/tj-bus-emissive.png      same layout, destination signs only

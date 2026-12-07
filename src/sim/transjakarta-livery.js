@@ -25,7 +25,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const N_ROWS = 6;
 
 export const TJ_FLEET_PALETTE = [
-  /* KL Diorama: generic city bus liveries (scripts/make-kl-assets.py), lower body band colour per atlas row */
+  /* Dioramai: generic city bus liveries (scripts/make-kl-assets.py), lower body band colour per atlas row */
   new THREE.Color('#C81E28'), // Row 0: BAS BANDAR red
   new THREE.Color('#1E9A5A'), // Row 1: BAS ELEKTRIK green
   new THREE.Color('#7A1E32'), // Row 2: BAS BANDAR maroon

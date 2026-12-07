@@ -5,7 +5,7 @@
  * Grounded in empirical OSM (`city.json.gz`), live Overpass POIs, Esri z18 satellite overlays,
  * and Wikimedia street-level photography (`kt_wm_1/2`, `roxysq_wm_1`, `sw_wm_1`, `grogol_wm_1`).
  *
- * Designed as a pluggable Regional Grammar module: hooks into JakSim's existing 6-layer
+ * Designed as a pluggable Regional Grammar module: hooks into Dioramai's existing 6-layer
  * `osm-buildings.js` -> `place-emitter.js` -> `jakarta-retail-kits.js` -> `parcel-composer.js`
  * pipeline with ZERO system duplication and strict slab/road/building collision safety.
  */

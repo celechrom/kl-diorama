@@ -1,4 +1,4 @@
-/* KL Diorama service worker: keeps the large static files (code, city data, compiled packs, textures, sounds,
+/* Dioramai service worker: keeps the large static files (code, city data, compiled packs, textures, sounds,
    poster) in the browser, so a repeat visit does not download them again.
    The cache name includes the build id (?v=...). A new deploy makes a new cache and deletes the old one.
    HTML and live data (flights, buses) always come from the network. */
