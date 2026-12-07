@@ -16,8 +16,8 @@ import { ringFromRec, centroidOf, circle, createSoup } from './kl-geom.js';
  *   between the published levels.
  * - PROPOSED: exact pod curve, glazing band heights, antenna section sizes,
  *   aviation light positions.
- * Note: the diorama ground is flat by default, so the Bukit Nanas hill (about
- * 90 m above sea level) is not raised; heights here are above local ground.
+ * Note: heights here are above local ground. The terrain warp (terrain-warp.js) lifts
+ * the tower with the Bukit Nanas ground on the smoothed DEM grid.
  */
 const PART_IDS = ['w546501416', 'w622004755', 'w622004756', 'w546282150', 'w546282149', 'w546282148', 'w546501415', 'w623782881', 'w546501414', 'w546501418'];
 export const KL_TOWER_OWNED_IDS = PART_IDS;

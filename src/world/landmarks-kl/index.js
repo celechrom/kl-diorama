@@ -15,6 +15,10 @@ import { initPetronasTowers, PETRONAS_OWNED_IDS } from './petronas-towers.js';
 import { initMerdeka118, MERDEKA118_OWNED_IDS, STADIUM_MERDEKA_ID } from './merdeka-118.js';
 import { initKLTower, KL_TOWER_OWNED_IDS } from './kl-tower.js';
 import { initHeritageMerdeka, HERITAGE_STATIC_IDS, HERITAGE_HOSTS } from './heritage-merdeka.js';
+import { initStationEntrances } from './station-entrances.js';
+import { initMasjidNegara, MASJID_NEGARA_OWNED_IDS, MASJID_NEGARA_COMPOUND } from './masjid-negara.js';
+import { initExchange106, EXCHANGE106_OWNED_IDS } from './exchange-106.js';
+import { initPetalingCanopy } from './petaling-canopy.js';
 
 export const KL_OWNED_BUILDINGS = new Map([
   ...PETRONAS_OWNED_IDS.map(id => [id, 'Petronas Twin Towers (Dioramai landmark module)']),
@@ -22,6 +26,8 @@ export const KL_OWNED_BUILDINGS = new Map([
   [STADIUM_MERDEKA_ID, 'Stadium Merdeka (Dioramai landmark module)'],
   ...KL_TOWER_OWNED_IDS.map(id => [id, 'Menara Kuala Lumpur / KL Tower (Dioramai landmark module)']),
   ...HERITAGE_STATIC_IDS.map(id => [id, 'Dataran Merdeka heritage (Dioramai landmark module)']),
+  ...MASJID_NEGARA_OWNED_IDS.map(id => [id, 'Masjid Negara (Dioramai landmark module)']),
+  ...EXCHANGE106_OWNED_IDS.map(id => [id, 'The Exchange 106 (Dioramai landmark module)']),
 ]);
 /* Parts whose OSM host outline is drawn by a module: every part with r.host in this map is owned */
 export const KL_OWNED_HOSTS = new Map([
@@ -36,5 +42,12 @@ export const KL_NAME_FIX = new Map([
   ['w581467270', 'Masjid Jamek Sultan Abdul Samad'], // OSM parts unnamed; position matches 3.14884 N, 101.69572 E
 ]);
 
-export const CITY_LANDMARKS_STAGE0 = [initPetronasTowers, initMerdeka118, initKLTower, initHeritageMerdeka];
-export const CITY_LANDMARKS_STAGE1 = [];
+/* Style fixes anchored to OSM IDs (evidence in the comment). They change how the engine draws a
+   building, not the OSM geometry. */
+export const KL_STYLE_FIX = new Map([
+  [MASJID_NEGARA_COMPOUND, { dome: 0, rf: 0 }], // the National Mosque has folded-plate roofs (module) and flat veranda roofs, no dome and no hip roof; OSM has no roof:shape
+  ['w23768012', { c: '#9fcbe3' }], // Pasar Seni / Central Market: pale blue Art Deco facade (1937); OSM has no building:colour (INFERRED from photos)
+]);
+
+export const CITY_LANDMARKS_STAGE0 = [initPetronasTowers, initMerdeka118, initKLTower, initHeritageMerdeka, initMasjidNegara, initExchange106];
+export const CITY_LANDMARKS_STAGE1 = [initStationEntrances, initPetalingCanopy];
