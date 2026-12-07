@@ -231,7 +231,7 @@ export function initLiveLayer(ctx) {
 #klRadar{width:186px;height:186px;display:block;background:radial-gradient(circle,#0f171b 0,#0a1013 70%);border:1px solid rgba(196,218,228,.13)}
 #klLiveList{list-style:none;margin:7px 0 4px;padding:0;max-height:112px;overflow:auto}#klLiveList li{display:flex;justify-content:space-between;gap:6px;color:rgba(222,234,239,.9);padding:1px 0;border-bottom:1px solid rgba(196,218,228,.07)}
 #klLive footer{font-size:8.5px;letter-spacing:.04em;color:rgba(196,214,222,.5);margin-top:5px}#klLive.off canvas,#klLive.off ol{display:none}
-@media (max-width:900px){#klLive{width:150px}#klRadar{width:130px;height:130px}}
+@media (max-width:900px){#klLive{width:150px}#klRadar{width:130px;height:130px}#klLiveList{display:none}}
 @media (max-width:640px){#klLive{top:calc(var(--gap,12px) + 58px);width:auto;max-width:180px}#klLive canvas,#klLive ol,#klLive footer{display:none}}
 @media (prefers-reduced-motion:reduce){#klLive header b::before{animation:none}}`;
   document.head.appendChild(css);
