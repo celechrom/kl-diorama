@@ -5,11 +5,24 @@ import zlib from 'node:zlib';
 import { createTerrainEngine, TERRAIN_CONSTANTS } from '../src/world/terrain-engine.js';
 import { decodeJKBK } from '../src/core/jkbk-format.js';
 
+const CITY_CFG = JSON.parse(fs.readFileSync('city.config.json', 'utf8'));
+const JAKARTA = !CITY_CFG.slug || CITY_CFG.slug === 'jakarta';
 const demJson = JSON.parse(fs.readFileSync('public/data/city-dem.json', 'utf8'));
 const coreBuf = zlib.gunzipSync(fs.readFileSync('public/compiled/core-bakes.bin.gz'));
 const coreBakes = decodeJKBK(coreBuf.buffer.slice(coreBuf.byteOffset, coreBuf.byteOffset + coreBuf.byteLength)).entries;
 
-test('Real Copernicus bare-earth Jakarta DEM exhibits authentic N->S fluvial fan elevation gradient', () => {
+test('KL Copernicus DEM: Bukit Nanas sits above Dataran Merdeka and the Klang-Gombak confluence', { skip: JAKARTA }, () => {
+  const ter = createTerrainEngine({ slab: demJson.slab, demJson, mode: 'dem', demScale: 1.0 });
+  const hNanas = ter.getDemASL(100, -254);     // Menara Kuala Lumpur, Bukit Nanas (101.7039 E, 3.1528 N)
+  const hMerdeka = ter.getDemASL(-1056, 299);  // Dataran Merdeka (101.6935 E, 3.1478 N)
+  const hConf = ter.getDemASL(-811, 188);      // Klang-Gombak confluence, Masjid Jamek (101.6957 E, 3.1488 N)
+  assert.ok(hMerdeka >= 30 && hMerdeka <= 55, `Expected Dataran Merdeka 30..55 m ASL, got ${hMerdeka}`);
+  assert.ok(hConf >= 28 && hConf <= 50, `Expected the confluence 28..50 m ASL, got ${hConf}`);
+  assert.ok(hNanas > hMerdeka + 20, `Bukit Nanas (${hNanas} m) must be well above Dataran Merdeka (${hMerdeka} m)`);
+  assert.ok(hConf <= hMerdeka + 2, `The river confluence (${hConf} m) must not be above Dataran Merdeka (${hMerdeka} m)`);
+});
+
+test('Real Copernicus bare-earth Jakarta DEM exhibits authentic N->S fluvial fan elevation gradient', { skip: !JAKARTA }, () => {
   const ter = createTerrainEngine({ slab: demJson.slab, demJson, mode: 'dem', demScale: 1.0 });
   const hMonas = ter.getDemASL(-36, -908);
   const hHI = ter.getDemASL(-580, 1260);
@@ -23,7 +36,7 @@ test('Real Copernicus bare-earth Jakarta DEM exhibits authentic N->S fluvial fan
   assert.ok(ter.getDemSlope(-2700, 3800) > 0, 'DEM slope must be non-zero on Jakarta fluvial slope');
 });
 
-test('Compiled core-bakes.bin.gz contains valid terrainDem with carved rivers and non-carved architectural fountains', () => {
+test('Compiled core-bakes.bin.gz contains valid terrainDem with carved rivers and non-carved architectural fountains', { skip: !JAKARTA }, () => {
   assert.ok(coreBakes.terrainDem, 'core-bakes.bin.gz must include terrainDem entry');
   assert.ok(coreBakes.envSdf, 'core-bakes.bin.gz must include envSdf entry');
   const td = coreBakes.terrainDem;

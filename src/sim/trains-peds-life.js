@@ -4,6 +4,8 @@ import { createTransJakartaNpcController } from './transjakarta-npc-events.js';
 import { createRailCrossingSystem } from './rail-crossings.js';
 import { initStationCommuterSim } from './station-commuter-sim.js';
 import { buildIndonesianTrainAssets } from './train-models.js';
+import { CITY } from '../config/city.js';
+const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
 export async function initTrainsPedsLife(ctx) {
   const {
@@ -222,6 +224,7 @@ const RAIL_STATIONS = [];
     RAIL_STATIONS.push({ name: name || 'Stasiun', x: pt[0], y, z: pt[1], kind, services });
   };
   /* Stasiun resmi dengan koordinat pusat peron/kanopi 3D terverifikasi! */
+  if (JKT) { /* Jakarta station table */
   addStn('Stasiun Juanda', juandaXZ, ['krl'], 'krl', 10.2);
   addStn('Stasiun Gambir', gambirXZ, ['kai'], 'kai', 10.2);
   addStn('Stasiun Gondangdia', [570.5, 271.4], ['krl'], 'krl', 10.2);
@@ -236,6 +239,7 @@ const RAIL_STATIONS = [];
   addStn('Stasiun LRT Setiabudi', [296.6, 2838.0], ['lrt'], 'lrt', 10.5);
   addStn('Stasiun LRT Rasuna Said', [525.2, 4207.6], ['lrt'], 'lrt', 10.5);
   addStn('Stasiun LRT Kuningan', [630.1, 5001.5], ['lrt'], 'lrt', 10.5);
+  }
   /* Tambahkan HANYA stasiun KRL OSM bernama lain (Cikini/Sawah Besar bila masuk slab); abaikan poligon tanpa nama agar nol stop hantu di tengah rel! */
   for (const r of REC.b) {
     if (r.t !== 'train_station' || !r.n || /Gambir|MRT|LRT|BNI|Sudirman|Karet|Tanah Abang|Palmerah|Juanda|Gondangdia/i.test(r.n)) continue;
@@ -611,7 +615,7 @@ const RAIL_STATIONS = [];
   const RSEG = []; for (const { pl } of RAILPL) for (let i = 0; i < pl.p.length - 1; i++) RSEG.push([pl.p[i], pl.p[i + 1]]);
   const inClear = (x, z) => RSEG.some(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)); return Math.hypot(a[0] + dx * u - x, a[1] + dz * u - z) < 2.25; });
   const inAnyStationRoof = (x, z) => {
-    if (x < -1760 && x > -1910 && z > -135 && z < 265) return true; /* Stasiun Tanah Abang Baru hall */
+    if (JKT && x < -1760 && x > -1910 && z > -135 && z < 265) return true; /* Stasiun Tanah Abang Baru hall */
     for (let i = 0; i < RAIL_STATIONS.length; i++) {
       const st = RAIL_STATIONS[i];
       if (st.kind === 'depot' || st.kind === 'lrt') continue;
@@ -2704,5 +2708,5 @@ function stepBirds(dt, t) { const { M, Q, Qr, F, A, C, S, t: tmp, Z, sc, pv } = 
   Object.assign(ctx, {
     BIRDS, CFD_BIKES, PEDS, RAIL_STATIONS, TRAINS, TRAIN_MESHES, _pedY, cfdBikeMesh, ojolQueueMesh, pedMesh, pklGlowMesh, railCrossings, stepBirds, stepLivingCity, stepPeds, stepTrain, trainAt, trainAtInto, umbMesh
   });
-  initStationCommuterSim(ctx);
+  if (JKT) initStationCommuterSim(ctx);
 }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildTransJakartaHaltes } from './transjakarta-haltes.js';
 import { attachCpuDropOnUpload } from '../tile-stream-manager.js';
+const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
 export async function initStreetFurniture(ctx) {
   const {
@@ -769,7 +770,7 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
   const BUS_HALTES = [];
   for (const h of HALTE_OSM) if (h.rings?.[0]) BUS_HALTES.push(h.rings[0]);
   const cutBusSep = (px, pz, selfRi, btx, btz) => {
-    if (px > -795 && px < -690 && pz > -1835 && pz < -1720) return true;
+    if (JKT && px > -795 && px < -690 && pz > -1835 && pz < -1720) return true;
     const gx = Math.floor(px / _BSC), gz = Math.floor(pz / _BSC);
     for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) {
       const k = (gx + ox) + ',' + (gz + oz);
@@ -822,9 +823,9 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
     return false;
   };
   /* Koridor protokol modern (Senayan–GBK–DPR–Semanggi–Sudirman–SCBD–Gatsu) steril dari gapura RW, pos kamling, & tiang kabel kampung! */
-  const isModernCivicCorridor = (x, z) =>
+  const isModernCivicCorridor = (x, z) => JKT && (
     (x >= -2680 && x <= -1180 && z >= 2920 && z <= 5120) ||
-    (x >= -1550 && x <= -420 && z >= 1200 && z <= 3950);
+    (x >= -1550 && x <= -420 && z >= 1200 && z <= 3950));
 
   /* Unified O(1) spatial exclusion index honoring BOTH legacy `[x0, x1, z0, z1]` tuples AND
      `registerParcelExclusion` `{ x0, x1, z0, z1, cx, cz, hx, hz, ang, tag }` OBB records PLUS
@@ -986,8 +987,8 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
   if (ctx.state.MONAS) { const [mx, mz] = ctx.state.MONAS.c;
     const fillBox = (x0, x1, z0, z1) => { for (let x = x0; x <= x1; x += G) for (let z = z0; z <= z1; z += G) mark(x, z, 4); };
     fillBox(mx - 78, mx + 78, mz - 78, mz + 78); fillBox(mx - 12, mx + 12, mz - 266, mz + 266); fillBox(mx - 266, mx + 266, mz - 12, mz + 12); }
-  fillRing(orient([ISTANA_BOUND])[0], 4); // sterilkan seluruh Kompleks Istana Kepresidenan dari mobil/semak/properti generik acak
-  fillRing(orient([MA_BOUND])[0], 4); // sterilkan Kompleks Mahkamah Agung RI dari semak/mobil acak
+  if (JKT) fillRing(orient([ISTANA_BOUND])[0], 4); // sterilkan seluruh Kompleks Istana Kepresidenan dari mobil/semak/properti generik acak
+  if (JKT) fillRing(orient([MA_BOUND])[0], 4); // sterilkan Kompleks Mahkamah Agung RI dari semak/mobil acak
   /* Sterilkan koridor Tol Jakarta–Merak / Kali Grogol / Tanjung Duren Selatan dari tenda & mobil acak di lahan kosong! */
   for (let x = -4450; x <= -3840; x += G) for (let z = -205; z <= 225; z += G) mark(x, z, 3);
   /* Sterilkan Simpang Susun Tomang, Taman Sudut NE, & koridor Underpass Tomang dari parkir liar/tenda PKL generik! */
@@ -1109,7 +1110,7 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
   {
     let nPaCars = 0, nPaBooths = 0;
     const isPaSterile = (x, z) =>
-      inRing(x, z, ISTANA_BOUND) || inRing(x, z, MA_BOUND) ||
+      (JKT && (inRing(x, z, ISTANA_BOUND) || inRing(x, z, MA_BOUND))) ||
       (ctx.state.MONAS && Math.abs(x - ctx.state.MONAS.c[0]) < 275 && Math.abs(z - ctx.state.MONAS.c[1]) < 275) ||
       (ctx.state.HIREC && Math.hypot(x - ctx.state.HI.c[0], z - ctx.state.HI.c[1]) < 66);
     for (let pi = 0; pi < PA_AREAS.length; pi++) {
@@ -1197,7 +1198,7 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
      Hadir natural di Jl. Teluk Betung, Jl. H.M. Saleh Ishak (sekeliling Grand Indonesia & Plaza Indonesia), jalan sekunder/tersier/lokal & ruko;
      steril dari Kompleks Istana, Mahkamah Agung, pelataran Monas, Bundaran HI, halte TJ, jalur busway, parcel komersial, & dinding gedung! ---- */
   {
-    const isSterile = (x, z) => inRing(x, z, ISTANA_BOUND) || inRing(x, z, MA_BOUND) || (ctx.state.MONAS && Math.abs(x - ctx.state.MONAS.c[0]) < 275 && Math.abs(z - ctx.state.MONAS.c[1]) < 275)
+    const isSterile = (x, z) => (JKT && (inRing(x, z, ISTANA_BOUND) || inRing(x, z, MA_BOUND))) || (ctx.state.MONAS && Math.abs(x - ctx.state.MONAS.c[0]) < 275 && Math.abs(z - ctx.state.MONAS.c[1]) < 275)
       || (ctx.state.HIREC && Math.hypot(x - ctx.state.HI.c[0], z - ctx.state.HI.c[1]) < 66)
       || inCustomSterile(x, z, 0.45)
       || fastNearStop(x, z, 10, 14);
@@ -1209,7 +1210,7 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
       if (r.y || !PARK_ROAD.test(r.c || '')) continue;
       const pl = rd.pl, L = pl.L, w = r.w || 5;
       if (L < 22) continue;
-      const nm = r.n || '', nearGI = /Teluk Betung|Saleh Ishak|Kebon Kacang|Mashabi|Imam Bonjol|Sutan Syahrir/i.test(nm) || (pl.p[0][0] > -980 && pl.p[0][0] < -470 && pl.p[0][1] > 1140 && pl.p[0][1] < 1480);
+      const nm = r.n || '', nearGI = /Teluk Betung|Saleh Ishak|Kebon Kacang|Mashabi|Imam Bonjol|Sutan Syahrir/i.test(nm) || (JKT && pl.p[0][0] > -980 && pl.p[0][0] < -470 && pl.p[0][1] > 1140 && pl.p[0][1] < 1480);
       const rSeed = (idNum(r.id) % 9973) || (ri * 17 + 3);
       const hasSW = SIDEWALK.has(r.c);
       for (const sd of [-1, 1]) {
@@ -1269,6 +1270,7 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
       /* apron luar Plaza Indonesia (Jl. H.M. Saleh Ishak & sisi belakang Kebon Kacang) */
       [-645, 1172, -0.99, -0.14, 9, 'moto'], [-695, 1164, -0.99, -0.14, 4, 'car'],
     ];
+    if (!JKT) giBays.length = 0; // Grand Indonesia parking bays
     for (const [bx0, bz0, tx, tz, cnt, kind] of giBays) {
       const ang = Math.atan2(-tz, tx), step = kind === 'moto' ? 1.05 : 5.7;
       for (let k = 0; k < cnt; k++) {
@@ -1308,7 +1310,7 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
       if (L < 18) continue;
       const pMid = pl.at(L * 0.5), znR = ctx.state.ZONEAT(pMid[0], pMid[1]);
       if (inParkingArea(pMid[0], pMid[1]) || isModernCivicCorridor(pMid[0], pMid[1])) continue;
-      const inKK = pMid[0] >= -1110 && pMid[0] <= -725 && pMid[1] >= 920 && pMid[1] <= 1450;
+      const inKK = JKT && pMid[0] >= -1110 && pMid[0] <= -725 && pMid[1] >= 920 && pMid[1] <= 1450;
       const isKampOrRuko = inKK || znR === 'kampung' || znR === 'ruko' || znR === 'mixed' || znR === 'hub';
       if (!isKampOrRuko) continue;
       const rSeed = (idNum(r.id) % 9973) || (ri * 29 + 7);

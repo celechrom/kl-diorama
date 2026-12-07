@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CEL_GROUND_PARK_GLSL, CEL_GROUND_SURFACE_GLSL, CEL_WATER_GLSL } from '../shaders/cel-shaders.js';
 import { createTerrainEngine } from './terrain-engine.js';
 import { attachCpuDropOnUpload } from './tile-stream-manager.js';
+import { CITY } from '../config/city.js';
+const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
 export async function initGround(ctx) {
   const {
@@ -86,6 +88,7 @@ const terrain = (() => {
     [-3620, -560, -3330, -350], // Tomang underpass
     [-2180, 4620, -1720, 4710], // SCBD underpass
   ];
+  if (!JKT) FLAT_BOXES.length = 0; // Jakarta DEM flatten boxes
   const qsTerrain = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('terrain') : null;
   const mode = (qsTerrain === 'flat' || qsTerrain === 'dem' || qsTerrain === 'diorama') ? qsTerrain : 'diorama';
   return createTerrainEngine({
@@ -848,6 +851,7 @@ const MA_PLAZAS = [
   [-168, -62, -1550, -1514], // halaman tengah antara gedung utama & menara MA
   [-205, -176, -1542, -1514], // pelataran Masjid Al Mahkamah
 ];
+if (!JKT) { ISTANA_PLAZAS.length = 0; MA_PLAZAS.length = 0; } // Jakarta palace plazas
 const _waterRawMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.08, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 1.2 });
 _waterRawMat.defines = { WATER_STABLE_SH: '' };
 const waterMat = patch(_waterRawMat, 'water4', sh => {
@@ -1110,8 +1114,8 @@ const waterMat = patch(_waterRawMat, 'water4', sh => {
     if (k === 1 || k === 9) GREEN.push(rings); else NON_GREEN.push(rings);
   }
   /* hamparan rumput hijau terawat Kompleks Istana Kepresidenan (6,8 ha) + Kompleks Mahkamah Agung RI di timurnya */
-  { const ir = orient([ISTANA_BOUND]); (B[1] ||= new Buckets()).add(chunkKey(-367, -1550), subdividedFlatPoly(ir, 0.040, -1)); GREEN.push(ir); }
-  { const mr = orient([MA_BOUND]); (B[1] ||= new Buckets()).add(chunkKey(-116, -1490), subdividedFlatPoly(mr, 0.040, -1)); GREEN.push(mr); }
+  if (JKT) { const ir = orient([ISTANA_BOUND]); (B[1] ||= new Buckets()).add(chunkKey(-367, -1550), subdividedFlatPoly(ir, 0.040, -1)); GREEN.push(ir); }
+  if (JKT) { const mr = orient([MA_BOUND]); (B[1] ||= new Buckets()).add(chunkKey(-116, -1490), subdividedFlatPoly(mr, 0.040, -1)); GREEN.push(mr); }
   /* Koridor Hijau Tol Jakarta–Merak (verifikasi satelit Bing 2026):
      1) Berm median hijau pemisah Tol dengan Jl. Arjuna Utara & Jl. Arjuna Selatan
      2) Rimbunan hijau tepi barat Kali Grogol (seberang Taman Cattleya) & grove selatan komplek 5-bay Tanjung Duren */

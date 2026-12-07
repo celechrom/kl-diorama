@@ -239,9 +239,18 @@ findings.push(...checkWorldDeterminism(fileMap));
     findings.push(`[AIR-REVEAL] src/engine/renderer.js missing airborne _noRise exemption for jet/heli/bird2`);
   }
   const mn = fs.readFileSync('src/main.js', 'utf8');
+  const cityCfg = JSON.parse(fs.readFileSync('city.config.json', 'utf8'));
+  if (cityCfg.slug && cityCfg.slug !== 'jakarta') {
+    /* KL Diorama: Stage 0 builds the city landmark list, then flushes the LMK batcher */
+    const kIdx = mn.indexOf("step('cityLandmarks'");
+    const kSlice = kIdx >= 0 ? mn.slice(kIdx, kIdx + 700) : '';
+    if (!kSlice.includes('CITY_LANDMARKS_STAGE0') || !kSlice.includes('LMK.flush()')) {
+      findings.push(`[BOOT-CITY] src/main.js must build CITY_LANDMARKS_STAGE0 + LMK.flush() inside the cityLandmarks step`);
+    }
+  }
   const clIdx = mn.indexOf("step('coreLandmarks'");
   const clSlice = clIdx >= 0 ? mn.slice(clIdx, clIdx + 700) : '';
-  if (!clSlice.includes('initMonasHeroCore') || !clSlice.includes('ctx.LMK.flush()')) {
+  if ((!cityCfg.slug || cityCfg.slug === 'jakarta') && (!clSlice.includes('initMonasHeroCore') || !clSlice.includes('ctx.LMK.flush()'))) {
     findings.push(`[BOOT-MONAS] src/main.js must build initMonasHeroCore + ctx.LMK.flush() inside Stage 0 coreLandmarks`);
   }
 }

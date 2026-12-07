@@ -862,7 +862,7 @@ const PETOJO_CURATION = {
     const [cx, cz] = centroid(rg);
     const inSabang = cx >= -385 && cx <= -265 && cz >= 55 && cz <= 365;
     const inWahidHasyim = cx >= -680 && cx <= -310 && cz >= 342 && cz <= 425 && !(cx >= -545 && cx <= -445);
-    if (!inSabang && !inWahidHasyim) continue;
+    if (!CITY.features.jakartaGrammars || (!inSabang && !inWahidHasyim)) continue; // Jakarta Sabang brand grammar
     if (!r.region) {
       r.region = 'sudirman_gatsu';
       r.subzone = inSabang ? 'SG-5' : 'SG-3';

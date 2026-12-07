@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { attachCpuDropOnUpload } from './tile-stream-manager.js';
+import { CITY } from '../config/city.js';
+const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
 export async function initRoads(ctx) {
   const {
@@ -361,12 +363,12 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
           }
           const mx = sn ? sx / sn : 0, mz = sn ? sz / sn : 0;
           if (nearMw) jpoTyp = 'tol';
-          else if (
+          else if (JKT && (
             (mx > -1450 && mx < 280 && mz > -1750 && mz < 1950) ||
             (mx > -980 && mx < 1200 && mz > -2350 && mz < -1380) ||
             (mx < -3250 && mx > -4550 && mz > -1850 && mz < 350) ||
             (mx > -3350 && mx < -400 && mz >= 1950 && mz < 5300)
-          ) jpoTyp = 'dki';
+          )) jpoTyp = 'dki';
         }
         const jcid = isJpo ? jpoComps.length : -1;
         if (isJpo) jpoComps.push(comp);
@@ -1019,7 +1021,7 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
   for (const { r, pl, id, y0, yfn, wfn, nOvr, cls, foot, yb, isPalDrive, rSeed } of ROAD_PREP) {
     if ((++_ri2 & 511) === 0 && performance.now() - _rt2 > 24) { await tick0(); _rt2 = performance.now(); }
     const midP = pl.at(pl.L / 2);
-    const inHarmoniX = midP[0] > -795 && midP[0] < -690 && midP[1] > -1835 && midP[1] < -1720;
+    const inHarmoniX = JKT && midP[0] > -795 && midP[0] < -690 && midP[1] > -1835 && midP[1] < -1720;
     const inTomangX = !yb && midP[0] > -3538 && midP[0] < -3435 && midP[1] > -502 && midP[1] < -418;
     const nearNorthEdge = midP[1] < -1945 && midP[0] > -820 && midP[0] < -680;
     /* Hanya jalur BRT permukaan (at-grade) yang dicat merah bata; jalan layang Koridor 13 pakai aspal abu-abu gelap realistis di atas box-girder precast! */

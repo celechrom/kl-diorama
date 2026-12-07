@@ -20,6 +20,7 @@ repository yet. You must fetch it before you can see Kuala Lumpur (see below).
 | Elevation fetch script (`scripts/fetch-city-dem.mjs`) | Done, not yet run on live data |
 | Jakarta landmark modules | Removed from the boot sequence |
 | Indonesian shop brands, Jakarta district rules, TransJakarta stops | Turned off (`features` in `city.config.json`) |
+| Jakarta x/z position rules | Audited. Rules that touched the KL area are off for KL (`jakartaGrammars: false`). See `docs/jakarta-rules-audit.md` |
 | Clock | MYT (UTC+8) |
 | Sun position | Real solar position for KL (latitude, longitude, date) |
 | Area labels | From OSM `place` nodes (no hand-placed coordinates) |
@@ -102,12 +103,10 @@ Useful URL options: `?ll=101.7116,3.1579` (start at a longitude, latitude),
 ## Known work to do
 
 1. Fetch the live KL data and check landmark positions against OSM.
-2. Audit the hard-coded Jakarta coordinate rules in engine modules (about 250
-   rules, most in `trees-wind-bakes.js`, `osm-buildings.js`, `roads.js`,
-   `trains-peds-life.js`). They select Jakarta places by x/z position and can
-   change KL places at the same position.
+2. Done: audit of the Jakarta coordinate rules (`docs/jakarta-rules-audit.md`).
 3. KL rail: LRT Kelana Jaya, Ampang/Sri Petaling, KL Monorail, MRT Kajang and
-   KTM liveries and stations.
+   KTM liveries, routes and stations (the train sim still uses Jakarta corridor
+   names to pair rail portals).
 4. Bespoke KL landmark modules in `src/world/landmarks-kl/`.
 5. KL sounds (station announcements, street sound).
 6. Translate the remaining Indonesian UI messages.

@@ -5,6 +5,8 @@ import { buildVehicleGeometries } from './traffic-models.js';
 import { createTransJakartaLiverySystem, TJ_FLEET_PALETTE } from './transjakarta-livery.js';
 import { createContainerLiverySystem, CONTAINER_PALETTE, TRACTOR_CAB_PALETTE } from './container-livery.js';
 import { createFleetLiverySystem, FLEET_BODY_COL } from './fleet-livery.js';
+import { CITY } from '../config/city.js';
+const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
 export async function initTraffic(ctx) {
   const {
@@ -116,6 +118,7 @@ export async function initTraffic(ctx) {
     { p: toXZ(106.8086, -6.2248), r: 170, k: 0.88, pmBoost: 1.22 }, // SCBD - Sudirman exit
     { p: toXZ(106.8229, -6.2007), r: 165, k: 0.88, pmBoost: 1.20 }, // Dukuh Atas - Karet
   ];
+  if (!JKT) { TRAFFIC_HOTSPOTS.length = 0; CHOKEPOINTS.length = 0; } // Jakarta congestion magnets
 
   /* ================================================================
      TOPOLOGY-AWARE POLYLINE SPLITTING & ELEVATION-GUARDED ROAD GRAPH

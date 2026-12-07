@@ -486,8 +486,9 @@ const _leafFMat = treeMat(true, true), _dLFMat = treeDepthMat(true, true);
 const TMAT = { wood: treeMat(false), leaf: treeMat(true), dW: treeDepthMat(false), dL: treeDepthMat(true), woodF: treeMat(false, true), leafF: _leafFMat, dWF: treeDepthMat(false, true), dLF: _dLFMat };
 _vpM('atlas+mats', _vpt); _vpt = performance.now();
 /* Proteksi penuh kawasan Taman Monas & Silang Monas (permintaan Alex: vegetasi Monas 100% dibiarkan utuh!) */
+const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (see docs/jakarta-rules-audit.md)
 const _MONAS_C = ctx.state.MONAS ? ctx.state.MONAS.c : [-39.25, -908.0];
-const isMonasZone = (x, z) => Math.abs(x - _MONAS_C[0]) < 430 && Math.abs(z - _MONAS_C[1]) < 430;
+const isMonasZone = (x, z) => JKT && Math.abs(x - _MONAS_C[0]) < 430 && Math.abs(z - _MONAS_C[1]) < 430;
 /* Indeks cepat bantaran sungai & koridor arteri untuk Biome Ecological Grammar di LUAR Monas! */
 const _WBG = new Map(), _ABG = new Map();
 for (const wr of REC.w) {
@@ -520,9 +521,9 @@ const nearArtBiome = (x, z) => {
 };
 const TREES = []; for (let i = 0; i < ctx.state.TREEDATA.length; i += 4) { const x = ctx.state.TREEDATA[i] * Qd, z = ctx.state.TREEDATA[i + 1] * Qd; let sp = ctx.state.TREEDATA[i + 2]; const src = ctx.state.TREEDATA[i + 3];
   /* Bersihkan inti simpang CSW & sayap eskalator barat-timur agar nol pohon menembus pilar / skybridge CSW! */
-  if (Math.hypot(x + 3221, z - 6222) < 42 || (x > -3292 && x < -3133 && z > 6208 && z < 6236)) continue;
+  if (JKT && (Math.hypot(x + 3221, z - 6222) < 42 || (x > -3292 && x < -3133 && z > 6208 && z < 6236))) continue;
   /* Bersihkan plaza depan & kanopi gelombang Menara Danareksa + bentang Skybridge BSI–Danareksa agar pohon tertata akurat di tepi plaza (bukan menembus kanopi/jembatan)! */
-  if ((x > -326 && x < -266 && z > -314 && z < -288) || (x > -367 && x < -306 && z > -272 && z < -250)) continue;
+  if (JKT && ((x > -326 && x < -266 && z > -314 && z < -288) || (x > -367 && x < -306 && z > -272 && z < -250))) continue;
   const h = hj(x * 0.37, z * 0.53);
   if (isMonasZone(x, z)) {
     /* Zona Monas: 100% distribusi asli tanpa perubahan! */
@@ -723,7 +724,7 @@ _vpM('spatialHashes', _vpt); _vpt = performance.now();
     TREES.push([px, pz, sp, 3]); setTH(px, pz); nL++;
   }
   /* Pepohonan rimbun koridor Tol Jakarta-Merak (berm pemisah Arjuna Utara/Selatan + bantaran barat Kali Grogol + grove Tanjung Duren!) */
-  {
+  if (JKT) {
     const plantCor = (x, z, sp) => {
       if (x < SX0 + 8 || x > SX1 - 8 || z < SZ0 + 8 || z > SZ1 - 8) return;
       if (inB(x, z) || onR(x, z)) return;
@@ -988,7 +989,7 @@ if (ctx.state.MONAS) { const [mx, mz] = ctx.state.MONAS.c;
     for (const dP of [84, 102, 120, 138, 156, 174]) for (const sd of [-1, 1]) { const [px, pz] = cf.P(dP, sd * 12.6); TREES.push([px, pz, 3, 0]); } }
 }
 /* The Sultan Hotel & Residence Jakarta — formal Royal Palms flanking Lagoon Tower Arrival Ramp & Hotel Main Lagoon Pool (prot=2 so finalPush never shoves them into the ramp/pool!) */
-{
+if (JKT) {
   for (const [px, pz] of [
     [-2086, 3816.5], [-2078, 3816.5], [-2070, 3816.5],
     [-2086, 3836.5], [-2078, 3836.5], [-2070, 3836.5],
@@ -1036,6 +1037,8 @@ compactTrees(t => {
     const rc = _noTreeRects[r];
     if (tx > rc[0] && tx < rc[1] && tz > rc[2] && tz < rc[3]) { inCustomNoTree = true; break; }
   }
+  if (inCustomNoTree) return true;
+  if (!JKT) return false;
   return Math.hypot(tx - 817.2, tz + 1470.5) < 26 || Math.hypot(tx - 817.2, tz + 1424.5) < 42 || inLBTrack || inKatPlaza || inPosBlocCanopy || inUrsulaTightCourt || inSilat || inTarPod || inCustomNoTree || Math.hypot(tx - 806.4, tz + 1939.2) < 14;
 });
 /* Bersihkan pohon prosedural (src !== 0) yang menembus apron komersial / minimarket / ruko / gerbang parkir (O(1) spatial hash dari PARCEL_STORE + MODB!) */
@@ -1136,7 +1139,7 @@ if (ctx.PARCEL_STORE && ctx.MODB && ctx.MODB.length) {
   TREES.length = 0; TREES.push(...keep);
   /* Kompleks Istana Kepresidenan: bebaskan koridor pandang depan Istana Merdeka (Lapangan Upacara 17 Agustus & tiang bendera),
      Halaman Tengah, pelataran Masjid Baiturrahim, & pelataran Istana Negara dari pohon liar yang menghalangi fasad; lalu tanam Palem Raja simetris mengapit halaman */
-  { const clrIst = (x, z) =>
+  if (JKT) { const clrIst = (x, z) =>
       (x > -395 && x < -333 && z > -1456 && z < -1383) || // Lapangan Upacara 17 Agustus & serambi Istana Merdeka
       (x > -394 && x < -356 && z > -1644 && z < -1524) || // sumbu Halaman Tengah & air mancur
       (x > -464 && x < -414 && z > -1502 && z < -1449) || // pelataran Masjid Baiturrahim
@@ -1191,6 +1194,7 @@ let _hitRoad = null, _worstBld = null, _minBldSignedDist = null;
       bySpecies: jsSp,
     };
   }
+  if (JKT) { /* Jakarta-only planting corridors (Cideng, Tarakan, Tomang, Harmoni, Grogol) */
   /* KORIDOR POHON PENEDUH RIMBUN BANTARAN KALI CIDENG & PALEM RAJA RSUD TARAKAN (1:1 foto Street View Alex!):
      Pohon beringin/angsana/trembesi besar dengan variasi spesies, ukuran, & jitter organik di sepanjang kedua tepi Kali Cideng (bukan gundul atau kaku robotik!) */
   const CIDENG_T = new Set(['w497048633', 'w1486180134', 'w1486180133', 'w492269170', 'w497608690']);
@@ -1443,6 +1447,7 @@ let _hitRoad = null, _worstBld = null, _minBldSignedDist = null;
     }
     ctx.state._extraTreesConsumed = _stage0Extra.length;
   }
+  } /* JKT: Jakarta corridors */
   /* [FINAL GLOBAL CLEARANCE: POHON vs SELURUH GEDUNG & BUILDING:PART — pakai ulang BH_ALL + stamp dedup tanpa Set allocation!] */
   {
     let _wbTick = 0;
@@ -1569,6 +1574,7 @@ let _hitRoad = null, _worstBld = null, _minBldSignedDist = null;
       const sc = computeTreeInstanceScale(src, hAge, shr, inM);
       const cr = CR[sp] * sc;
       const effCr = effectiveCrownRadius(sp, sc);
+      if (JKT) {
       if (inGtTomang(x, z, cr * 0.65 + 1.4)) { finalDrop++; continue; }
       if (prot !== 2 && inSultanClear(x, z, cr * 0.72 + 0.8)) { finalDrop++; continue; }
       if (prot !== 2 && inSemanggiOrMrtClear(x, z, cr * 0.62 + 0.6)) { finalDrop++; continue; }
@@ -1624,7 +1630,7 @@ let _hitRoad = null, _worstBld = null, _minBldSignedDist = null;
           (x >   90 && x <  152 && z > -124 && z <  -96) || // DPRD DKI Jakarta Kebon Sirih arrival parking apron
           (x >  196 && x <  270 && z > -324 && z < -305);   // Istana Wapres reflecting pool & motorcade parking
         if (dropMerdekaCivic) { finalDrop++; continue; }
-      }
+      } } /* JKT */
       if (t[5] === 3 || (Number.isFinite(t[6]) && t[6] > 1.0)) { clean.push(t); continue; }
       const curSp = t[2];
       const curEffCr = effectiveCrownRadius(curSp, sc);
@@ -1907,9 +1913,9 @@ const NVAR = 3, TGROUPS = [], TREE_TILES = [], TREE_FAR_CITY = [], TREE_TILE_SZ 
         continue;
       }
       if (window.__elevDeckAt && window.__elevDeckAt(px, pz, 4.2)) continue;
-      const inTaZone = (px >= -4180 && px <= -3450 && pz >= -760 && pz <= -120)
-        || (px >= -340 && px <= 430 && pz >= -345 && pz <= 10);
-      if (px > -4310 && px < -3874 && pz > -1842 && pz < -1554) {
+      const inTaZone = JKT && ((px >= -4180 && px <= -3450 && pz >= -760 && pz <= -120)
+        || (px >= -340 && px <= 430 && pz >= -345 && pz <= 10));
+      if (JKT && px > -4310 && px < -3874 && pz > -1842 && pz < -1554) {
         if (
           (px > -3938 && px < -3878 && pz > -1828 && pz < -1742) ||
           (px > -4226 && px < -4194 && pz > -1816 && pz < -1780) ||
@@ -1918,7 +1924,7 @@ const NVAR = 3, TGROUPS = [], TREE_TILES = [], TREE_FAR_CITY = [], TREE_TILE_SZ 
           (px > -4188 && px < -4168 && pz > -1614 && pz < -1590)
         ) continue;
       }
-      if (px > -372 && px < 285 && pz > -330 && pz < -90) {
+      if (JKT && px > -372 && px < 285 && pz > -330 && pz < -90) {
         if (
           (px > -328 && px < -266 && pz > -315 && pz < -286) ||
           (px > -367 && px < -306 && pz > -272 && pz < -250) ||

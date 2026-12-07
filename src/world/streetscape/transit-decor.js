@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { CITY } from '../../config/city.js';
+const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
 export function initTransitDecor(ctx) {
   const {
@@ -63,7 +65,7 @@ export function initTransitDecor(ctx) {
       const gmS = new THREE.Mesh(mergeGeometries(sG.map(g => clean(g))), sarGlowM); scene.add(gmS); }
     FT[id].note = 'Pencakar langit pertama Jakarta, 74 m, 15 lantai (Wikipedia). Pilaster tegak warna tanah, second skin motif batik di podium, Skydeck, kolam pantul & amfiteater (Kompas 2022).'; }
   /* ---------- STASIUN MRT BUNDARAN HI & THAMRIN: 6 PAVILIUN PINTU MASUK KACA + ESKALATOR TURUN + TOTEM BIRU-HIJAU MRT JAKARTA ---------- */
-  {
+  if (JKT) {
     const mrtDark = patch(new THREE.MeshStandardMaterial({ color: 0x1d2229, roughness: 0.36, metalness: 0.56 }), 'mrtDark', hoverable);
     const mrtNavy = patch(new THREE.MeshStandardMaterial({ color: 0x004b8d, roughness: 0.32, metalness: 0.25 }), 'mrtNavy', hoverable);
     const mrtGreen = patch(new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.32, metalness: 0.18 }), 'mrtGreen', hoverable);
@@ -170,7 +172,7 @@ export function initTransitDecor(ctx) {
         kabinet bezel hitam + layar LED animasi terang (di sekitar Bundaran HI, Grand Indonesia, Jl. Teluk Betung, Thamrin, Sudirman, Kebon Sirih, dsb.) ---------- */
   { const P = [], UV = [], SZ = [], SD = [], FR = [];
     const inRingAny = (x, z, pad = 0.0) => inBld(x, z, pad);
-    const isSterileVT = (x, z) => inRing(x, z, ISTANA_BOUND) || inRing(x, z, MA_BOUND) || (ctx.state.MONAS && Math.abs(x - ctx.state.MONAS.c[0]) < 270 && Math.abs(z - ctx.state.MONAS.c[1]) < 270) || (ctx.state.HIREC && Math.hypot(x - ctx.state.HI.c[0], z - ctx.state.HI.c[1]) < 165);
+    const isSterileVT = (x, z) => (JKT && (inRing(x, z, ISTANA_BOUND) || inRing(x, z, MA_BOUND))) || (ctx.state.MONAS && Math.abs(x - ctx.state.MONAS.c[0]) < 270 && Math.abs(z - ctx.state.MONAS.c[1]) < 270) || (ctx.state.HIREC && Math.hypot(x - ctx.state.HI.c[0], z - ctx.state.HI.c[1]) < 165);
     /* kabinet videotron menempel di LUAR dinding (standoff +1,35 m ke arah normal luar nx,nz, bingkai baja hitam) */
     const panel = (cx, y0, cz, tx, tz, w, h, seed, id, off = 1.35, doubleSide = false, noFrame = false) => {
       const nx = tz, nz = -tx;
@@ -319,7 +321,7 @@ export function initTransitDecor(ctx) {
       [...toXZ(106.8105, -6.1716), -0.85, 0.52, 8.8, 4.8, 5.6, 27.6],   // Simpang Cideng / RSUD Tarakan (Jl. Kyai Caringin)
       [...toXZ(106.8195, -6.1756), -0.25, 0.97, 8.4, 4.8, 5.4, 29.4],   // Simpang Jl. Tanah Abang II / Abdul Muis
     ];
-    for (const [ax, az, fx, fz, w, h, ch, sd] of CURATED_VT) tryPlaceRoadVT(ax, az, fx, fz, w, h, ch, sd, 55);
+    if (JKT) for (const [ax, az, fx, fz, w, h, ch, sd] of CURATED_VT) tryPlaceRoadVT(ax, az, fx, fz, w, h, ch, sd, 55);
 
     /* (b) Videotron jalan otomatis berfondasi hitam di simpang jalan primer/sekunder se-Jakarta Pusat & Barat (jarak ≥ 280 m) */
     { const NODE = new Map(), nk = (x, z) => Math.round(x / 3) + ',' + Math.round(z / 3);
@@ -548,7 +550,7 @@ export function initTransitDecor(ctx) {
 /* ---------- Stasiun Layang Viaduk Bogor (Gambir, Gondangdia, & Juanda):
    Footprint OSM Gambir w201183532 + Gondangdia w487370395 + Stasiun KRL Juanda (146 x 20 m di atas viaduk +9 m utara Jl. Ir. H. Juanda).
    Lantai dasar = concourse (2 lantai), lantai peron sejajar viaduk dengan peron di CELAH ANTAR SEPUR dari posisi sepur OSM, atap kanopi melengkung cutaway. */
-if (!ctx.state.ELEVST.some(s => /Juanda/i.test(s?.r?.n || ''))) {
+if (JKT && !ctx.state.ELEVST.some(s => /Juanda/i.test(s?.r?.n || ''))) {
   const jA = [328.0, -1769.0], jB = [322.6, -1915.0];
   const jc = [(jA[0] + jB[0]) * 0.5, (jA[1] + jB[1]) * 0.5];
   const jdx = jB[0] - jA[0], jdz = jB[1] - jA[1], jL = Math.hypot(jdx, jdz) || 1;
@@ -618,7 +620,7 @@ for (const ST of ctx.state.ELEVST) { const { r, rings, c, id } = ST, ring = ring
       - Ramp pejalan kaki beratap putih berpagar vertikal di kedua sisi + deretan kios PKL warna-warni di atas dek
    3) Kerumunan nyata ~215 komuter & penumpang di peron, tangga plaza depan, selasar drop-off, & atas dek Skybridge JPM
    4) Hanggar Depo Lokomotif Tanah Abang PT KAI ---------- */
-{
+if (JKT) {
   const taId = BID.get('w507128671') ?? -1;
   const sbId = BID.get('w636067321') ?? -1;
   const G = [], RG = [];
