@@ -136,6 +136,11 @@
       "_note": "Air quality: CAMS model (Copernicus) via Open-Meteo (CC BY 4.0). A model value, not a station reading. PM2.5 scales the haze.",
       "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lon}&current=pm2_5,pm10,us_aqi&timezone=Asia%2FKuala_Lumpur",
       "intervalS": 3600
+    },
+    "now": {
+      "_note": "Current weather (model + observations blend) via Open-Meteo (CC BY 4.0), every 15 min. With LIVE time on, Auto weather follows it; otherwise the MET forecast is used.",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=weather_code,precipitation,cloud_cover,wind_speed_10m,wind_direction_10m&timezone=Asia%2FKuala_Lumpur",
+      "intervalS": 900
     }
   },
   "flag": "MY",

@@ -257,6 +257,9 @@ export function createConfig(gpu) {
 
   const isLowRamMobile = gpu.isIOS || gpu.isAndroid;
   const fastMobile = Boolean(MOBILE && gpu.tier === 0);
+  /* Dioramai: phones run fewer simulated agents (CPU and draw cost); ?agents=1 keeps the desktop counts */
+  const AG = MOBILE && !_qs.has('agents') ? (gpu.tier >= 2 ? 0.7 : 0.5) : 1;
+  const ag = v => Math.round(v * AG);
 
   return {
     T3,
@@ -293,24 +296,25 @@ export function createConfig(gpu) {
     atlas: T4(384, 512, 640, 768),
     wind: [0.86, 0.5, 1.0],
     leaves: T4(24, 34, 42, 48),
-    falling: T4(80, 180, 260, 340),
-    grass: T4(3500, 7500, 11000, 15000),
-    birds: T4(24, 42, 60, 72),
+    falling: ag(T4(80, 180, 260, 340)),
+    grass: ag(T4(3500, 7500, 11000, 15000)),
+    birds: ag(T4(24, 42, 60, 72)),
     traffic: {
-      car: T4(1500, 2300, 3100, 3800),
-      taxi: T4(240, 380, 500, 620),
-      boxvan: T4(140, 220, 300, 360),
-      truck: T4(110, 180, 240, 300),
-      container: T4(70, 115, 155, 195),
-      moto: T4(1850, 2900, 3800, 4600),
-      bus: T4(190, 240, 290, 330),
-      coach: T4(70, 105, 140, 175),
-      bajaj: T4(100, 160, 210, 260),
-      mikro: T4(110, 175, 235, 285),
+      car: ag(T4(1500, 2300, 3100, 3800)),
+      taxi: ag(T4(240, 380, 500, 620)),
+      boxvan: ag(T4(140, 220, 300, 360)),
+      truck: ag(T4(110, 180, 240, 300)),
+      container: ag(T4(70, 115, 155, 195)),
+      moto: ag(T4(1850, 2900, 3800, 4600)),
+      bus: ag(T4(190, 240, 290, 330)),
+      coach: ag(T4(70, 105, 140, 175)),
+      bajaj: ag(T4(100, 160, 210, 260)),
+      mikro: ag(T4(110, 175, 235, 285)),
     },
-    peds: T4(700, 1400, 2100, 2700),
+    peds: ag(T4(700, 1400, 2100, 2700)),
     cam: { smooth: 7.5 },
     tilt: { band: 0.145, maxPx: 17 },
     fpsCap: gpu.isSoftware ? 30 : 60,
+    agentScale: AG,
   };
 }

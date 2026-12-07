@@ -763,7 +763,7 @@ function segInit(id, onPick) {
   addEventListener('resize', () => place(bs.find(b => b.getAttribute('aria-pressed') === 'true'), true));
   return v => { const b = bs.find(x => +x.dataset.v === v); bs.forEach(o => o.setAttribute('aria-pressed', o === b)); place(b); };
 }
-segInit('#wx', v => setWxMode(v));
+segInit('#wx', v => { ENV.autoLive = false; setWxMode(v); });
 function setDayMode(v) {
   v = +v; CITY_SCHED.dayMode = v;
   /* Otomatis geser jam ke momen ikonik jika user mengklik Jumat / CFD dari jam lain, agar langsung terlihat hidup! */
@@ -826,9 +826,9 @@ const updatePhaseUI = h => {
     }
   }
 };
-timeEl.addEventListener('input', () => { ENV.realtime = false; $('#live')?.setAttribute('aria-pressed', 'false'); ENV.hour = +timeEl.value; CITY_SCHED.scrubBurst = 2.5; CITY_SCHED.update(ENV.hour); ctx.audio?.playUiTick?.('time', ENV.hour); });
-$('#play').addEventListener('click', e => { ctx.audio?.playUiTick?.('btn'); ctx.state.PLAY = !ctx.state.PLAY; if (ctx.state.PLAY) { ENV.realtime = false; $('#live')?.setAttribute('aria-pressed', 'false'); } e.currentTarget.setAttribute('aria-pressed', ctx.state.PLAY); });
-$('#live')?.addEventListener('click', e => { ctx.audio?.playUiTick?.('btn'); const on = !ENV.realtime; ENV.realtime = on; if (on) { ctx.state.PLAY = false; $('#play')?.setAttribute('aria-pressed', 'false'); ENV.hour = getWibHour(); timeEl.value = ENV.hour; } e.currentTarget.setAttribute('aria-pressed', on); });
+timeEl.addEventListener('input', () => { ctx.stopLiveWx?.(); ENV.realtime = false; $('#live')?.setAttribute('aria-pressed', 'false'); ENV.hour = +timeEl.value; CITY_SCHED.scrubBurst = 2.5; CITY_SCHED.update(ENV.hour); ctx.audio?.playUiTick?.('time', ENV.hour); });
+$('#play').addEventListener('click', e => { ctx.audio?.playUiTick?.('btn'); ctx.state.PLAY = !ctx.state.PLAY; if (ctx.state.PLAY) { ctx.stopLiveWx?.(); ENV.realtime = false; $('#live')?.setAttribute('aria-pressed', 'false'); } e.currentTarget.setAttribute('aria-pressed', ctx.state.PLAY); });
+$('#live')?.addEventListener('click', e => { ctx.audio?.playUiTick?.('btn'); const on = !ENV.realtime; ENV.realtime = on; if (on) { ctx.state.PLAY = false; $('#play')?.setAttribute('aria-pressed', 'false'); ENV.hour = getWibHour(); timeEl.value = ENV.hour; if (ENV.wxMode === 0) { ENV.autoLive = true; ctx.applyLiveWx?.(); } /* Auto weather follows the current KL weather */ } else ctx.stopLiveWx?.(); e.currentTarget.setAttribute('aria-pressed', on); });
 $('#rl').addEventListener('click', () => { ctx.audio?.playUiTick?.('rot'); rotate(-1); }); $('#rr').addEventListener('click', () => { ctx.audio?.playUiTick?.('rot'); rotate(1); });
 $('#zin').addEventListener('click', () => { ctx.audio?.playUiTick?.('zoom', 1); zoomAt(1.45, Math.max(1, innerWidth) / 2, Math.max(1, innerHeight) / 2); }); $('#zout').addEventListener('click', () => { ctx.audio?.playUiTick?.('zoom', -1); zoomAt(1 / 1.45, Math.max(1, innerWidth) / 2, Math.max(1, innerHeight) / 2); });
 ctx.state.SRC_GOAL = 0;

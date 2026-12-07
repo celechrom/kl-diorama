@@ -208,6 +208,22 @@ export function initLiveLayer(ctx) {
 
   /* ---------- MET Malaysia weather + CAMS air quality ---------- */
   const ENV = ctx.ENV || {};
+  /* weather class for a clock hour: LIVE time + fresh current weather -> now; else MET warning / forecast period */
+  const realHour = () => (Date.now() / 3600000 + (CITY.utcOffsetHours ?? 8)) % 24;
+  const metClassAt = h => {
+    const nw = ENV.nowWx;
+    if (ENV.realtime && nw && Date.now() - nw.t < 3600000 && Math.abs(h - realHour()) < 0.75) return nw.cls;
+    const m = ENV.met; if (!m) return nw && Date.now() - nw.t < 3600000 && Math.abs(h - realHour()) < 0.75 ? nw.cls : null;
+    if (m.warn && Math.abs(h - realHour()) < 3) return 'storm';
+    return h >= 6 && h < 12 ? m.morning : h >= 12 && h < 18 ? m.afternoon : m.night;
+  };
+  ENV.metClassAt = metClassAt;
+  /* LIVE time + Auto weather: show the current KL weather (Clear / Rain / Storm modes, the Auto button stays selected) */
+  ctx.applyLiveWx = () => {
+    const nw = ENV.nowWx; if (!ENV.autoLive || !nw || !ctx.setWxMode) return;
+    ctx.setWxMode(nw.cls === 'storm' ? 3 : nw.cls === 'rain' ? 2 : 1);
+  };
+  ctx.stopLiveWx = () => { if (ENV.autoLive) { ENV.autoLive = false; ctx.setWxMode?.(0); } };
   const metClass = txt => { const s = String(txt || '').toLowerCase(); if (/ribut petir/.test(s)) return 'storm'; if (/tiada hujan/.test(s)) return 'clear'; if (/hujan/.test(s)) return 'rain'; if (/jerebu/.test(s)) return 'haze'; return 'clear'; };
   const metEn = txt => { const s = String(txt || ''); return s.replace(/Ribut petir/i, 'Thunderstorms').replace(/Tiada hujan/i, 'No rain').replace(/Hujan/i, 'Rain').replace(/di beberapa tempat/i, 'in places').replace(/di satu dua tempat/i, 'isolated').replace(/di kebanyakan tempat/i, 'widespread').replace(/menyeluruh/i, 'widespread').replace(/Berjerebu/i, 'Hazy').replace(/Berangin/i, 'Windy').replace(/Mendung/i, 'Cloudy'); };
   const mytDate = () => new Date(Date.now() + (CITY.utcOffsetHours ?? 8) * 3600000).toISOString().slice(0, 10);
@@ -229,11 +245,27 @@ export function initLiveLayer(ctx) {
         warn: warn ? (warn.warning_issue?.title_en || 'Thunderstorms warning') : null, warnTo: warn?.valid_to || null,
       };
       /* class for a clock hour: MET periods are morning (06-12), afternoon (12-18) and night (18-06) */
-      ENV.metClassAt = h => { const m = ENV.met; if (!m) return null; if (m.warn && Math.abs(h - ((Date.now() / 3600000 + (CITY.utcOffsetHours ?? 8)) % 24)) < 3) return 'storm'; return h >= 6 && h < 12 ? m.morning : h >= 12 && h < 18 ? m.afternoon : m.night; };
+      ENV.metClassAt = metClassAt;
       status.weather.ok = true;
     } catch (e) { status.weather.ok = false; status.weather.err = String(e.message || e); }
     renderPanel();
   }
+  /* current weather (Open-Meteo): used when LIVE time is on */
+  const wmoClass = c => (c >= 95 ? 'storm' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : c === 45 || c === 48 ? 'haze' : 'clear');
+  const wmoEn = c => ({ 0: 'Clear', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Fog', 51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle', 61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 80: 'Rain showers', 81: 'Heavy showers', 82: 'Violent showers', 95: 'Thunderstorm', 96: 'Thunderstorm, hail', 99: 'Thunderstorm, hail' })[c] || 'Cloudy';
+  async function pollNow() {
+    const N = LIVE.now; if (!N) return;
+    try {
+      const j = await (await fetch(N.url.replace('{lat}', CITY.lat.toFixed(3)).replace('{lon}', CITY.lon.toFixed(3)), { cache: 'no-store' })).json();
+      const c = j.current; if (!c || !Number.isFinite(c.weather_code)) throw new Error('no current');
+      const prev = ENV.nowWx?.cls;
+      ENV.nowWx = { cls: wmoClass(c.weather_code), code: c.weather_code, text: wmoEn(c.weather_code), mm: c.precipitation, cloud: c.cloud_cover, wind: c.wind_speed_10m, t: Date.now() };
+      status.now = { ok: true };
+      if (ENV.autoLive && ENV.realtime && prev !== ENV.nowWx.cls) ctx.applyLiveWx();
+    } catch (e) { status.now = { ok: false, err: String(e.message || e) }; }
+    renderPanel();
+  }
+
   async function pollAir() {
     const A = LIVE.air; if (!A) return;
     try {
@@ -308,7 +340,7 @@ export function initLiveLayer(ctx) {
     <div id="klLiveWx" aria-live="polite"></div>
     <canvas id="klRadar" width="360" height="360" aria-label="Flight and KTM train radar, true scale"></canvas>
     <ol id="klLiveList"></ol>
-    <footer>Flights: adsb.lol (ODbL) · Buses, KTM, MET weather: data.gov.my (CC BY 4.0) · Air: CAMS via Open-Meteo (CC BY 4.0) · 3D flight height not to scale</footer>`;
+    <footer>Flights: adsb.lol (ODbL) · Buses, KTM, MET weather: data.gov.my (CC BY 4.0) · Now weather, air (CAMS): Open-Meteo (CC BY 4.0) · 3D flight height not to scale</footer>`;
   document.body.appendChild(panel);
   const css = document.createElement('style');
   css.textContent = `#klLive{position:fixed;left:calc(var(--gap,16px) + env(safe-area-inset-left,0px));top:calc(var(--gap,16px) + 70px + env(safe-area-inset-top,0px));width:206px;z-index:30;
@@ -348,6 +380,7 @@ export function initLiveLayer(ctx) {
         const per = h >= 6 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'afternoon' : 'night';
         parts.push(m.warn ? `MET: ${m.warn}` : `MET ${per}: ${m.text[per]}`, `${m.min}–${m.max} °C`);
       }
+      if (ENV.nowWx) parts.unshift(`Now: ${ENV.nowWx.text}${ENV.nowWx.mm > 0 ? ` ${ENV.nowWx.mm} mm` : ''}`);
       if (a) parts.push(`PM2.5 ${Math.round(a.pm25)} µg/m³ (model)`);
       wx.textContent = parts.join(' · ');
     }
@@ -395,6 +428,7 @@ export function initLiveLayer(ctx) {
   if (LIVE.trains) loop(pollTrains, LIVE.trains.intervalS);
   if (LIVE.weather) loop(pollWeather, LIVE.weather.intervalS);
   if (LIVE.air) loop(pollAir, LIVE.air.intervalS);
+  if (LIVE.now) loop(pollNow, LIVE.now.intervalS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx.state.LIVE_ON) { pollFlights(); pollBuses(); if (LIVE.trains) pollTrains(); } });
 
   /* test hook: inject recorded feeds (headless checks without network) */
