@@ -18,6 +18,7 @@ export const CITY = Object.freeze({
   locale: CFG.locale || 'en-MY',
   skyline: CFG.skyline || null,
   live: CFG.live || null,
+  flag: CFG.flag || 'ID',
   features: Object.freeze({ brandSigns: false, jakartaGrammars: false, transjakartaHaltes: false, syntheticJets: false, ...(CFG.features || {}) }),
 });
 

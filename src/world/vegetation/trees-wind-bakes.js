@@ -1,3 +1,4 @@
+import { CITY } from '../../config/city.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CEL_TREE_GLSL } from '../../shaders/cel-shaders.js';
@@ -2613,13 +2614,30 @@ const FLAGS = []; { const d = DX.flag?.d || []; for (let i = 0; i < d.length; i 
 if (ctx.state.MONAS) { const [mx, mz] = ctx.state.MONAS.c; for (let k = 0; k < 4; k++) { const cf = LK.frame(mx, mz, k * Math.PI / 2); for (const dF of [64, 78]) for (const sd of [-1, 1]) FLAGS.push(cf.P(dF, sd * 13.8)); } }
 { const im = REC.b.find(b => b.n === 'Istana Merdeka'); if (im) { const fr = LK.obbOf(orient(im.r.map(pts2))[0]); FLAGS.push([fr.cx, -1419, 16.5, 1.42, 1]); } } // Sang Saka Merah Putih 18 m halaman depan Istana Merdeka (berkibar dinamis mengikuti angin)
 if (REC.b.some(b => b.n === 'Mahkamah Agung')) FLAGS.push([-114.0, -1404.5, 14.6, 1.25, 1]); // Sang Saka Merah Putih 16 m halaman depan Mahkamah Agung RI
-FLAGS.push([-1224.0, -1036.0, 12.2, 1.15, 0]); // Sang Saka Merah Putih lapangan apel Mako Paspampres (Jl. Kesehatan / Tanah Abang II)
+if (CITY.features.jakartaGrammars) FLAGS.push([-1224.0, -1036.0, 12.2, 1.15, 0]); // Sang Saka Merah Putih lapangan apel Mako Paspampres (Jl. Kesehatan / Tanah Abang II)
+/* KL Diorama: tall flagpoles drawn by landmark modules (e.g. Dataran Merdeka 95 m): raise the flag, hide the default 11 m pole */
+for (const T of ctx.state.KL_TALL_FLAGPOLES || []) { const f = FLAGS.find(F => Math.hypot(F[0] - T.x, F[1] - T.z) < 3); if (f) { f[2] = T.flagY; f[3] = T.scale; f[4] = 1; } else FLAGS.push([T.x, T.z, T.flagY, T.scale, 1]); }
 let flagMesh = null, poleMesh = null;
 if (FLAGS.length) {
-  const fg = new THREE.PlaneGeometry(2.7, 1.8, 16, 8).translate(1.35, 0, 0); const fp = fg.attributes.position, fc = new Float32Array(fp.count * 3);
+  /* KL Diorama: national flag per city (CITY.flag). 'MY' = Jalur Gemilang (ratio 1:2, 14 red-white
+     stripes, blue canton with yellow crescent and 14-point star); default = JakSim Merah Putih. */
+  const _my = CITY.flag === 'MY';
+  const fg = _my ? new THREE.PlaneGeometry(3.0, 1.5, 16, 8).translate(1.5, 0, 0) : new THREE.PlaneGeometry(2.7, 1.8, 16, 8).translate(1.35, 0, 0); const fp = fg.attributes.position, fc = new Float32Array(fp.count * 3);
   const red = new THREE.Color().setRGB(0.78, 0.07, 0.09, THREE.SRGBColorSpace), wht = new THREE.Color().setRGB(0.95, 0.95, 0.93, THREE.SRGBColorSpace);
-  for (let i = 0; i < fp.count; i++) { const c = fp.getY(i) >= 0 ? red : wht; fc.set([c.r, c.g, c.b], i * 3); } fg.setAttribute('color', new THREE.BufferAttribute(fc, 3));
-  const fm = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }), 'flag', sh => {
+  for (let i = 0; i < fp.count; i++) { const c = _my ? wht : (fp.getY(i) >= 0 ? red : wht); fc.set([c.r, c.g, c.b], i * 3); } fg.setAttribute('color', new THREE.BufferAttribute(fc, 3));
+  let flagTex = null;
+  if (_my) {
+    const cv = document.createElement('canvas'); cv.width = 560; cv.height = 280; const g = cv.getContext('2d');
+    for (let k = 0; k < 14; k++) { g.fillStyle = k % 2 ? '#ffffff' : '#cc0001'; g.fillRect(0, k * 20, 560, 20); }
+    g.fillStyle = '#010066'; g.fillRect(0, 0, 280, 160);
+    g.fillStyle = '#ffcc00'; g.beginPath(); g.arc(96, 80, 60, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#010066'; g.beginPath(); g.arc(112, 80, 51, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffcc00'; g.beginPath();
+    for (let k = 0; k < 28; k++) { const a = -Math.PI / 2 + k * Math.PI / 14, rr = k % 2 ? 22 : 52; g.lineTo(190 + Math.cos(a) * rr, 80 + Math.sin(a) * rr); }
+    g.closePath(); g.fill();
+    flagTex = new THREE.CanvasTexture(cv); flagTex.colorSpace = THREE.SRGBColorSpace; flagTex.anisotropy = 4;
+  }
+  const fm = patch(new THREE.MeshStandardMaterial({ vertexColors: true, map: flagTex, roughness: 0.7, side: THREE.DoubleSide }), 'flag', sh => {
     sh.vertexShader = rep(sh.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>
       vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]); float wm = length(windAt(ip.xz, uTime) + pushAt(ip.xz));
       float x = position.x; float ph = hash12(floor(ip.xz)) * 6.28; float u = x / 2.7;

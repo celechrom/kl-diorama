@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CITY } from '../config/city.js';
-import { KL_OWNED_BUILDINGS, KL_NAME_FIX } from '../world/landmarks-kl/index.js';
+import { KL_OWNED_BUILDINGS, KL_OWNED_HOSTS, KL_NAME_FIX } from '../world/landmarks-kl/index.js';
 
 async function fetchOsmOffThread(url) {
   if (typeof Worker !== 'undefined') {
@@ -219,7 +219,7 @@ function loop(){if(!on)return;const t=performance.now()/1000;
   }
   /* KL Diorama: buildings drawn by bespoke landmark modules (src/world/landmarks-kl) */
   for (const r of REC.b) {
-    const note = KL_OWNED_BUILDINGS.get(r.id); if (note) r.lm = { kind: 'own', note };
+    const note = KL_OWNED_BUILDINGS.get(r.id) || (r.host && KL_OWNED_HOSTS.get(r.host)); if (note) r.lm = { kind: 'own', note };
     const nm = KL_NAME_FIX.get(r.id); if (nm && !r.n) r.n = nm;
   }
   {
