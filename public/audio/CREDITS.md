@@ -1,19 +1,24 @@
 # Dioramai Sound Assets: Provenance, Credits & Licenses
 
-Dioramai removed the upstream Indonesian recordings (station announcement, market, street and cafe beds). The files below are generic city, rail, weather and aircraft recordings. No recording below is from Kuala Lumpur yet.
+All audio files in `public/audio/` are cut from open-licence field recordings. Dioramai removed the upstream Indonesian recordings. Since 7 Dec 2026 the main city, weather and station beds are **Malaysian** recordings (labelled **Malaysia Verified**: recorded in Malaysia, but not in the Kuala Lumpur diorama area unless stated). The other files are generic proxies, labelled with where they were recorded. No recording is presented as a recording of a place in the diorama.
 
-All audio assets in `public/audio/` are processed excerpts of open-licensed real-world field recordings. Provenance is documented honestly: genuine Indonesian field recordings are labeled **Indonesia Verified**, East/Southeast Asian urban equivalents are labeled **Asian Regional Proxy**, and physical transport/weather equivalents recorded outside Indonesia are explicitly labeled **Global Physical Proxy** (never misrepresented as Jakarta recordings).
+The cuts are made by `scripts/make-kl-audio.py` (start time, length, high-pass filter, loudness matched to the file each one replaced).
 
-## Southeast Asia Recordings
+## Malaysia Recordings (Radio Aporee sound map, archive.org)
 
-- `rain_storm.mp3` — **Indonesia Verified** — Radio Aporee (`aporee_68718_79710`): *Heavy monsoon rainstorm, Seminyak, Bali, Indonesia* (CC / Radio Aporee) — https://archive.org/download/aporee_68718_79710/062425201550VillaPinoSeminyakrainstorm.mp3
+- `rain_storm.mp3` — **Malaysia Verified** — Stefan Wackerlig, *Heavy Rainfall over George Town*, Lebuh Dickens, George Town, Penang, 7 Jan 2025 (CC BY 3.0) — 180.0–206.0 s — https://archive.org/details/aporee_66464_76848
+- `thunder_1.mp3`, `thunder_2.mp3` — **Malaysia Verified** — Ahmad Saufie Jaffar, *Thunder*, Pantai Peringgit, Melaka, 16 Nov 2017 (Public Domain Mark 1.0) — two 8 s rolls at 130.2 s and 244.5 s — https://archive.org/details/aporee_38679_44195
+- `reg_park_birds.mp3` — **Malaysia Verified** — photo098, *ambang botanic* (birds, some cars, wind), Bandar Botanik, Klang, Selangor, 8 Jan 2011 (CC BY-SA 3.0) — 45.0–69.0 s — https://archive.org/details/aporee_9012_10860
+- `reg_park_dusk.mp3` — **Malaysia Verified** — Ahmad Saufie Jaffar, *Dusk Chorus at Recreational Forest*, Hutan Rekreasi, Melaka, 19 Nov 2017 (Public Domain Mark 1.0) — 205.0–229.0 s — https://archive.org/details/aporee_38699_44216
+- `reg_night_cafe.mp3` (night bed) — **Malaysia Verified** — photo098, *Ambang Botanic* (night, 23:28), Bandar Botanik, Klang, Selangor, 29 Dec 2010 (CC BY-SA 3.0) — 60.0–84.0 s — https://archive.org/details/aporee_8947_10790
+- `train_station_amb.mp3` (station bed) — **Malaysia Verified** — carsten stabenow, *drone log 22/02/2013*, Medan Gopeng bus terminal, Ipoh, Perak (Public Domain Mark 1.0) — 30.0–52.0 s. A bus terminal, used for the rail-station concourse bed — https://archive.org/details/aporee_16779_19521
+- `azan_kl.mp3` (call to prayer) — **Malaysia Verified** — carsten stabenow, *drone log 21/02/2013 b*, Tanah Rata Gardens, afternoon ambience with muezzin, Jalan Masjid, Tanah Rata, Pahang (Public Domain Mark 1.0) — 14.0–84.0 s, high-pass 240 Hz — https://archive.org/details/aporee_16778_19520. Played from the OSM mosques in `city.config.json` (`azan.mosques`) at prayer times computed with the JAKIM method (`src/audio/prayer-times.js`). It is not a recording of those mosques.
+
+Licences: CC BY-SA 3.0 files (`reg_park_birds.mp3`, `reg_night_cafe.mp3`) are shared under the same licence; credit as above.
 
 ## Asian Regional Proxies (Southeast / East Asian Urban Equivalents)
 
 - `reg_city_traffic.mp3` — **Asian Regional Proxy** — Radio Aporee (`aporee_22888_26583`): Asian arterial street traffic & scooters (CC / Radio Aporee) — https://archive.org/download/aporee_22888_26583/SoundMap201405041.mp3
-- `reg_night_cafe.mp3` — **Asian Regional Proxy** — Radio Aporee (`aporee_43836_49893`): Late-night Asian outdoor dining courtyard (CC / Radio Aporee) — https://archive.org/download/aporee_43836_49893/soundmap201904186.mp3
-- `reg_park_birds.mp3` — **Asian Regional Proxy** — Radio Aporee (`aporee_45088_51223`): Da'an Forest Park subtropical urban birdsong (CC / Radio Aporee) — https://archive.org/download/aporee_45088_51223/soundmap201906281.mp3
-- `train_station_amb.mp3` — **Asian Regional Proxy** — Radio Aporee (`aporee_19606_22770`): Zhongli Station platform ambience (CC / Radio Aporee) — https://archive.org/download/aporee_19606_22770/SoundMap2013091616.mp3
 
 ## Global Physical Proxies (Honest Origin Documented; Generic)
 
@@ -28,8 +33,6 @@ All audio assets in `public/audio/` are processed excerpts of open-licensed real
 - `reg_highway.mp3` — **Global Physical Proxy** (Ayalon Bridge) — Radio Aporee (`aporee_30841_35468`): Overhead expressway traffic flow (CC / Radio Aporee) — https://archive.org/download/aporee_30841_35468/AyalonBridge.mp3
 - `rain_light.mp3` — **Global Physical Proxy** (Bourne Woods, UK) — Wikimedia Commons: Steady light rain (CC BY-SA 4.0) — https://upload.wikimedia.org/wikipedia/commons/b/ba/Bourne_woods_rain_2020-05-10_0757.mp3
 - `thunder_0.mp3` — **Global Physical Proxy** — Wikimedia Commons: Nosferatu thunderclap by Richard Humphries (CC BY 4.0) — https://upload.wikimedia.org/wikipedia/commons/a/ac/Nosferatu_thunderclap_-_Richard_Humphries.wav
-- `thunder_1.mp3` — **Global Physical Proxy** (Groningen, Netherlands) — Wikimedia Commons: Lightning Recorded In Groningen 01 (CC BY-SA 4.0) — https://upload.wikimedia.org/wikipedia/commons/7/7f/Lightning_Recorded_In_Groningen_2018-05-13_01.wav
-- `thunder_2.mp3` — **Global Physical Proxy** (Groningen, Netherlands) — Wikimedia Commons: Lightning Recorded In Groningen 02 (CC BY-SA 4.0) — https://upload.wikimedia.org/wikipedia/commons/a/aa/Lightning_Recorded_In_Groningen_2018-05-13_02.wav
 - `thunder_3.mp3` — **Global Physical Proxy** (Groningen, Netherlands) — Wikimedia Commons: Lightning Recorded In Groningen 05 (CC BY-SA 4.0) — https://upload.wikimedia.org/wikipedia/commons/9/91/Lightning_Recorded_In_Groningen_2018-05-13_05.wav
 - `thunder_4.mp3` — **Global Physical Proxy** — Wikimedia Commons: Booming Thunder 2023-10-09 (CC BY-SA 4.0) — https://upload.wikimedia.org/wikipedia/commons/1/13/Booming_Thunder_2023-10-09_2-07-34_am.ogg
 - `jet_flyby_a.mp3` — **Global Physical Proxy** — Wikimedia Commons: InspectorJ Boeing flyby (CC BY 4.0) — https://upload.wikimedia.org/wikipedia/commons/3/3a/428086_inspectorj_airplane-boeing-flyby-right-to-left-a.wav

@@ -80,9 +80,9 @@ export const SAMPLE_METADATA = {
   },
   train_station_amb: {
     category: 'rail_station', sourceType: 'field_recording',
-    recordingLocation: 'Zhongli Station, Taiwan', authenticity: 'asian-regional-proxy',
-    environment: 'commuter_station_platform', distance: 'ambient_platform', channels: 2, duration: 22.05,
-    loopSuitability: 'seamless_bed', license: 'CC / Radio Aporee', attribution: 'aporee_19606_22770',
+    recordingLocation: 'Medan Gopeng bus terminal, Ipoh, Malaysia', authenticity: 'malaysia-verified',
+    environment: 'transport_terminal_concourse', distance: 'ambient_platform', channels: 2, duration: 22.0,
+    loopSuitability: 'seamless_bed', license: 'Public Domain Mark 1.0 / Radio Aporee', attribution: 'carsten stabenow, aporee_16779_19521',
     variants: ['train_station_amb'], tier: 'rail',
   },
   rail_joint_0: {
@@ -117,9 +117,9 @@ export const SAMPLE_METADATA = {
   },
   rain_storm: {
     category: 'weather_rain', sourceType: 'field_recording',
-    recordingLocation: 'Seminyak, Bali, Indonesia', authenticity: 'indonesia-verified',
-    environment: 'tropical_monsoon_downpour', distance: 'ambient_exterior', channels: 2, duration: 26.04,
-    loopSuitability: 'seamless_bed', license: 'CC / Radio Aporee', attribution: 'aporee_68718_79710',
+    recordingLocation: 'Lebuh Dickens, George Town, Penang, Malaysia', authenticity: 'malaysia-verified',
+    environment: 'tropical_monsoon_downpour', distance: 'ambient_exterior', channels: 2, duration: 26.0,
+    loopSuitability: 'seamless_bed', license: 'CC BY 3.0 / Radio Aporee', attribution: 'Stefan Wackerlig, aporee_66464_76848',
     variants: ['rain_storm', 'rain_light'], tier: 'weather',
   },
   thunder_0: {
@@ -131,16 +131,16 @@ export const SAMPLE_METADATA = {
   },
   thunder_1: {
     category: 'weather_thunder', sourceType: 'field_recording',
-    recordingLocation: 'Groningen, Netherlands', authenticity: 'global-physical-proxy',
-    environment: 'storm_sky', distance: 'mid_roll', channels: 2, duration: 7.55,
-    loopSuitability: 'one_shot', license: 'CC BY-SA 4.0', attribution: 'Wikimedia Commons Groningen 01',
+    recordingLocation: 'Pantai Peringgit, Melaka, Malaysia', authenticity: 'malaysia-verified',
+    environment: 'storm_sky', distance: 'mid_roll', channels: 1, duration: 8.0,
+    loopSuitability: 'one_shot', license: 'Public Domain Mark 1.0 / Radio Aporee', attribution: 'Ahmad Saufie Jaffar, aporee_38679_44195 (130.2 s)',
     variants: ['thunder_0', 'thunder_1', 'thunder_2', 'thunder_3', 'thunder_4'], tier: 'weather',
   },
   thunder_2: {
     category: 'weather_thunder', sourceType: 'field_recording',
-    recordingLocation: 'Groningen, Netherlands', authenticity: 'global-physical-proxy',
-    environment: 'storm_sky', distance: 'mid_roll', channels: 2, duration: 8.05,
-    loopSuitability: 'one_shot', license: 'CC BY-SA 4.0', attribution: 'Wikimedia Commons Groningen 02',
+    recordingLocation: 'Pantai Peringgit, Melaka, Malaysia', authenticity: 'malaysia-verified',
+    environment: 'storm_sky', distance: 'mid_roll', channels: 1, duration: 8.0,
+    loopSuitability: 'one_shot', license: 'Public Domain Mark 1.0 / Radio Aporee', attribution: 'Ahmad Saufie Jaffar, aporee_38679_44195 (244.5 s)',
     variants: ['thunder_0', 'thunder_1', 'thunder_2', 'thunder_3', 'thunder_4'], tier: 'weather',
   },
   thunder_3: {
@@ -191,16 +191,30 @@ export const SAMPLE_METADATA = {
   // === REGIONAL JAKARTA & INDONESIAN SOUNDSCAPES ===
   reg_park_birds: {
     category: 'region_park', sourceType: 'field_recording',
-    recordingLocation: "Da'an Forest Park, Taipei, Taiwan", authenticity: 'asian-regional-proxy',
-    environment: 'subtropical_urban_park', distance: 'ambient_canopy', channels: 2, duration: 24.03,
-    loopSuitability: 'seamless_bed', license: 'CC / Radio Aporee', attribution: 'aporee_45088_51223',
-    variants: ['reg_park_birds'], tier: 'core',
+    recordingLocation: 'Bandar Botanik, Klang, Selangor, Malaysia (morning)', authenticity: 'malaysia-verified',
+    environment: 'suburban_garden_birds_traffic', distance: 'ambient_canopy', channels: 2, duration: 24.0,
+    loopSuitability: 'seamless_bed', license: 'CC BY-SA 3.0 / Radio Aporee', attribution: 'photo098, aporee_9012_10860',
+    variants: ['reg_park_birds', 'reg_park_dusk'], tier: 'core',
+  },
+  reg_park_dusk: {
+    category: 'region_park', sourceType: 'field_recording',
+    recordingLocation: 'Hutan Rekreasi Air Keroh, Melaka, Malaysia (dusk chorus)', authenticity: 'malaysia-verified',
+    environment: 'tropical_forest_edge_dusk', distance: 'ambient_canopy', channels: 2, duration: 24.0,
+    loopSuitability: 'seamless_bed', license: 'Public Domain Mark 1.0 / Radio Aporee', attribution: 'Ahmad Saufie Jaffar, aporee_38699_44216',
+    variants: ['reg_park_birds', 'reg_park_dusk'], tier: 'core',
+  },
+  azan_kl: {
+    category: 'civic_call', sourceType: 'field_recording',
+    recordingLocation: 'Jalan Masjid, Tanah Rata, Pahang, Malaysia', authenticity: 'malaysia-verified',
+    environment: 'distant_minaret_loudspeaker', distance: 'ambient_far', channels: 1, duration: 70.0,
+    loopSuitability: 'one_shot', license: 'Public Domain Mark 1.0 / Radio Aporee', attribution: 'carsten stabenow, aporee_16778_19520',
+    variants: ['azan_kl'], tier: 'zone',
   },
   reg_night_cafe: {
     category: 'region_nightlife', sourceType: 'field_recording',
-    recordingLocation: 'Asian outdoor courtyard dining (Radio Aporee)', authenticity: 'asian-regional-proxy',
-    environment: 'evening_dining_terrace', distance: 'courtyard_10m', channels: 2, duration: 24.03,
-    loopSuitability: 'seamless_bed', license: 'CC / Radio Aporee', attribution: 'aporee_43836_49893',
+    recordingLocation: 'Bandar Botanik, Klang, Selangor, Malaysia (night, 23:28)', authenticity: 'malaysia-verified',
+    environment: 'suburban_night_insects', distance: 'ambient_near', channels: 2, duration: 24.0,
+    loopSuitability: 'seamless_bed', license: 'CC BY-SA 3.0 / Radio Aporee', attribution: 'photo098, aporee_8947_10790',
     variants: ['reg_night_cafe'], tier: 'zone',
   },
   reg_city_traffic: {

@@ -28,6 +28,8 @@ import {
   createShuffleBag,
 } from './event-director.js';
 import { computeAttenuation, computeAirAbsorptionHz } from './acoustic-propagation.js';
+import { prayerTimes, AZAN_KEYS } from './prayer-times.js';
+import { CITY } from '../config/city.js';
 
 const VEH_TYPE_CODE = {
   car: 0, taxi: 0, mikro: 0, boxvan: 0,
@@ -1452,6 +1454,70 @@ export function createSpatialEntities(ac, ambience, buses, frustum, director, ct
   }
 
   // ==================== REAL-TIME ~28Hz FRUSTUM-GATED 3D ENTITY ENGINE ====================
+  // ==================== DIORAMAI: AZAN FROM OSM MOSQUES AT PRAYER TIMES ====================
+  /* Mosques: city.config.json -> azan.mosques (OSM ways). Times: JAKIM parameters for today's date at the
+     city origin (prayer-times.js). When the simulated clock passes a prayer time, the 3 mosques nearest the
+     listener call, staggered by a few seconds; each voice stays camera-tracked for the length of the call. */
+  const azanVoices = Array.from({ length: 3 }, () => {
+    const panner = mkDirectionalPanner();
+    const outG = mkGain(0);
+    const revS = mkGain(0.42);
+    outG.connect(panner);
+    panner.connect(ecoBus);
+    panner.connect(revS).connect(reverbSend);
+    return { panner, outG, revS, m: null, until: 0, pending: null };
+  });
+  let azanMosques = null, azanDay = '', azanTimes = null, azanPrevH = null, azanPrevT = 0;
+  function updateAzan(camFrame, state, now, t) {
+    const cfg = CITY.azan;
+    if (!cfg || !cfg.mosques?.length || !sampleBank) return;
+    if (!azanMosques) {
+      if (!ctx.toXZ) return;
+      azanMosques = cfg.mosques.map(m => { const [x, z] = ctx.toXZ(m.lon, m.lat); return { name: m.name, x, z }; });
+    }
+    const day = new Date().toISOString().slice(0, 10);
+    if (day !== azanDay) { azanDay = day; azanTimes = prayerTimes(new Date(), CITY.lat, CITY.lon, CITY.utcOffsetHours ?? 8); }
+    const h = state.hour;
+    if (azanPrevH == null) { azanPrevH = h; azanPrevT = t; return; }
+    let dh = h - azanPrevH; if (dh < -12) dh += 24;
+    const rate = dh / Math.max(1e-3, t - azanPrevT); // simulated hours per real second
+    const fast = Math.abs(rate) > 0.01;
+    for (const k of AZAN_KEYS) {
+      const T = azanTimes[k];
+      let lead = T - h; if (lead < -12) lead += 24;
+      if (lead > 0 && lead < (fast ? 0.6 : 0.05)) sampleBank.requestKeys(['azan_kl'], true);
+      let a = T - azanPrevH; if (a < -12) a += 24; if (a > 12) a -= 24;
+      if (dh > 0 && dh < 0.5 && a > 0 && a <= dh) {
+        const near = azanMosques.map(m => ({ m, d: Math.hypot(m.x - camFrame.camX, m.z - camFrame.camZ) })).sort((p, q) => p.d - q.d).slice(0, azanVoices.length);
+        near.forEach(({ m }, i) => {
+          const v = azanVoices[i];
+          const delay = i === 0 ? 0 : 3 + i * 4 + Math.random() * 4;
+          const maxDur = fast ? 24 : 70;
+          v.pending = { m, at: now + delay, maxDur, fast, giveUp: now + 30 };
+        });
+        if (typeof window !== 'undefined') window.__klAzan = { prayer: k, at: T, mosques: near.map(n => n.m.name) };
+      }
+    }
+    azanPrevH = h; azanPrevT = t;
+    const rainDamp = 1 - clamp((state.rainLocal || 0) * 0.5, 0, 0.5);
+    for (const v of azanVoices) {
+      const pd = v.pending;
+      if (pd && now >= pd.at - 0.05) {
+        /* the buffer may still be loading on the first try: retry each frame for a few seconds */
+        if (sampleBank.playSampleOneShot('azan_kl', v.outG, now, { gain: 1, maxDur: pd.maxDur, attack: 0.6, release: pd.fast ? 3 : 5, rateJitter: 0.02 })) {
+          v.m = pd.m; v.until = now + pd.maxDur + 1; v.pending = null;
+          if (typeof window !== 'undefined' && window.__klAzan) window.__klAzan.started = (window.__klAzan.started || 0) + 1;
+        } else if (now > pd.giveUp) v.pending = null;
+      }
+      if (!v.m || now > v.until) { if (v.m) { safeSetTarget(v.outG.gain, 0, now, 0.3); v.m = null; } continue; }
+      const pr = frustum.projectEntity(v.m.x, 32, v.m.z, camFrame, 60, 1.0, {});
+      setPannerCoords(v.panner, pr.hrtfX, pr.hrtfY, pr.hrtfZ, now, 0.12);
+      const lvl = 0.16 / (1 + Math.pow(pr.dist3D / 320, 1.25)) * rainDamp;
+      safeSetTarget(v.outG.gain, lvl, now, 0.25);
+      safeSetValue(v.revS.gain, clamp(0.3 + pr.dist3D / 1600, 0.3, 0.7), now);
+    }
+  }
+
   function update(ctxLive, camFrame, scan, state, dt, t, now) {
     const tc = 0.055;
     _activeEmitters.length = 0;
@@ -1475,6 +1541,7 @@ export function createSpatialEntities(ac, ambience, buses, frustum, director, ct
     const recordEmitter = (em) => {
       if (_activeEmitters.length < 18) _activeEmitters.push(em);
     };
+    try { updateAzan(camFrame, state, now, t); } catch (e) { if (typeof window !== 'undefined') window.__klAzanErr = String(e); }
 
     // 0) Keep active 3D thunder panners smoothly camera-tracked during travel delay & tail
     for (let i = 0; i < thunderSlots.length; i++) {

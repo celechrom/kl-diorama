@@ -40,6 +40,7 @@ repository yet. You must fetch it before you can see Kuala Lumpur (see below).
 | KL rail | Done. Lines and stations from OSM route relations and stop areas: LRT Ampang/Sri Petaling (AMY, 6 cars), LRT Kelana Jaya (Innovia, 4 cars), KL Monorail (Scomi SUTRA, 4 cars, on a 0.85 m beam with T-piers), KTM Komuter (Class 92, 6 cars). Ramps where a line changes level; LRT tunnels run 12 m under the ground (hidden). Liveries are PROPOSED (no logos) |
 | Upstream Jakarta assets | Replaced. Jakarta brand and government logos removed; vehicle, bus, helicopter and rail textures redrawn for KL by `scripts/make-kl-assets.py` (no logos, Malaysian plates); Indonesian sound recordings removed; new favicon |
 | Gradual loading | The first view is a far view of the whole centre. Street furniture, transit decor, trains, people, landmark detail and the 12.5 MB ground-detail map load on the first zoom-in (`detail.zoom` in `city.config.json`; `?full=1` loads all at start). Flyover and girder meshes use Float32 buffers (about 300 MB less heap at start in the headless test) |
+| Sound | Malaysian field recordings (Radio Aporee, open licences) for rain, thunder, day and night beds, dusk birds and the station bed; azan from the OSM mosques at JAKIM-method prayer times for today (`src/audio/prayer-times.js`). Street traffic and rail sounds are still generic proxies. See `public/audio/CREDITS.md` |
 | Fast loading | Poster image at once (`public/poster.jpg`, `npm run make:poster`); sound starts on the first click, thunder is made on the first storm; live data waits 4 s; parallel shader compile; delta-filtered packs (start data 4.9 → 2.3 MB, materials 1.4 → 0.6 MB, ground detail 12.5 → 6.3 MB); lossless WebP atlases (0.66 → 0.24 MB); site-trim loads on zoom-in; fast footbridge builder; geometry cache in IndexedDB and a service worker for repeat visits. Start download 11.8 → 6.3 MB (headless test) |
 | Inspection mode | `?clean=1` or `window.__klClean()` hides clouds and turns off tilt-shift blur |
 
@@ -113,6 +114,6 @@ Useful URL options: `?ll=101.7116,3.1579` (start at a longitude, latitude),
 3. Done: KL rail (see the status table). MRT Kajang and Putrajaya lines are
    underground in the city centre and are not shown.
 4. Bespoke KL landmark modules in `src/world/landmarks-kl/`.
-5. KL sounds: real KL field recordings (station announcements, street, market).
+5. KL sounds: a street bed from inside the diorama area (Petaling Street recording could not be downloaded), LRT/Monorail/KTM pass-bys, station announcements.
    Needs network access to Wikimedia Commons / archive.org.
 6. Translate the remaining Indonesian UI messages.

@@ -407,7 +407,7 @@ export async function createAmbienceLayers(ac, buses, director, sampleBank) {
   regParkLP.connect(ecologyBus);
   regParkLP.connect(regParkRev).connect(reverbSend);
   const regParkDeck = sampleBank
-    ? sampleBank.createSeamlessSampleDeck(['reg_park_birds'], regParkLP, {
+    ? sampleBank.createSeamlessSampleDeck(['reg_park_birds', 'reg_park_dusk'], regParkLP, {
         label: 'park_birds', xfadeSec: 2.3, minSliceSec: 6.2, maxSliceSec: 10.0, rateDrift: 0.03, zonesPerBuf: 5,
       })
     : null;

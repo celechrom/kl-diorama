@@ -120,5 +120,70 @@
   "detail": {
     "zoom": 0.85,
     "note": "Street detail, trains, people and the ground-detail map load when the camera zooms in past this zoom (viewH = 900 m / zoom). ?full=1 loads all at start."
+  },
+  "azan": {
+    "_note": "Call to prayer heard from OSM mosques (amenity=place_of_worship, religion=muslim, name \"Masjid ...\") at prayer times computed with JAKIM parameters (src/audio/prayer-times.js). Recording: Tanah Rata, Pahang (Radio Aporee aporee_16778_19520, public domain mark); it is not a recording of these mosques.",
+    "mosques": [
+      {
+        "name": "Masjid Jamek Kuala Lumpur",
+        "osm": "way/480717734",
+        "lon": 101.6958,
+        "lat": 3.14884
+      },
+      {
+        "name": "Masjid Negara",
+        "osm": "way/585264338",
+        "lon": 101.69168,
+        "lat": 3.14197
+      },
+      {
+        "name": "Masjid India",
+        "osm": "way/24522088",
+        "lon": 101.69634,
+        "lat": 3.15168
+      },
+      {
+        "name": "Masjid Jamek Kampung Baru",
+        "osm": "way/1215772513",
+        "lon": 101.70341,
+        "lat": 3.16426
+      },
+      {
+        "name": "Masjid Jamek Pakistan",
+        "osm": "way/922973414",
+        "lon": 101.69996,
+        "lat": 3.16709
+      },
+      {
+        "name": "Masjid As Syakirin",
+        "osm": "way/659540014",
+        "lon": 101.71628,
+        "lat": 3.15729
+      },
+      {
+        "name": "Masjid Al-Bukhary",
+        "osm": "way/590321671",
+        "lon": 101.70478,
+        "lat": 3.13927
+      },
+      {
+        "name": "Masjid Al-Sultan Abdullah",
+        "osm": "way/1137841268",
+        "lon": 101.69943,
+        "lat": 3.13954
+      },
+      {
+        "name": "Masjid Jamek Alam Shah",
+        "osm": "way/29445807",
+        "lon": 101.71827,
+        "lat": 3.1351
+      },
+      {
+        "name": "Masjid Bukit Aman",
+        "osm": "way/583112237",
+        "lon": 101.6886,
+        "lat": 3.14761
+      }
+    ]
   }
 }
