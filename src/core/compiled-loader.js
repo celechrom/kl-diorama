@@ -102,9 +102,11 @@ export async function loadPrebakedAssets(baseUrl = './', pool = null) {
     if (hasCityBakes) tasks.push(decodeJkbk(`${base}compiled/core-bakes.bin.gz`));
 
     const [pbrBuf, windBuf, coreBakes] = await Promise.all(tasks);
-    const surfHeightPromise = hasCityBakes
+    /* KL Diorama: the 12.5 MB ground-detail map loads on demand (first zoom-in), not at boot */
+    let _surfP = null;
+    const loadSurfHeight = () => (_surfP ||= hasCityBakes
       ? decodeJkbk(`${base}compiled/surf-height.bin.gz`).catch(() => null)
-      : Promise.resolve(null);
+      : Promise.resolve(null));
     const pbrBytes = new Uint8Array(pbrBuf);
     const windBytes = new Uint8Array(windBuf);
 
@@ -131,7 +133,8 @@ export async function loadPrebakedAssets(baseUrl = './', pool = null) {
         scale: manifest.wind.scale || 1.75,
       },
       cityBakes: coreBakes || null,
-      surfHeightPromise,
+      loadSurfHeight,
+      get surfHeightPromise() { return loadSurfHeight(); },
     };
   } catch (err) {
     console.warn('[JakSim compiled-loader] Fallback to runtime bakes:', err?.message || err);

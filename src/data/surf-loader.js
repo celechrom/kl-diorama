@@ -194,6 +194,26 @@ export async function initSurfaceMaps(ctx) {
   const forceProc = /[?&]procedural=1/.test(location.search);
 
   // Fast Path 1: Pre-compiled offline surf-height.bin.gz decoded in parallel Web Worker (0 ms critical path!)
+  if (!forceProc && ctx.PREBAKED?.loadSurfHeight && ctx.whenDetail) {
+    /* KL Diorama: neutral 1x1 maps at boot; the prebaked map attaches when street detail starts (first zoom-in) */
+    if (!U.uSurfTex.value) {
+      const pSurf = new THREE.DataTexture(new Uint8Array([128, 128, 255, 128]), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType);
+      pSurf._isSurfPlaceholder = true; pSurf.needsUpdate = true;
+      U.uSurfTex.value = pSurf;
+    }
+    if (!U.uHeightTex.value) {
+      const pH = new THREE.DataTexture(new Uint16Array([0, 0, 15360, 0]), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType);
+      pH._isSurfPlaceholder = true; pH.needsUpdate = true;
+      U.uHeightTex.value = pH;
+    }
+    ctx.whenDetail(async () => {
+      const maps = await ctx.PREBAKED.loadSurfHeight();
+      if (maps?.surf?.data && maps?.height?.data) {
+        applySurfTextures(ctx, { NX: maps.surf.w, NZ: maps.surf.h, HX: maps.height.w, HZ: maps.height.h, data: maps.surf.data, hData: maps.height.data }, maps.surf.extra?.g2 || g2, 'prebaked');
+      }
+    });
+    return;
+  }
   if (!forceProc && ctx.PREBAKED?.surfHeightPromise) {
     // Seed 1x1 neutral placeholders so Frame 1 never blocks on network/gunzip if still in flight
     if (!U.uSurfTex.value) {

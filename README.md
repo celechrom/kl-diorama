@@ -39,6 +39,7 @@ repository yet. You must fetch it before you can see Kuala Lumpur (see below).
 | Live road congestion | Not available as open data. Simulated cars stay |
 | KL rail | Done. Lines and stations from OSM route relations and stop areas: LRT Ampang/Sri Petaling (AMY, 6 cars), LRT Kelana Jaya (Innovia, 4 cars), KL Monorail (Scomi SUTRA, 4 cars, on a 0.85 m beam with T-piers), KTM Komuter (Class 92, 6 cars). Ramps where a line changes level; LRT tunnels run 12 m under the ground (hidden). Liveries are PROPOSED (no logos) |
 | JakSim assets | Replaced. Jakarta brand and government logos removed; vehicle, bus, helicopter and rail textures redrawn for KL by `scripts/make-kl-assets.py` (no logos, Malaysian plates); Indonesian sound recordings removed; new favicon |
+| Gradual loading | The first view is a far view of the whole centre. Street furniture, transit decor, trains, people, landmark detail and the 12.5 MB ground-detail map load on the first zoom-in (`detail.zoom` in `city.config.json`; `?full=1` loads all at start). Flyover and girder meshes use Float32 buffers (about 300 MB less heap at start in the headless test) |
 | Inspection mode | `?clean=1` or `window.__klClean()` hides clouds and turns off tilt-shift blur |
 
 ## Area

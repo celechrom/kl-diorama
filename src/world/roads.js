@@ -4,6 +4,19 @@ import { attachCpuDropOnUpload } from './tile-stream-manager.js';
 import { CITY } from '../config/city.js';
 const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
+/* Growable Float32 buffer with an Array-like push(); about 4x less heap than JS number arrays for big meshes */
+class GF32 {
+  constructor(cap = 4096) { this.a = new Float32Array(cap); this.length = 0; }
+  push(x, y, z) { // all callers push one xyz triple
+    const n = this.length;
+    if (n + 3 > this.a.length) { const b = new Float32Array(this.a.length * 2); b.set(this.a.subarray(0, n)); this.a = b; }
+    const a = this.a; a[n] = x; a[n + 1] = y; a[n + 2] = z;
+    return (this.length = n + 3);
+  }
+  array() { return this.a.subarray(0, this.length); }
+}
+const f32 = x => (x instanceof GF32 ? x.array() : x);
+
 export async function initRoads(ctx) {
   const {
     Buckets, DX, GB, PICK, PL, Qd, REC, SX0, SX1, SZ0, SZ1, WATER_MESHES, addFeat, buildingMat, chunkKey, colorize, groundAttrs, groundMat, loaderSet, patch, pts2, rep, ribbon, scene, tick0, waterMat
@@ -862,7 +875,7 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
     return false;
   };
   /* Builder geometri Continuous 3D Extruded Concrete Box-Girder & Sloped Galvanized Steel Railing */
-  const fgP = [], fgN = [], fgC = [], stP = [], stN = [];
+  const fgP = new GF32(1 << 20), fgN = new GF32(1 << 20), fgC = new GF32(1 << 20), stP = new GF32(1 << 18), stN = new GF32(1 << 18);
   const pushQ = (P, N, C, a, b, c, d, col) => {
     const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
     const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
@@ -982,7 +995,7 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
   };
   /* Pass 2: Bangun aspal kontinu, oprit/fondasi beton sebelum simpang + kepala jembatan (abutment), box-girder trapesium 3D, parapet + pagar pipa baja miring, & pilar */
   const SKIRT_CHUNKS = new Map();
-  const getSkirt = ck => { let b = SKIRT_CHUNKS.get(ck); if (!b) { b = { P: [], N: [], C: [] }; SKIRT_CHUNKS.set(ck, b); } return b; };
+  const getSkirt = ck => { let b = SKIRT_CHUNKS.get(ck); if (!b) { b = { P: new GF32(), N: new GF32(), C: new GF32() }; SKIRT_CHUNKS.set(ck, b); } return b; };
   const pushSkirtQ = (b, a0, a1, b1, b0, nx, ny, nz, cTop, cBot) => {
     for (const [q, col] of [[a0, cTop], [a1, cTop], [b1, cBot], [a0, cTop], [b1, cBot], [b0, cBot]]) {
       b.P.push(q[0], q[1], q[2]); b.N.push(nx, ny, nz); b.C.push(col[0], col[1], col[2]);
@@ -1340,16 +1353,16 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
   }
   if (fgP.length) {
     const fg = new THREE.BufferGeometry();
-    fg.setAttribute('position', new THREE.Float32BufferAttribute(fgP, 3));
-    fg.setAttribute('normal', new THREE.Float32BufferAttribute(fgN, 3));
-    fg.setAttribute('color', new THREE.Float32BufferAttribute(fgC, 3));
+    fg.setAttribute('position', new THREE.Float32BufferAttribute(f32(fgP), 3));
+    fg.setAttribute('normal', new THREE.Float32BufferAttribute(f32(fgN), 3));
+    fg.setAttribute('color', new THREE.Float32BufferAttribute(f32(fgC), 3));
     const fm = new THREE.Mesh(fg, patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.04, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 2 }), 'flyGirder'));
     fm.castShadow = fm.receiveShadow = true; scene.add(fm);
   }
   if (stP.length) {
     const sg = new THREE.BufferGeometry();
-    sg.setAttribute('position', new THREE.Float32BufferAttribute(stP, 3));
-    sg.setAttribute('normal', new THREE.Float32BufferAttribute(stN, 3));
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(f32(stP), 3));
+    sg.setAttribute('normal', new THREE.Float32BufferAttribute(f32(stN), 3));
     const sm = new THREE.Mesh(sg, patch(new THREE.MeshStandardMaterial({ color: 0xbcc4cc, roughness: 0.36, metalness: 0.72, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 }), 'flySteel'));
     sm.castShadow = sm.receiveShadow = true; scene.add(sm);
   }
@@ -1389,9 +1402,9 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
     for (const b of SKIRT_CHUNKS.values()) {
       if (!b.P.length) continue;
       const sg = new THREE.BufferGeometry();
-      sg.setAttribute('position', new THREE.Float32BufferAttribute(b.P, 3));
-      sg.setAttribute('normal', new THREE.Float32BufferAttribute(b.N, 3));
-      sg.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 3));
+      sg.setAttribute('position', new THREE.Float32BufferAttribute(f32(b.P), 3));
+      sg.setAttribute('normal', new THREE.Float32BufferAttribute(f32(b.N), 3));
+      sg.setAttribute('color', new THREE.Float32BufferAttribute(f32(b.C), 3));
       sg.computeBoundingSphere();
       attachCpuDropOnUpload(sg, false);
       const sm = new THREE.Mesh(sg, skirtMat);
@@ -1878,7 +1891,7 @@ const RAILPL = [];
   const LRT_STN_CENTERS = [[-209, 2348], [297, 2838], [525, 4208], [630, 5002]];
   const inLrtStation = (x, z) => LRT_STN_CENTERS.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 76);
   /* Builder U-Girder beton precast 3D tertutup penuh (lantai soffit solid + dinding akustik tebal + bibir parapet) untuk SEMUA viaduk layang MRT Jakarta, LRT Jabodebek & KRL! */
-  const rcP = [], rcN = [], rcC = [];
+  const rcP = new GF32(1 << 16), rcN = new GF32(1 << 16), rcC = new GF32(1 << 16);
   const pushRQ = (a, b, c, d, col) => {
     const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
     const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
@@ -2226,9 +2239,9 @@ const RAILPL = [];
   }
   if (rcP.length) {
     const rcg = new THREE.BufferGeometry();
-    rcg.setAttribute('position', new THREE.Float32BufferAttribute(rcP, 3));
-    rcg.setAttribute('normal', new THREE.Float32BufferAttribute(rcN, 3));
-    rcg.setAttribute('color', new THREE.Float32BufferAttribute(rcC, 3));
+    rcg.setAttribute('position', new THREE.Float32BufferAttribute(f32(rcP), 3));
+    rcg.setAttribute('normal', new THREE.Float32BufferAttribute(f32(rcN), 3));
+    rcg.setAttribute('color', new THREE.Float32BufferAttribute(f32(rcC), 3));
     const rcm = new THREE.Mesh(rcg, patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.76, metalness: 0.05, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 2 }), 'railUGirder'));
     rcm.castShadow = rcm.receiveShadow = true; scene.add(rcm);
   }

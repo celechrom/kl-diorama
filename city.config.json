@@ -35,9 +35,10 @@
     "h": 40
   },
   "start": {
-    "lon": 101.7116,
-    "lat": 3.1579,
-    "note": "Petronas Twin Towers (verify against OSM after fetch)"
+    "lon": 101.7035,
+    "lat": 3.1518,
+    "zoom": 0.34,
+    "note": "Arrival: far view over the whole city centre (Merdeka 118, Dataran Merdeka, KLCC). Detail loads on zoom-in."
   },
   "locale": "en-MY",
   "features": {
@@ -116,5 +117,9 @@
       "snapM": 35
     }
   },
-  "flag": "MY"
+  "flag": "MY",
+  "detail": {
+    "zoom": 0.85,
+    "note": "Street detail, trains, people and the ground-detail map load when the camera zooms in past this zoom (viewH = 900 m / zoom). ?full=1 loads all at start."
+  }
 }

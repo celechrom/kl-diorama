@@ -264,7 +264,7 @@ export function createConfig(gpu) {
     fastMobile,
     pitch: Math.atan(1 / Math.SQRT2),
     frustumH: 900,
-    zoom: { min: 0.18, max: 36, start: 1.5 },
+    zoom: { min: 0.18, max: 36, start: CITY.startZoom ?? 1.5 },
     start: CITY.start,
     yaw: Math.PI / 4,
     hour: 7 + 41 / 60,

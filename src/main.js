@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CITY } from './config/city.js';
 import './styles/main.css';
 
 /* Runtime creator signature (0xNihilist) */
@@ -120,6 +121,16 @@ async function boot() {
     AVIATION_MESHES: [], REAL_JETS: [],
   };
 
+  /* KL Diorama: gradual loading. The first view is far; detail tasks (street furniture, transit decor, trains,
+     people, landmark detail, the ground-detail map) wait for the first zoom-in past CITY.detailZoom, or ?full=1. */
+  const _detailQ = [];
+  let _detailOn = false;
+  ctx.whenDetail = fn => { if (_detailOn) Promise.resolve().then(fn).catch(e => console.error('[detail]', e)); else _detailQ.push(fn); };
+  ctx.startDetail = () => {
+    if (_detailOn) return;
+    _detailOn = true; ctx.state.detailOn = true;
+    for (const fn of _detailQ.splice(0)) Promise.resolve().then(fn).catch(e => console.error('[detail]', e));
+  };
   await step('dom', () => initDom(ctx));
   ctx.tileDecodePool = createTileDecodePool(2);
   ctx.resources.createScope('core').trackCleanup(() => ctx.tileDecodePool?.dispose?.());
@@ -183,7 +194,20 @@ async function boot() {
     ['transitDecor', () => initTransitDecor(ctx)],
     ['trainsPedsLife', () => initTrainsPedsLife(ctx)],
   ];
+  const hint = document.createElement('div');
+  hint.id = 'klDetailHint';
+  hint.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;padding:7px 14px;border-radius:999px;'
+    + 'background:rgba(16,18,15,.78);color:#e9f5c8;font:500 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.02em;pointer-events:none;'
+    + 'border:1px solid rgba(200,240,49,.35);transition:opacity .6s';
+  hint.textContent = 'Zoom in to load street detail';
+  document.body.appendChild(hint);
+  const FULL = /[?&]full=1/.test(location.search);
+  const gate = setInterval(() => {
+    if (FULL || (ctx.CAM?.cur?.zoom || 0) >= CITY.detailZoom) { clearInterval(gate); ctx.startDetail(); }
+  }, 250);
   (async () => {
+    await new Promise(r => ctx.whenDetail(r));
+    hint.textContent = 'Loading street detail…';
     for (const [name, fn] of stage1Tasks) {
       await yieldFrame();
       try {
@@ -202,6 +226,7 @@ async function boot() {
     if (ctx.SH) ctx.SH.needStatic = true;
     if (ctx.DYN) ctx.DYN.scanF = -999;
     window.__bootProfile.hydratedMs = Math.round(performance.now() - _tBoot0);
+    hint.style.opacity = '0'; setTimeout(() => hint.remove(), 800);
     window.__bootProfile.top = _prof.slice().sort((a, b) => b[1] - a[1]).slice(0, 12);
   })();
 }

@@ -10,6 +10,8 @@ export const CITY = Object.freeze({
   name: CFG.name,
   slug: CFG.slug,
   start: CFG.start ? [CFG.start.lon, CFG.start.lat] : [CFG.origin.lon, CFG.origin.lat],
+  startZoom: CFG.start?.zoom ?? 1.5,
+  detailZoom: CFG.detail?.zoom ?? 0.85,
   lon: CFG.origin.lon,
   lat: CFG.origin.lat,
   utcOffsetHours: CFG.utcOffsetHours,
