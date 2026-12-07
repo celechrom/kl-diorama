@@ -202,7 +202,9 @@ function tickBody(rafNow) {
       const u = THREE.MathUtils.clamp(CAM.projLin, 0, 1);
       CAM.cur.proj = u * u * u * (u * (u * 6 - 15) + 10);
       CAM.vel.proj = dp;
-    } else { CAM.projLin = CAM.goal.proj; CAM.cur.proj = CAM.goal.proj; CAM.vel.proj = 0; } }
+    } else { CAM.projLin = CAM.goal.proj; CAM.cur.proj = CAM.goal.proj; CAM.vel.proj = 0; }
+    /* KL Diorama skyline blend (smoothstep-eased, about 1.2 s) */
+    { const ds = (CAM.goal.sky || 0) - (CAM.cur.sky || 0); CAM.cur.sky = Math.abs(ds) < 1e-4 ? (CAM.goal.sky || 0) : (CAM.cur.sky || 0) + ds * Math.min(1, dt * (REDUCED ? 60 : 3.2)); } }
   applyCamera();
   ctx.state.cam.updateMatrixWorld();
   const skyDirty = !_lastSkyL || Math.abs(ENV.hour - _lastSkyH) > 0.004 || Math.abs((ENV.rainT || 0) - _lastSkyR) > 0.004 || (t - _lastSkyT) >= 0.10 || (ctx.state.frame % 6 === 0);
@@ -946,6 +948,7 @@ function tickBody(rafNow) {
   if (GRADE.uniforms.uStr) GRADE.uniforms.uStr.value = str;
   if (GRADE.uniforms.uScrim) GRADE.uniforms.uScrim.value = scrimVal;
   if (ctx.state.KL_CLEAN) str = 0; /* KL Diorama clean inspection mode: no tilt-shift blur */
+  str *= 1 - 0.85 * (CAM.cur.sky || 0); /* skyline view: almost no tilt-shift */
   if (GRADE.uniforms.uStr && ctx.state.KL_CLEAN) GRADE.uniforms.uStr.value = 0;
   TILTS.forEach(p => {
     if (!p?.uniforms) return;

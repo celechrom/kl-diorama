@@ -45,5 +45,32 @@
     "jakartaGrammars": false,
     "transjakartaHaltes": false,
     "_note": "JakSim Jakarta-only systems. Off for KL: they place Indonesian brands, Jakarta district rules and TransJakarta stops by coordinates."
+  },
+  "skyline": {
+    "_note": "Skyline camera (button K). Frames these OSM landmarks; yaw in radians (camera offset direction, 0 = from the south).",
+    "frame": [
+      {
+        "name": "Menara Kuala Lumpur",
+        "lon": 101.70376,
+        "lat": 3.15286
+      },
+      {
+        "name": "Menara Berkembar Petronas",
+        "lon": 101.71176,
+        "lat": 3.15796
+      },
+      {
+        "name": "Merdeka 118",
+        "lon": 101.70076,
+        "lat": 3.14174
+      },
+      {
+        "name": "The Exchange 106",
+        "lon": 101.71867,
+        "lat": 3.1418
+      }
+    ],
+    "yaw": -0.62,
+    "zoom": 0.4
   }
 }

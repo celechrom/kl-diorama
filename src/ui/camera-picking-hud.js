@@ -35,11 +35,15 @@ let initX = st0[0], initZ = st0[1], initZoom = CFG.zoom.start, initYaw = Math.PI
     }
   }
 }
-const CAM = { cur: { x: initX, z: initZ, zoom: initZoom, yaw: initYaw, proj: initProj }, goal: { x: initX, z: initZ, zoom: initZoom, yaw: initYaw, proj: initProj }, vel: { x: 0, z: 0, lz: 0, yaw: 0, proj: 0 }, projLin: initProj };
+const CAM = { cur: { x: initX, z: initZ, zoom: initZoom, yaw: initYaw, proj: initProj, sky: 0 }, goal: { x: initX, z: initZ, zoom: initZoom, yaw: initYaw, proj: initProj, sky: 0 }, vel: { x: 0, z: 0, lz: 0, yaw: 0, proj: 0 }, projLin: initProj };
 const SLAB_DIAG = Math.hypot(SW, SD);
 const D = Math.max(6000, Math.ceil(SLAB_DIAG * 0.85)), PITCH = CFG.pitch, viewH = z => CFG.frustumH / z;
 const _tgtV = new THREE.Vector3(), _offV = new THREE.Vector3();
-const offDir = yaw => _offV.set(Math.cos(PITCH) * Math.sin(yaw), Math.sin(PITCH), Math.cos(PITCH) * Math.cos(yaw));
+/* KL Diorama skyline view: CAM.cur.sky (0..1) lowers the camera pitch and raises the look-at point so
+   450-680 m towers stay in frame. sky = 0 is the original JakSim isometric camera. */
+const SKY_PITCH = 9.5 * Math.PI / 180, SKY_TGT_Y = 230;
+const curPitch = () => PITCH + (SKY_PITCH - PITCH) * (CAM.cur.sky || 0);
+const offDir = yaw => { const p = curPitch(); return _offV.set(Math.cos(p) * Math.sin(yaw), Math.sin(p), Math.cos(p) * Math.cos(yaw)); };
 ctx.state.AO_ON = true;
 /* uji geometri QA: Clay Render (G / ?gray) & GPU CAD Wireframe (W / ?wire). Pakai scene.overrideMaterial (100% aman untuk CPU-dropped GPU geometry & otomatis mencakup cell PlaceStreamer baru!). */
 const GRAY = { on: false, m: new THREE.MeshStandardMaterial({ color: 0xbcbab4, roughness: 0.86, metalness: 0 }) };
@@ -171,7 +175,7 @@ function toggleWireframe(v = !WIRE.on) {
 window.__toggleWireframe = toggleWireframe;
 window.__toggleClay = toggleGray;
 function applyCamera() {
-  const c = CAM.cur, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight), asp = vpW / vpH, H = CFG.frustumH, tgt = _tgtV.set(c.x, 0, c.z), off = offDir(c.yaw);
+  const c = CAM.cur, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight), asp = vpW / vpH, H = CFG.frustumH, tgt = _tgtV.set(c.x, SKY_TGT_Y * (c.sky || 0), c.z), off = offDir(c.yaw);
   /* DYNAMIC SLAB-BOUNDED ORTHO DEPTH TIGHTENING + REVERSE-Z:
      Proyeksikan 8 sudut slab (+ envelope Orrery & bayangan kolong saat overview zoom < 1.0) -> ~2.5x presisi Z ekstra tanpa memotong Matahari/Bulan! */
   const camX = tgt.x + off.x * D, camY = tgt.y + off.y * D, camZ = tgt.z + off.z * D;
@@ -230,8 +234,8 @@ function applyCamera() {
   U.uCamBack.value.copy(off);
 }
 const clampT = () => { const g = CAM.goal; g.x = Math.max(SX0, Math.min(SX1, g.x)); g.z = Math.max(SZ0, Math.min(SZ1, g.z)); g.zoom = Math.max(CFG.zoom.min, Math.min(CFG.zoom.max, g.zoom)); };
-function panBy(dx, dy) { const g = CAM.goal, vpH = Math.max(1, innerHeight), wpp = viewH(CAM.cur.zoom) / vpH, y = CAM.cur.yaw, sp = Math.sin(PITCH); g.x += -Math.cos(y) * dx * wpp - Math.sin(y) * dy * wpp / sp; g.z += Math.sin(y) * dx * wpp - Math.cos(y) * dy * wpp / sp; clampT(); }
-function zoomAt(k, sx, sy) { const g = CAM.goal, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight), wpp = viewH(g.zoom) / vpH, y = g.yaw, sp = Math.sin(PITCH), cx = sx - vpW / 2, cy = sy - vpH / 2;
+function panBy(dx, dy) { const g = CAM.goal, vpH = Math.max(1, innerHeight), wpp = viewH(CAM.cur.zoom) / vpH, y = CAM.cur.yaw, sp = Math.max(0.35, Math.sin(curPitch())); g.x += -Math.cos(y) * dx * wpp - Math.sin(y) * dy * wpp / sp; g.z += Math.sin(y) * dx * wpp - Math.cos(y) * dy * wpp / sp; clampT(); }
+function zoomAt(k, sx, sy) { const g = CAM.goal, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight), wpp = viewH(g.zoom) / vpH, y = g.yaw, sp = Math.max(0.35, Math.sin(curPitch())), cx = sx - vpW / 2, cy = sy - vpH / 2;
   /* Clamp titik jangkar kursor ke dalam batas slab dunia [SX0..SX1, SZ0..SZ1]: saat zoom in/out dengan kursor di luar slab,
      kamera tidak lagi membanting liar ke pojok dunia atau melayang menjauh dari diorama! */
   const rawX = g.x + Math.cos(y) * cx * wpp + Math.sin(y) * cy * wpp / sp;
@@ -881,6 +885,34 @@ $('#celb').addEventListener('click', toggleCel);
 addEventListener('keydown', e => { if (_isTxtIn(e.target)) return; if (e.key === 'c' || e.key === 'C') toggleCel(); });
 document.querySelectorAll('button').forEach(b => press(b, el => { if (!REDUCED) animate(el, { scale: 0.93 }, { type: 'spring', stiffness: 700, damping: 30 }); return () => { if (!REDUCED) animate(el, { scale: 1 }, { type: 'spring', stiffness: 500, damping: 22 }); }; }));
 if ($('#st')) $('#st').textContent = TREES.length.toLocaleString('id-ID'); if ($('#sp')) $('#sp').textContent = PEDS.length.toLocaleString('id-ID');
+/* KL Diorama: full-skyline view (button #skyb, key K, ?skyline=1, window.__klSkyline(on)).
+   Frames the landmarks listed in city.config.json (skyline.frame). */
+const SKYLINE_PRESET = (() => {
+  const sk = CITY.skyline, pts = (sk?.frame || []).map(p => toXZ(p.lon, p.lat));
+  if (!pts.length) return { x: 0, z: 0, zoom: 0.4, yaw: -0.62 };
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  return { x: cx, z: cz, zoom: sk.zoom ?? 0.4, yaw: sk.yaw ?? -0.62 };
+})();
+let _skyPrev = null;
+const setSkyline = on => {
+  const b = $('#skyb');
+  if (on) {
+    if (!(CAM.goal.sky > 0.5)) _skyPrev = { x: CAM.goal.x, z: CAM.goal.z, zoom: CAM.goal.zoom, yaw: CAM.goal.yaw, proj: CAM.goal.proj };
+    CAM.goal.sky = 1; CAM.goal.x = SKYLINE_PRESET.x; CAM.goal.z = SKYLINE_PRESET.z; CAM.goal.zoom = SKYLINE_PRESET.zoom; CAM.goal.yaw = SKYLINE_PRESET.yaw;
+    setProj(1);
+  } else {
+    CAM.goal.sky = 0;
+    if (_skyPrev) { CAM.goal.x = _skyPrev.x; CAM.goal.z = _skyPrev.z; CAM.goal.zoom = _skyPrev.zoom; CAM.goal.yaw = _skyPrev.yaw; setProj(_skyPrev.proj); }
+  }
+  if (b) b.setAttribute('aria-pressed', String(!!on));
+  ctx.state.needRender = true;
+  return !!on;
+};
+window.__klSkyline = setSkyline;
+$('#skyb')?.addEventListener('click', () => { ctx.audio?.playUiTick?.('proj', CAM.goal.sky > 0.5 ? 0 : 1); setSkyline(!(CAM.goal.sky > 0.5)); });
+addEventListener('keydown', e => { if (_isTxtIn(e.target)) return; if (e.key === 'k' || e.key === 'K') setSkyline(!(CAM.goal.sky > 0.5)); });
+if (/[?&]skyline=1\b/.test(location.search)) setTimeout(() => setSkyline(true), 0);
+
 /* KL Diorama dev helper for inspection renders: hide clouds and turn off tilt-shift blur (?clean=1 or window.__klClean()) */
 window.__klClean = (on = true) => {
   ctx.state.KL_CLEAN = !!on;
@@ -890,6 +922,7 @@ window.__klClean = (on = true) => {
 };
 if (/[?&]clean=1\b/.test(location.search)) setTimeout(() => window.__klClean(true), 0);
 window.__jaksimJump = (x, z, zoom, yaw, proj = 0, hour = null) => {
+  CAM.goal.sky = CAM.cur.sky = 0; $('#skyb')?.setAttribute('aria-pressed', 'false');
   CAM.goal.x = CAM.cur.x = x;
   CAM.goal.z = CAM.cur.z = z;
   if (Number.isFinite(zoom)) CAM.goal.zoom = CAM.cur.zoom = zoom;

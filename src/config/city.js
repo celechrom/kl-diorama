@@ -16,6 +16,7 @@ export const CITY = Object.freeze({
   timeZone: CFG.timeZone,
   tzLabel: CFG.tzLabel,
   locale: CFG.locale || 'en-MY',
+  skyline: CFG.skyline || null,
   features: Object.freeze({ brandSigns: false, jakartaGrammars: false, transjakartaHaltes: false, ...(CFG.features || {}) }),
 });
 
