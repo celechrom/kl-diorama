@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CEL_GROUND_PARK_GLSL, CEL_GROUND_SURFACE_GLSL, CEL_WATER_GLSL } from '../shaders/cel-shaders.js';
 import { createTerrainEngine } from './terrain-engine.js';
+import { setupTerrainWarp } from './terrain-warp.js';
 import { attachCpuDropOnUpload } from './tile-stream-manager.js';
 import { CITY } from '../config/city.js';
 const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
@@ -108,6 +109,8 @@ const terrain = (() => {
 })();
 const terrainH = terrain.getGroundY;
 ctx.terrain = terrain;
+/* Dioramai: real ground height (vertex warp to the DEM, see terrain-warp.js) */
+setupTerrainWarp(ctx, preTerrainDem, [SX0, SZ0, SX1, SZ1], { enabled: CITY.terrain?.warp !== false && !/[?&]terrain=flat\b/.test(location.search), scale: CITY.terrain?.warpScale ?? 1 });
 ctx.getGroundY = terrainH;
 ctx.terrainH = terrainH;
 const GROUND_FRAG = {
@@ -830,7 +833,7 @@ const slabDepth = 26;
 /* ---------- area (taman, rumput, hutan kota, lapangan, parkir, paving, air) ---------- */
 loaderSet('Parks and water…', 0.18); await tick0();
 const AREA_KIND = { pk: [1, 0.12], gd: [1, 0.12], gr: [1, 0.11], rg: [1, 0.12], fo: [9, 0.13], sc: [9, 0.13], pi: [7, 0.13], pa: [8, 0.1], pv: [3, 0.1], pf: [3, 0.9] };
-const AREA_LBL = { pk: 'Taman', gd: 'Taman', gr: 'Rumput', rg: 'Ruang rekreasi', fo: 'Hutan kota', sc: 'Semak', pi: 'Lapangan olahraga', pa: 'Parkir', pv: 'Area pejalan kaki', pf: 'Peron', wa: 'Badan air' };
+const AREA_LBL = { pk: 'Park', gd: 'Garden', gr: 'Grass', rg: 'Recreation ground', fo: 'Urban forest', sc: 'Scrub', pi: 'Sports pitch', pa: 'Parking', pv: 'Pedestrian area', pf: 'Platform', wa: 'Water' };
 const GREEN = [], NON_GREEN = [], WATERP = [];
 /* batas resmi Kompleks Istana Kepresidenan Jakarta (Jl. Medan Merdeka Utara – Jl. Veteran III – Jl. Veteran – sisi Setneg barat) + daftar pelataran keras */
 const ISTANA_BOUND = [[-466.5, -1382.5], [-208.5, -1381.0], [-238.5, -1786.5], [-496.5, -1765.0]];

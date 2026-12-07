@@ -21,6 +21,8 @@ export const CITY = Object.freeze({
   skyline: CFG.skyline || null,
   live: CFG.live || null,
   azan: CFG.azan || null,
+  pedHubs: CFG.pedHubs?.hubs || [],
+  terrain: CFG.terrain || {},
   flag: CFG.flag || 'ID',
   features: Object.freeze({ brandSigns: false, jakartaGrammars: false, transjakartaHaltes: false, syntheticJets: false, ...(CFG.features || {}) }),
 });

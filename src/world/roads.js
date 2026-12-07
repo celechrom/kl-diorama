@@ -25,9 +25,9 @@ const CH_ROAD = 840, roadChunkKey = (x, z) => Math.floor((x - SX0) / CH_ROAD) + 
 loaderSet('Roads and sidewalks…', 0.26); await tick0();
 /* tangga elevasi ketat anti z-fighting (jarak vertikal lebar ≥3-5 cm antar kelas + stagger prima 41 tingkat):
    lahan ≤0,15 < bantaran 0,155 < air 0,175 < trotoar disk 0,205 < trotoar 0,222..0,246 < pejalan kaki 0,265 < gang 0,305..0,32 < lokal 0,355..0,425 < sekunder 0,46..0,48 < arteri 0,515..0,54 < busway 0,585 < zebra cross 0,62+ */
-const ROADCLS = { motorway: [0.572, 6, 'Jalan Tol'], motorway_link: [0.552, 5, 'Ramp Jalan Tol'], trunk: [0.532, 6, 'Jalan arteri utama'], trunk_link: [0.510, 5, 'Penghubung arteri'], primary: [0.488, 6, 'Jalan arteri'], primary_link: [0.466, 5, 'Penghubung arteri'], secondary: [0.444, 5, 'Jalan kolektor'], secondary_link: [0.422, 5, 'Penghubung kolektor'], tertiary: [0.400, 4, 'Jalan lokal'], tertiary_link: [0.380, 4, 'Penghubung lokal'],
-  residential: [0.360, 3, 'Jalan permukiman'], unclassified: [0.340, 3, 'Jalan lingkungan'], living_street: [0.320, 2, 'Gang / jalan lingkungan'], service: [0.302, 2, 'Jalan akses'], busway: [0.592, 5, 'Jalur TransJakarta'],
-  pedestrian: [0.286, 0, 'Area pejalan kaki'], cycleway: [0.278, 0, 'Jalur sepeda'], steps: [0.270, 0, 'Tangga'], footway: [0.262, 0, 'Jalur pejalan kaki'], path: [0.252, 0, 'Jalan setapak'] };
+const ROADCLS = { motorway: [0.572, 6, 'Expressway'], motorway_link: [0.552, 5, 'Expressway ramp'], trunk: [0.532, 6, 'Trunk road'], trunk_link: [0.510, 5, 'Trunk link'], primary: [0.488, 6, 'Primary road'], primary_link: [0.466, 5, 'Primary link'], secondary: [0.444, 5, 'Secondary road'], secondary_link: [0.422, 5, 'Secondary link'], tertiary: [0.400, 4, 'Tertiary road'], tertiary_link: [0.380, 4, 'Tertiary link'],
+  residential: [0.360, 3, 'Residential street'], unclassified: [0.340, 3, 'Minor road'], living_street: [0.320, 2, 'Living street / lane'], service: [0.302, 2, 'Service road'], busway: [0.592, 5, 'Bus lane'],
+  pedestrian: [0.286, 0, 'Pedestrian street'], cycleway: [0.278, 0, 'Cycleway'], steps: [0.270, 0, 'Steps'], footway: [0.262, 0, 'Footway'], path: [0.252, 0, 'Path'] };
 const SIDEWALK = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'primary_link', 'secondary_link']);
 const ROAD_JN = new Map(); /* simpul simpang (diisi di blok aspal simpang, dibaca lagi oleh filter lampu PJU di blok terpisah) */
 const ROADS = [], LAMPS = [], PIERS = [], JPO_CLEAR = [], KALI_PARAPETS = [], TOMANG_PARAPETS = [], BUSWAY_MCB = [], FLY_DECKS = [], RAMP = 45;

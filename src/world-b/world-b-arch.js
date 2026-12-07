@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createToonPrintMaterial, createCreaseInkMaterial, createSignboardAtlas } from './world-b-toon.js';
+import { DIO_WARP_OBC } from '../world/terrain-warp.js';
 
 /* ============================================================================
    WORLD-B-ARCH.JS — 100% INDEPENDENT WORLD B ARCHITECTURE & ATMOSPHERE ENGINE
@@ -249,7 +250,7 @@ export function createWorldBArch({ U, MODB, EXTRA_BLDG = [], LAMPS, CFG, GPU, in
       for (let i = 0; i < LAMPS.length && picked.length < maxC; i += stride) picked.push(LAMPS[i]);
       const cGeo = new THREE.ConeGeometry(4.6, 8.2, 10, 1, true);
       cGeo.translate(0, 4.1, 0);
-      coneMat = new THREE.ShaderMaterial({
+      coneMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
         transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
         uniforms: { uNight: U.uNight, uSunDir: U.uSunDir },
         vertexShader: `
@@ -293,7 +294,7 @@ export function createWorldBArch({ U, MODB, EXTRA_BLDG = [], LAMPS, CFG, GPU, in
     {
       const bGeo = new THREE.PlaneGeometry(42, 240);
       bGeo.translate(0, 120, 0);
-      beamMat = new THREE.ShaderMaterial({
+      beamMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
         transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
         uniforms: { uNight: U.uNight, uWet: U.uWet, uSunDir: U.uSunDir, uTime: U.uTime },
         vertexShader: `

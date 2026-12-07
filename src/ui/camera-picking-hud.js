@@ -4,6 +4,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { animate, press } from 'motion';
 import { CITY } from '../config/city.js';
+import { DIO_WARP_OBC } from '../world/terrain-warp.js';
 
 export function initCameraPickingHud(ctx) {
   const {
@@ -80,7 +81,7 @@ function _syncQaHud(flashNormal = false) {
   }
 }
 function _buildCadWireMat(clayStyle = false) {
-  return new THREE.ShaderMaterial({
+  return new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     vertexShader: `
       varying vec3 vWPos;
       varying vec3 vVPos;
@@ -175,7 +176,7 @@ function toggleWireframe(v = !WIRE.on) {
 window.__toggleWireframe = toggleWireframe;
 window.__toggleClay = toggleGray;
 function applyCamera() {
-  const c = CAM.cur, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight), asp = vpW / vpH, H = CFG.frustumH, tgt = _tgtV.set(c.x, SKY_TGT_Y * (c.sky || 0), c.z), off = offDir(c.yaw);
+  const c = CAM.cur, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight), asp = vpW / vpH, H = CFG.frustumH, tgt = _tgtV.set(c.x, SKY_TGT_Y * (c.sky || 0) + (ctx.terrH ? ctx.terrH(c.x, c.z) : 0), c.z), off = offDir(c.yaw);
   /* DYNAMIC SLAB-BOUNDED ORTHO DEPTH TIGHTENING + REVERSE-Z:
      Proyeksikan 8 sudut slab (+ envelope Orrery & bayangan kolong saat overview zoom < 1.0) -> ~2.5x presisi Z ekstra tanpa memotong Matahari/Bulan! */
   const camX = tgt.x + off.x * D, camY = tgt.y + off.y * D, camZ = tgt.z + off.z * D;
@@ -300,6 +301,14 @@ function groundAt(sx, sy, out = new THREE.Vector3()) {
     const o = ray.ray.origin, d = ray.ray.direction;
     return ctx.terrain.raycastHeight(o.x, o.y, o.z, d.x, d.y, d.z, out);
   }
+  if (ctx.terrainWarp?.on) {
+    /* warped ground: fixed-point iteration on the plane y = H(x, z) (H is smooth, 4 steps converge) */
+    const o = ray.ray.origin, d = ray.ray.direction;
+    if (Math.abs(d.y) < 1e-6) return null;
+    let h = 0, x = o.x, z = o.z;
+    for (let k = 0; k < 5; k++) { const t = (h - o.y) / d.y; if (t <= 0) return null; x = o.x + d.x * t; z = o.z + d.z * t; h = ctx.terrH(x, z); }
+    return out.set(x, h, z);
+  }
   return ray.ray.intersectPlane(groundPlane, out) ? out : null;
 }
 /* Indeks spasial AABB ringan atas PICK (di-cache saat pick pertama & otomatis dibangun ulang jika PICK berubah):
@@ -332,6 +341,8 @@ function pickAll(sx, sy) {
   ndc.set(sx / vpW * 2 - 1, -(sy / vpH) * 2 + 1);
   ray.setFromCamera(ndc, ctx.state.cam);
   if (!_pickIndex || _pickLen !== PICK.length) rebuildPickIndex();
+  /* warped ground: pick geometry is stored flat, so move the ray down by the ground height at the place it points to */
+  if (ctx.terrainWarp?.on) { const g = groundAt(sx, sy, _hudG); if (g) ray.ray.origin.y -= g.y; }
   _pickCands.length = 0;
   _pickHits.length = 0;
   const r = ray.ray, ro = r.origin;
@@ -396,7 +407,7 @@ function resolveHover() {
   if (want === candF) ctx.state.candN++; else { candF = want; ctx.state.candN = 1; }
   if (ctx.state.candN >= (want < 0 ? 3 : 2)) { ctx.state.rawHoverF = want; setHover(want); ctx.state.candN = 0; return false; }
   return true; }
-const project = (x, y, z) => { const vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight); const v = _projV.set(x, y, z).project(ctx.state.cam); return [(v.x + 1) / 2 * vpW, (1 - v.y) / 2 * vpH, v.z]; };
+const project = (x, y, z) => { const vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight); const v = _projV.set(x, y + (ctx.terrH ? ctx.terrH(x, z) : 0), z).project(ctx.state.cam); return [(v.x + 1) / 2 * vpW, (1 - v.y) / 2 * vpH, v.z]; };
 const safeGet = (k, fb = null) => { try { return localStorage.getItem(k); } catch (_) { return fb; } };
 const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
 const IC = d => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -423,8 +434,8 @@ const ICON = {
   hi: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="3"/></svg>',
   t: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 2v14M3 6l6 4 6-4"/></svg>',
 };
-const BTYPE = { government_office: 'Kantor pemerintahan', school: 'Sekolah', commercial: 'Komersial', house: 'Rumah', roof: 'Atap / kanopi', mosque: 'Masjid', office: 'Perkantoran', bank: 'Bank', apartments: 'Apartemen', power_substation: 'Gardu listrik', hospital: 'Rumah sakit', embassy: 'Kedutaan', residential: 'Hunian', transportation: 'Transportasi', hotel: 'Hotel', church: 'Gereja', kindergarten: 'TK', retail: 'Ritel', parking: 'Gedung parkir', government: 'Pemerintahan', clinic: 'Klinik', train_station: 'Stasiun', cathedral: 'Katedral' };
-const HS = ['tag height OSM', 'building:levels OSM × 3,5 m', 'estimasi dari luas footprint + tipe', 'sumber publik / model'];
+const BTYPE = { government_office: 'Government office', school: 'School', commercial: 'Commercial', house: 'House', roof: 'Roof / canopy', mosque: 'Mosque', office: 'Office', bank: 'Bank', apartments: 'Apartments', power_substation: 'Power substation', hospital: 'Hospital', embassy: 'Embassy', residential: 'Residential', transportation: 'Transport', hotel: 'Hotel', church: 'Church', kindergarten: 'Kindergarten', retail: 'Retail', parking: 'Car park', government: 'Government', clinic: 'Clinic', train_station: 'Station', cathedral: 'Cathedral', temple: 'Temple', university: 'University', college: 'College', industrial: 'Industrial', warehouse: 'Warehouse', public: 'Public building', civic: 'Civic building', shrine: 'Shrine' };
+const HS = ['OSM height tag', 'OSM building:levels × 3.5 m', 'estimate from footprint area + type', 'public source / model'];
 const _svgParser = new DOMParser();
 function makeSvgNode(svgStr, size) {
   const src = svgStr.includes('xmlns=') ? svgStr : svgStr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
@@ -435,24 +446,24 @@ function makeSvgNode(svgStr, size) {
 }
 function renderTipDOM(container, fi) {
   const F = FT[fi], r = F.rec, rows = []; let ico = ICON[F.kind] || ICON.b, cls = '', name = r.n, note = F.note || '';
-  if (F.kind === 'b') { cls = BTYPE[r.t] || (r.t ? r.t.replace(/_/g, ' ') : ({ kampung: 'Rumah kampung', rumah: 'Rumah', ruko: 'Ruko', kantor: 'Perkantoran', apartemen: 'Apartemen', hotel: 'Hotel', komersial: 'Komersial', institusi: 'Institusi', stasiun: 'Stasiun' }[r.typ] || 'Bangunan')); ico = typIcon(r);
-    rows.push(['Tinggi', F.hTxt || (r.hs === 0 ? r.h + ' m' : '±' + Math.round(r.h) + ' m')], ['Sumber tinggi', F.hSrc || HS[r.hs]]);
-    if (r.lv) rows.push(['Lantai (OSM)', r.lv]); if (r.mh) rows.push(['Mulai dari', r.mh + ' m']); if (r.c) rows.push(['Warna (OSM)', r.c]); if (r.m) rows.push(['Material', r.m]);
-    if (r.rf === 1) note += (note ? ' ' : '') + 'Atap perisai: interpretasi untuk bangunan rendah tanpa tag roof:shape.';
-    if (r.dome && !r.dome[3]) note += (note ? ' ' : '') + 'Kubah: interpretasi.';
-    if (!F.note) note += (note ? ' ' : '') + 'Footprint dari OSM, fasad prosedural.'; }
-  else if (F.kind === 'r') { cls = (ROADCLS[r.c] || [0, 0, r.c])[2]; rows.push(['Kelas OSM', r.c], ['Lebar', r.w + ' m'], ['Lajur', r.ln], ['Satu arah', r.o ? 'ya' : 'tidak']); if (r.y) rows.push(['Layang', '±' + r.y + ' m (bridge=yes)']); }
-  else if (F.kind === 'a') { cls = AREA_LBL[r.t] || 'Area'; let A = 0; r.r.forEach((q, i) => A += (i ? -1 : 1) * Math.abs(areaR(pts2(q)))); rows.push(['Luas', (A / 1e4).toFixed(2) + ' ha']); }
-  else if (F.kind === 'l') { cls = 'Rel kereta'; rows.push(['Elevasi', r.y ? 'viaduk ±9 m (bridge=yes, layer 2)' : 'di permukaan']); }
-  else if (F.kind === 'w') { cls = { river: 'Sungai', canal: 'Kanal', drain: 'Saluran', fountain: 'Air mancur' }[r.t] || 'Air'; if (r.w) rows.push(['Lebar', r.w + ' m']); }
-  else if (F.kind === 'hi') { cls = 'Plaza · kolam'; ico = ICON.hi; }
-  else if (F.kind === 'm') { cls = { monument: 'Monumen', memorial: 'Memorial' }[r.t] || 'Monumen'; ico = ICON.t; }
+  if (F.kind === 'b') { cls = BTYPE[r.t] || (r.t ? r.t.replace(/_/g, ' ') : ({ kampung: 'Kampung house', rumah: 'House', ruko: 'Shophouse', kantor: 'Office', apartemen: 'Apartments', hotel: 'Hotel', komersial: 'Commercial', institusi: 'Institution', stasiun: 'Station' }[r.typ] || 'Building')); ico = typIcon(r);
+    rows.push(['Height', F.hTxt || (r.hs === 0 ? r.h + ' m' : '±' + Math.round(r.h) + ' m')], ['Height source', F.hSrc || HS[r.hs]]);
+    if (r.lv) rows.push(['Levels (OSM)', r.lv]); if (r.mh) rows.push(['Starts at', r.mh + ' m']); if (r.c) rows.push(['Colour (OSM)', r.c]); if (r.m) rows.push(['Material', r.m]);
+    if (r.rf === 1) note += (note ? ' ' : '') + 'Hip roof: interpretation for a low building with no roof:shape tag.';
+    if (r.dome && !r.dome[3]) note += (note ? ' ' : '') + 'Dome: interpretation.';
+    if (!F.note) note += (note ? ' ' : '') + 'Footprint from OSM; procedural facade.'; }
+  else if (F.kind === 'r') { cls = (ROADCLS[r.c] || [0, 0, r.c])[2]; rows.push(['OSM class', r.c], ['Width', r.w + ' m'], ['Lanes', r.ln], ['One way', r.o ? 'yes' : 'no']); if (r.y) rows.push(['Elevated', '±' + r.y + ' m (bridge=yes)']); }
+  else if (F.kind === 'a') { cls = AREA_LBL[r.t] || 'Area'; let A = 0; r.r.forEach((q, i) => A += (i ? -1 : 1) * Math.abs(areaR(pts2(q)))); rows.push(['Area', (A / 1e4).toFixed(2) + ' ha']); }
+  else if (F.kind === 'l') { cls = 'Railway'; rows.push(['Level', r.y ? 'viaduct ±9 m (bridge=yes, layer 2)' : 'at grade']); }
+  else if (F.kind === 'w') { cls = { river: 'River', canal: 'Canal', drain: 'Drain', fountain: 'Fountain' }[r.t] || 'Water'; if (r.w) rows.push(['Width', r.w + ' m']); }
+  else if (F.kind === 'hi') { cls = 'Plaza · pool'; ico = ICON.hi; }
+  else if (F.kind === 'm') { cls = { monument: 'Monument', memorial: 'Memorial' }[r.t] || 'Monument'; ico = ICON.t; }
 
   container.textContent = '';
   const hd = document.createElement('div'); hd.className = 'hd';
   const icoEl = document.createElement('div'); icoEl.className = 'ico'; icoEl.appendChild(makeSvgNode(ico, 22));
   const titleWrap = document.createElement('div');
-  const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = name || (cls + ' tanpa nama');
+  const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = name || ('Unnamed ' + cls.toLowerCase());
   const cl = document.createElement('div'); cl.className = 'cl'; cl.textContent = cls;
   titleWrap.append(nm, cl);
   hd.append(icoEl, titleWrap);
@@ -738,7 +749,7 @@ function updateHUD() {
   needle.setAttribute('transform', `rotate(${(Math.atan2(bx - ax, -(by - ay)) * 180 / Math.PI).toFixed(1)} 22 22)`);
   const pOp = 1 - c.proj;
   if (pOp > 0.15) { const ppm = vpH / viewH(c.zoom), nice = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000].find(v => v * ppm > 70) || 2000; sbar.style.width = (nice * ppm).toFixed(1) + 'px'; sval.textContent = nice >= 1000 ? nice / 1000 + ' km' : nice + ' m'; sbar.style.opacity = Math.max(0.2, pOp).toFixed(2); }
-  else { sval.textContent = 'n/a di perspektif'; sbar.style.opacity = 0.2; }
+  else { sval.textContent = 'n/a in perspective'; sbar.style.opacity = 0.2; }
   if (MOUSE.in) { const g = groundAt(MOUSE.x, MOUSE.y, _hudG); if (g) { if (U.uPush.value.z < 0.02) { MOUSE.gx = g.x; MOUSE.gz = g.z; } const [lo, la] = toLL(g.x, g.z); llEl.textContent = `${la.toFixed(5)}°, ${lo.toFixed(5)}°`; } }
 }
 $('#compass').addEventListener('click', () => { ctx.audio?.playUiTick?.('rot'); CAM.goal.yaw = Math.round((CAM.goal.yaw - Math.PI / 4) / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; });
@@ -965,7 +976,29 @@ const _applyHashCam = () => {
   } else if (hourVal !== null) {
     window.__dioramaiJump(CAM.cur.x, CAM.cur.z, CAM.cur.zoom, CAM.cur.yaw, CAM.cur.proj > 0.5 ? 1 : 0, hourVal);
   }
+  const wxH = hp.get('wx');
+  if (wxH !== null && /^[0-3]$/.test(wxH)) setTimeout(() => $(`#wx button[data-v="${wxH}"]`)?.click(), 600);
 };
+/* Dioramai: share link = #cam=x,z,zoom,yaw,proj&t=hour&wx=mode (read back by _applyHashCam above) */
+const shareUrl = () => {
+  const c = CAM.goal || CAM.cur, r = (v, d) => +(+v).toFixed(d);
+  const h = `cam=${[r(c.x, 0), r(c.z, 0), r(c.zoom, 2), r(c.yaw, 3), CAM.cur.proj > 0.5 ? 1 : 0].join(',')}&t=${r(ctx.ENV?.hour ?? 12, 2)}&wx=${ctx.ENV?.wxMode ?? 0}`;
+  return location.origin + location.pathname + '#' + h;
+};
+const flashMsg = txt => {
+  const el = document.createElement('div'); el.className = 'kl-hint'; el.textContent = txt; el.setAttribute('role', 'status');
+  document.body.appendChild(el); setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 700); }, 1800);
+};
+$('#shareb')?.addEventListener('click', async () => {
+  ctx.audio?.playUiTick?.('btn');
+  const url = shareUrl();
+  history.replaceState(null, '', url);
+  try {
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: 'Dioramai · Kuala Lumpur', url }); return; }
+    await navigator.clipboard.writeText(url); flashMsg('Link copied');
+  } catch (_) { flashMsg('Link is in the address bar'); }
+});
+window.__dioramaiShareUrl = shareUrl;
 addEventListener('hashchange', _applyHashCam);
 _applyHashCam();
 

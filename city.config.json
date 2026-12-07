@@ -114,6 +114,28 @@
       "intervalS": 30,
       "maxAgeS": 300,
       "snapM": 35
+    },
+    "trains": {
+      "_note": "KTM Berhad GTFS Realtime vehicle positions, data.gov.my (CC BY 4.0). Rapid KL rail has no open realtime feed (checked 7 Dec 2026: 404).",
+      "feeds": [
+        {
+          "name": "KTM",
+          "url": "https://api.data.gov.my/gtfs-realtime/vehicle-position/ktmb"
+        }
+      ],
+      "intervalS": 30,
+      "maxAgeS": 600
+    },
+    "weather": {
+      "_note": "MET Malaysia forecast + warnings via data.gov.my (CC BY 4.0). Location Ds058 = Kuala Lumpur. In Auto weather, the forecast for the current period sets the rain/storm chance.",
+      "forecastUrl": "https://api.data.gov.my/weather/forecast?contains=Ds058@location__location_id&sort=date&limit=3",
+      "warningUrl": "https://api.data.gov.my/weather/warning?limit=20",
+      "intervalS": 1800
+    },
+    "air": {
+      "_note": "Air quality: CAMS model (Copernicus) via Open-Meteo (CC BY 4.0). A model value, not a station reading. PM2.5 scales the haze.",
+      "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lon}&current=pm2_5,pm10,us_aqi&timezone=Asia%2FKuala_Lumpur",
+      "intervalS": 3600
     }
   },
   "flag": "MY",
@@ -185,5 +207,150 @@
         "lat": 3.14761
       }
     ]
+  },
+  "pedHubs": {
+    "_note": "Pedestrian busy places from OSM (mall, market, square). r = radius m, w = walk weight, stand = standing people. Weights PROPOSED.",
+    "hubs": [
+      {
+        "name": "Suria KLCC & KLCC Park",
+        "osm": "way/23034336",
+        "lon": 101.7122,
+        "lat": 3.15738,
+        "r": 260,
+        "w": 8.4,
+        "stand": 90
+      },
+      {
+        "name": "Pavilion Kuala Lumpur",
+        "osm": "way/28271276",
+        "lon": 101.71352,
+        "lat": 3.14912,
+        "r": 200,
+        "w": 8.6,
+        "stand": 80
+      },
+      {
+        "name": "Lot 10 & Bukit Bintang",
+        "osm": "way/190885803",
+        "lon": 101.71198,
+        "lat": 3.14637,
+        "r": 220,
+        "w": 9.0,
+        "stand": 96
+      },
+      {
+        "name": "Sungei Wang & Low Yat",
+        "osm": "way/28271256",
+        "lon": 101.71096,
+        "lat": 3.14471,
+        "r": 180,
+        "w": 7.8,
+        "stand": 62
+      },
+      {
+        "name": "Jalan Alor night market",
+        "osm": "way/471992046",
+        "lon": 101.70867,
+        "lat": 3.14569,
+        "r": 170,
+        "w": 8.2,
+        "stand": 70
+      },
+      {
+        "name": "Berjaya Times Square",
+        "osm": "way/583622233",
+        "lon": 101.71035,
+        "lat": 3.14249,
+        "r": 170,
+        "w": 7.0,
+        "stand": 52
+      },
+      {
+        "name": "Jalan Petaling market",
+        "osm": "way/446256442",
+        "lon": 101.69762,
+        "lat": 3.14387,
+        "r": 180,
+        "w": 8.8,
+        "stand": 84
+      },
+      {
+        "name": "Pasar Seni (Central Market)",
+        "osm": "way/23768012",
+        "lon": 101.69546,
+        "lat": 3.14572,
+        "r": 160,
+        "w": 7.6,
+        "stand": 62
+      },
+      {
+        "name": "Medan Pasar",
+        "osm": "way/318479151",
+        "lon": 101.69589,
+        "lat": 3.14741,
+        "r": 120,
+        "w": 6.4,
+        "stand": 40
+      },
+      {
+        "name": "Dataran Merdeka",
+        "osm": "way/23069513",
+        "lon": 101.69365,
+        "lat": 3.14864,
+        "r": 220,
+        "w": 6.8,
+        "stand": 74
+      },
+      {
+        "name": "Masjid India & Jalan TAR",
+        "osm": "way/24522088",
+        "lon": 101.69634,
+        "lat": 3.15168,
+        "r": 170,
+        "w": 7.4,
+        "stand": 58
+      },
+      {
+        "name": "Sogo & Jalan TAR",
+        "osm": "way/23064354",
+        "lon": 101.69541,
+        "lat": 3.15618,
+        "r": 170,
+        "w": 7.0,
+        "stand": 52
+      },
+      {
+        "name": "Chow Kit market",
+        "osm": "node/6440105686",
+        "lon": 101.69839,
+        "lat": 3.16489,
+        "r": 190,
+        "w": 7.8,
+        "stand": 64
+      },
+      {
+        "name": "Kampung Baru",
+        "osm": "node/264908203",
+        "lon": 101.70548,
+        "lat": 3.16439,
+        "r": 220,
+        "w": 5.6,
+        "stand": 44
+      },
+      {
+        "name": "The Exchange TRX",
+        "osm": "way/863227716",
+        "lon": 101.71795,
+        "lat": 3.14264,
+        "r": 200,
+        "w": 7.2,
+        "stand": 58
+      }
+    ]
+  },
+  "terrain": {
+    "_note": "Real ground height: the whole city is lifted to the Copernicus DEM (smoothed ~200 m grid, datum = DEM at the origin). src/world/terrain-warp.js. ?terrain=flat turns it off.",
+    "warp": true,
+    "warpScale": 1.0
   }
 }

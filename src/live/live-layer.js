@@ -91,8 +91,19 @@ export function initLiveLayer(ctx) {
   };
 
   /* ---------- state ---------- */
-  const planes = new Map(), buses = new Map();
-  const status = { flights: { ok: null, n: 0, t: 0 }, buses: { ok: null, n: 0, t: 0 } };
+  const planes = new Map(), buses = new Map(), trains = new Map();
+  const status = { flights: { ok: null, n: 0, t: 0 }, buses: { ok: null, n: 0, t: 0 }, trains: { ok: null, n: 0, nNear: 0, t: 0 }, weather: { ok: null }, air: { ok: null } };
+
+  /* KTM live train pins: a thin mast + a diamond 34 m above the reported position. A pin, not a train model:
+     the GTFS position is not snapped to the track, so a model on the rails would claim more than the feed says. */
+  const pinGeo = mergeGeometries([
+    colored(new THREE.CylinderGeometry(0.35, 0.35, 30, 6).translate(0, 15, 0), 0x4fe3d6),
+    colored(new THREE.OctahedronGeometry(4.2, 0).scale(1, 1.4, 1).translate(0, 34, 0), 0x4fe3d6),
+  ]);
+  const pinMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.92, fog: false });
+  const MAXT = 32;
+  const pinMesh = new THREE.InstancedMesh(pinGeo, pinMat, MAXT);
+  pinMesh.count = 0; pinMesh.frustumCulled = false; pinMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(pinMesh);
   const inSlab = (x, z, pad = 0) => x > SX0 - pad && x < SX1 + pad && z > SZ0 - pad && z < SZ1 + pad;
   const bearingAng = b => Math.atan2(-Math.cos(b * Math.PI / 180), Math.sin(b * Math.PI / 180)); // compass bearing -> engine angle (atan2(z, x))
   const skyY = altM => 260 + 440 * Math.min(1, Math.max(0, altM) / 11000);
@@ -169,10 +180,78 @@ export function initLiveLayer(ctx) {
     renderPanel();
   }
 
+  /* ---------- KTM trains (GTFS-RT) ---------- */
+  async function pollTrains() {
+    const T = LIVE.trains; if (!T) return;
+    let ok = 0, n = 0, nNear = 0; const t = now(), seen = new Set(), R = LIVE.flights.radiusNm * 1852;
+    for (const f of T.feeds) {
+      try {
+        const r = await fetch(f.url, { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = decodeVehiclePositions(await r.arrayBuffer()); ok++;
+        for (const v of d.vehicles) {
+          if ((Date.now() / 1000 - (v.ts || d.ts)) > T.maxAgeS) continue;
+          const [x, z] = toXZ(v.lon, v.lat);
+          if (Math.hypot(x, z) > R) continue;
+          const id = f.name + ':' + v.id; seen.add(id); n++;
+          if (inSlab(x, z, 300)) nNear++;
+          const V = trains.get(id) || { id, fade: 0, cx: x, cz: z };
+          Object.assign(V, { from: { x: V.cx, z: V.cz }, to: { x, z }, t0: t, gone: false, label: v.label || v.tripId || v.id, route: v.routeId || '', feed: f.name });
+          trains.set(id, V);
+        }
+      } catch (e) { status.trains.err = String(e.message || e); }
+    }
+    if (ok) for (const id of trains.keys()) if (!seen.has(id)) trains.get(id).gone = true;
+    Object.assign(status.trains, { ok: ok > 0, n, nNear, t: Date.now() });
+    renderPanel();
+  }
+
+  /* ---------- MET Malaysia weather + CAMS air quality ---------- */
+  const ENV = ctx.ENV || {};
+  const metClass = txt => { const s = String(txt || '').toLowerCase(); if (/ribut petir/.test(s)) return 'storm'; if (/tiada hujan/.test(s)) return 'clear'; if (/hujan/.test(s)) return 'rain'; if (/jerebu/.test(s)) return 'haze'; return 'clear'; };
+  const metEn = txt => { const s = String(txt || ''); return s.replace(/Ribut petir/i, 'Thunderstorms').replace(/Tiada hujan/i, 'No rain').replace(/Hujan/i, 'Rain').replace(/di beberapa tempat/i, 'in places').replace(/di satu dua tempat/i, 'isolated').replace(/di kebanyakan tempat/i, 'widespread').replace(/menyeluruh/i, 'widespread').replace(/Berjerebu/i, 'Hazy').replace(/Berangin/i, 'Windy').replace(/Mendung/i, 'Cloudy'); };
+  const mytDate = () => new Date(Date.now() + (CITY.utcOffsetHours ?? 8) * 3600000).toISOString().slice(0, 10);
+  async function pollWeather() {
+    const W = LIVE.weather; if (!W) return;
+    try {
+      const fc = await (await fetch(W.forecastUrl, { cache: 'no-store' })).json();
+      const today = fc.find(d => d.date === mytDate()) || fc[0];
+      let warn = null;
+      try {
+        const ws = await (await fetch(W.warningUrl, { cache: 'no-store' })).json();
+        const nowIso = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 19);
+        warn = ws.find(w => /thunder/i.test(w.warning_issue?.title_en || '') && /Kuala Lumpur/i.test(w.text_en || '') && (!w.valid_to || w.valid_to >= nowIso) && (!w.valid_from || w.valid_from <= nowIso)) || null;
+      } catch (_) { }
+      ENV.met = {
+        date: today.date, min: today.min_temp, max: today.max_temp,
+        morning: metClass(today.morning_forecast), afternoon: metClass(today.afternoon_forecast), night: metClass(today.night_forecast),
+        text: { morning: metEn(today.morning_forecast), afternoon: metEn(today.afternoon_forecast), night: metEn(today.night_forecast) },
+        warn: warn ? (warn.warning_issue?.title_en || 'Thunderstorms warning') : null, warnTo: warn?.valid_to || null,
+      };
+      /* class for a clock hour: MET periods are morning (06-12), afternoon (12-18) and night (18-06) */
+      ENV.metClassAt = h => { const m = ENV.met; if (!m) return null; if (m.warn && Math.abs(h - ((Date.now() / 3600000 + (CITY.utcOffsetHours ?? 8)) % 24)) < 3) return 'storm'; return h >= 6 && h < 12 ? m.morning : h >= 12 && h < 18 ? m.afternoon : m.night; };
+      status.weather.ok = true;
+    } catch (e) { status.weather.ok = false; status.weather.err = String(e.message || e); }
+    renderPanel();
+  }
+  async function pollAir() {
+    const A = LIVE.air; if (!A) return;
+    try {
+      const j = await (await fetch(A.url.replace('{lat}', CITY.lat.toFixed(3)).replace('{lon}', CITY.lon.toFixed(3)), { cache: 'no-store' })).json();
+      const pm = j.current?.pm2_5;
+      if (!Number.isFinite(pm)) throw new Error('no pm2_5');
+      /* PM2.5 (ug/m3) -> haze multiplier: clean air thins the haze, smoke-haze days thicken it (capped so the city stays readable) */
+      ENV.aq = { pm25: pm, aqi: j.current?.us_aqi ?? null, time: j.current?.time };
+      ENV.aqK = Math.max(0.7, Math.min(1.7, 0.7 + pm / 50));
+      status.air.ok = true;
+    } catch (e) { status.air.ok = false; status.air.err = String(e.message || e); }
+    renderPanel();
+  }
+
   /* ---------- per-frame update ---------- */
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P3 = new THREE.Vector3(), E = new THREE.Euler();
   ctx.stepLive = (dt) => {
-    if (!ctx.state.LIVE_ON) { planeMesh.count = 0; busMesh.count = 0; return; }
+    if (!ctx.state.LIVE_ON) { planeMesh.count = 0; busMesh.count = 0; pinMesh.count = 0; return; }
     const t = now(), R3 = LIVE.flights.scene3dRadiusKm * 1000;
     let np = 0;
     for (const [id, p] of planes) {
@@ -206,6 +285,19 @@ export function initLiveLayer(ctx) {
       busMesh.setMatrixAt(nb++, M);
     }
     busMesh.count = nb; busMesh.instanceMatrix.needsUpdate = true;
+    let nt = 0;
+    for (const [id, v] of trains) {
+      v.fade = Math.max(0, Math.min(1, v.fade + (v.gone ? -dt : dt) * 0.7 * FADE_K));
+      if (v.gone && v.fade <= 0) { trains.delete(id); continue; }
+      const u = Math.min(1, (t - v.t0) / LIVE.trains.intervalS), k = u * u * (3 - 2 * u);
+      v.cx = v.from.x + (v.to.x - v.from.x) * k; v.cz = v.from.z + (v.to.z - v.from.z) * k;
+      if (nt >= MAXT || !inSlab(v.cx, v.cz, 300)) continue;
+      const gy = ctx.terrain?.getGroundY ? ctx.terrain.getGroundY(v.cx, v.cz) : 0; /* local ground; the terrain warp adds the DEM height in the shader */
+      S.set(Math.max(0.001, v.fade), Math.max(0.001, v.fade), Math.max(0.001, v.fade)); Q.identity();
+      M.compose(P3.set(v.cx, gy, v.cz), Q.setFromEuler(E.set(0, t * 0.8, 0)), S);
+      pinMesh.setMatrixAt(nt++, M);
+    }
+    pinMesh.count = nt; pinMesh.instanceMatrix.needsUpdate = true;
   };
 
   /* ---------- panel: status + radar (true scale) ---------- */
@@ -213,9 +305,10 @@ export function initLiveLayer(ctx) {
   panel.id = 'klLive';
   panel.setAttribute('aria-label', 'Live data');
   panel.innerHTML = `<header><b>LIVE</b><span id="klLiveSt"></span><button id="klLiveX" aria-label="Hide live layer" title="Live layer on / off (L)">on</button></header>
-    <canvas id="klRadar" width="360" height="360" aria-label="Flight radar, true scale"></canvas>
+    <div id="klLiveWx" aria-live="polite"></div>
+    <canvas id="klRadar" width="360" height="360" aria-label="Flight and KTM train radar, true scale"></canvas>
     <ol id="klLiveList"></ol>
-    <footer>Flights: adsb.lol (ODbL) · Buses: data.gov.my (CC BY 4.0) · 3D flight height not to scale</footer>`;
+    <footer>Flights: adsb.lol (ODbL) · Buses, KTM, MET weather: data.gov.my (CC BY 4.0) · Air: CAMS via Open-Meteo (CC BY 4.0) · 3D flight height not to scale</footer>`;
   document.body.appendChild(panel);
   const css = document.createElement('style');
   css.textContent = `#klLive{position:fixed;left:calc(var(--gap,16px) + env(safe-area-inset-left,0px));top:calc(var(--gap,16px) + 70px + env(safe-area-inset-top,0px));width:206px;z-index:30;
@@ -230,6 +323,7 @@ export function initLiveLayer(ctx) {
 #klLiveX[aria-pressed=false]{color:rgba(222,234,239,.6);border-color:rgba(196,218,228,.27)}
 #klRadar{width:186px;height:186px;display:block;background:radial-gradient(circle,#0f171b 0,#0a1013 70%);border:1px solid rgba(196,218,228,.13)}
 #klLiveList{list-style:none;margin:7px 0 4px;padding:0;max-height:112px;overflow:auto}#klLiveList li{display:flex;justify-content:space-between;gap:6px;color:rgba(222,234,239,.9);padding:1px 0;border-bottom:1px solid rgba(196,218,228,.07)}
+#klLiveWx{font-size:9.5px;color:rgba(222,234,239,.78);margin:-2px 0 7px;line-height:1.35}#klLiveWx:empty{display:none}
 #klLive footer{font-size:8.5px;letter-spacing:.04em;color:rgba(196,214,222,.5);margin-top:5px}#klLive.off canvas,#klLive.off ol{display:none}
 @media (max-width:900px){#klLive{width:150px}#klRadar{width:130px;height:130px}#klLiveList{display:none}}
 @media (max-width:640px){#klLive{top:calc(var(--gap,12px) + 58px);width:auto;max-width:180px}#klLive canvas,#klLive ol,#klLive footer{display:none}}
@@ -241,12 +335,30 @@ export function initLiveLayer(ctx) {
   setOn(!/[?&]live=0\b/.test(location.search));
 
   function renderPanel() {
-    const f = status.flights, b = status.buses;
+    const f = status.flights, b = status.buses, tr = status.trains;
     const fs = f.ok === null ? '…' : f.ok ? `${f.n} flights` : 'flights offline';
     const bs = b.ok === null ? '…' : b.ok ? `${b.n} buses` : 'buses offline';
-    $('#klLiveSt').textContent = `${fs} · ${bs}`;
+    const ts = !LIVE.trains ? '' : tr.ok === null ? ' · …' : tr.ok ? ` · ${tr.n} KTM` : ' · KTM offline';
+    $('#klLiveSt').textContent = `${fs} · ${bs}${ts}`;
+    const wx = $('#klLiveWx');
+    if (wx) {
+      const m = ENV.met, a = ENV.aq, parts = [];
+      if (m) {
+        const h = (Date.now() / 3600000 + (CITY.utcOffsetHours ?? 8)) % 24;
+        const per = h >= 6 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'afternoon' : 'night';
+        parts.push(m.warn ? `MET: ${m.warn}` : `MET ${per}: ${m.text[per]}`, `${m.min}–${m.max} °C`);
+      }
+      if (a) parts.push(`PM2.5 ${Math.round(a.pm25)} µg/m³ (model)`);
+      wx.textContent = parts.join(' · ');
+    }
+    /* list: nearest aircraft (DOM nodes, not HTML strings: feed text is untrusted) */
     const list = [...planes.values()].filter(p => !p.gone).map(p => ({ p, d: Math.hypot(p.cx ?? p.x, p.cz ?? p.z) })).sort((a, c) => a.d - c.d).slice(0, 6);
-    $('#klLiveList').innerHTML = list.map(({ p, d }) => `<li><span>${p.call || p.reg || p.id}</span><span>${p.type || ''}</span><span>${Math.round(p.altM / FT_M / 100) * 100} ft</span><span>${(d / 1000).toFixed(0)} km</span></li>`).join('');
+    const ol = $('#klLiveList'); ol.textContent = '';
+    for (const { p, d } of list) {
+      const li = document.createElement('li');
+      for (const txt of [p.call || p.reg || p.id, p.type || '', `${Math.round(p.altM / FT_M / 100) * 100} ft`, `${(d / 1000).toFixed(0)} km`]) { const sp = document.createElement('span'); sp.textContent = txt; li.appendChild(sp); }
+      ol.appendChild(li);
+    }
   }
   const radar = $('#klRadar'), g2 = radar.getContext('2d');
   const airports = (LIVE.flights.airports || []).map(a => ({ ...a, xz: toXZ(a.lon, a.lat) }));
@@ -261,6 +373,8 @@ export function initLiveLayer(ctx) {
     g2.fillStyle = 'rgba(255,255,255,.7)'; g2.font = '18px ui-monospace,monospace';
     for (const a of airports) { const [x, z] = a.xz; g2.fillRect(x * k - 3, z * k - 3, 6, 6); g2.fillText(a.code, x * k + 6, z * k + 6); }
     g2.fillText('N', -5, -H / 2 + 22);
+    g2.fillStyle = '#4fe3d6';
+    for (const v of trains.values()) { if (v.gone) continue; g2.fillRect((v.cx ?? v.to.x) * k - 4, (v.cz ?? v.to.z) * k - 4, 8, 8); }
     for (const p of planes.values()) {
       if (p.gone) continue;
       const x = (p.cx ?? p.x) * k, z = (p.cz ?? p.z) * k, a = bearingAng(p.trk);
@@ -278,7 +392,10 @@ export function initLiveLayer(ctx) {
   setInterval(drawRadar, 1000);
   loop(pollFlights, LIVE.flights.intervalS);
   loop(pollBuses, LIVE.buses.intervalS);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx.state.LIVE_ON) { pollFlights(); pollBuses(); } });
+  if (LIVE.trains) loop(pollTrains, LIVE.trains.intervalS);
+  if (LIVE.weather) loop(pollWeather, LIVE.weather.intervalS);
+  if (LIVE.air) loop(pollAir, LIVE.air.intervalS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx.state.LIVE_ON) { pollFlights(); pollBuses(); if (LIVE.trains) pollTrains(); } });
 
   /* test hook: inject recorded feeds (headless checks without network) */
   window.__klLiveInject = ({ flights, busVehicles } = {}) => {
@@ -287,5 +404,6 @@ export function initLiveLayer(ctx) {
     renderPanel(); drawRadar(); return { planes: planes.size, buses: buses.size };
   };
   window.__klLiveState = () => ({ status, planes: [...planes.values()].map(p => ({ id: p.id, call: p.call, x: Math.round(p.cx ?? p.x), z: Math.round(p.cz ?? p.z), altM: Math.round(p.altM) })), buses: [...buses.values()].map(b => ({ id: b.id, route: b.route, x: Math.round(b.cx), z: Math.round(b.cz) })) });
-  ctx.LIVE = { planes, buses, status };
+  ctx.LIVE = { planes, buses, trains, status };
+  window.__klLiveTrains = () => [...trains.values()].map(v => ({ id: v.id, label: v.label, x: Math.round(v.cx), z: Math.round(v.cz) }));
 }

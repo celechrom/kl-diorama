@@ -317,9 +317,10 @@ function setWxMode(v) {
     STORM.t = STORM.dur; U.uFlash.value = 0; boltMesh.visible = false; flashBeam.visible = false;
   } else if (v === 0) {
     RAIN_CELLS.forEach((rc, i) => { rc.goal = 0; rc.storm = false; rc.cd = 10 + i * 11; });
-    const h = ENV.hour, pmProb = (h >= 14.0 && h <= 18.5) ? 0.88 : (h >= 10.5 && h < 14.0) ? 0.48 : 0.25;
+    const h = ENV.hour, met = ENV.metClassAt ? ENV.metClassAt(h) : null;
+    const pmProb = met === 'clear' || met === 'haze' ? 0 : met ? 0.9 : (h >= 14.0 && h <= 18.5) ? 0.88 : (h >= 10.5 && h < 14.0) ? 0.48 : 0.25;
     if (R() < pmProb) {
-      const pick = Math.floor(R() * 8), isSt = (h >= 14.5 && h <= 19.0) && R() < 0.45;
+      const pick = Math.floor(R() * 8), isSt = met === 'storm' ? R() < 0.7 : met === 'rain' ? false : (h >= 14.5 && h <= 19.0) && R() < 0.45;
       RAIN_CELLS[pick].goal = 0.85 + R() * 0.22; RAIN_CELLS[pick].life = 42 + R() * 28; RAIN_CELLS[pick].storm = isSt;
       RAIN_CELLS[pick].targetRainR = isSt ? (145 + R() * 85) : (102 + R() * 86);
     }
@@ -371,11 +372,13 @@ function stepRainCells(dt) {
         if (rc.life <= 0) { rc.goal = 0; rc.storm = false; activeCnt--; rc.cd = isAfternoon ? (14 + R() * 22) : isMorning ? (50 + R() * 50) : (28 + R() * 40); }
       } else {
         rc.cd -= dt;
-        const maxCells = isAfternoon ? 3 : 1;
+        /* Dioramai: in Auto, the MET Malaysia forecast for this period (live layer) sets the chance; no forecast = climatology */
+        const met = ENV.metClassAt ? ENV.metClassAt(h) : null;
+        const maxCells = met === 'clear' || met === 'haze' ? 0 : met === 'storm' ? 3 : met === 'rain' ? 2 : (isAfternoon ? 3 : 1);
         if (rc.cd <= 0 && activeCnt < maxCells) {
-          const trigP = isAfternoon ? 0.85 : isMorning ? 0.22 : 0.50;
+          const trigP = met === 'storm' ? 0.9 : met === 'rain' ? 0.8 : isAfternoon ? 0.85 : isMorning ? 0.22 : 0.50;
           if (R() < trigP) {
-            const isSt = isAfternoon && R() < 0.42;
+            const isSt = met === 'storm' ? R() < 0.7 : met === 'rain' ? false : (isAfternoon && R() < 0.42);
             rc.goal = (isAfternoon ? 0.90 : 0.74) + R() * 0.25; rc.life = 38 + R() * 32;
             rc.storm = isSt;
             rc.targetRainR = isSt ? (145 + R() * 88) : (100 + R() * 86);
@@ -840,7 +843,7 @@ function updateSky(dt) {
      - hujan: tercuci (sisa 20%); badai: hampir bersih
      Lapisan dangkal (H 24–46 m) -> menara keluar dari selaput polusi = kontras kedalaman yang terbaca di kamera iso (fix "siang flat"). */
   { const W = U.uWind.value, wz = W.z, dil = 1 / (1 + Math.max(0, wz - 0.7) * 0.55), inv = morn * (1 - rn);
-    U.uSmog.value = (0.22 + 0.06 * warmPM + 0.20 * inv) * (1 - rn * 0.80) * (1 - night * 0.55) * dil; /* kabut atmosfer tipis elegan di 500m tanpa mencuci warna kota! */
+    U.uSmog.value = (0.22 + 0.06 * warmPM + 0.20 * inv) * (1 - rn * 0.80) * (1 - night * 0.55) * dil * (ENV.aqK ?? 1); /* Dioramai: ENV.aqK from live PM2.5 (live-layer) */ /* kabut atmosfer tipis elegan di 500m tanpa mencuci warna kota! */
     const Hs = THREE.MathUtils.lerp(THREE.MathUtils.lerp(36, 46, midday) - 12 * inv, 24, night); U.uSmogP.value.x = Hs; U.uSmogP.value.y = Hs * 7;
     const A = U.uSmogAdv.value, v = 2.4 * wz; A.x = (A.x + W.x * v * dt) % 20000; A.y = (A.y + W.y * v * dt) % 20000; A.z = W.x * 140 * Math.min(1.5, wz); A.w = W.y * 140 * Math.min(1.5, wz);
     const wM = morn * (1 - night), wD = midday, wP = warmPM * (1 - night), wN = night, ws = wM + wD + wP + wN, C = U.uSmogCol.value;

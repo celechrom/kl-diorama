@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CITY } from './config/city.js';
 import { createGeomCache } from './core/geom-cache.js';
+import './world/terrain-warp.js'; /* Dioramai: install the terrain chunk before any shader compiles */
 import './styles/main.css';
 
 /* Runtime signature (Dioramai; engine code by 0xNihilist, MIT) */

@@ -5,6 +5,7 @@ import { createRailCrossingSystem } from './rail-crossings.js';
 import { initStationCommuterSim } from './station-commuter-sim.js';
 import { buildIndonesianTrainAssets } from './train-models.js';
 import { CITY } from '../config/city.js';
+import { DIO_WARP_OBC } from '../world/terrain-warp.js';
 const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
 export async function initTrainsPedsLife(ctx) {
@@ -303,7 +304,7 @@ const RAIL_STATIONS = [];
   const addStn = (name, pt, services, kind, y) => {
     if (STN.some(s => Math.hypot(s[1][0] - pt[0], s[1][1] - pt[1]) < 95 && s[2].some(sv => services.includes(sv)))) return;
     STN.push([name, pt, services]);
-    RAIL_STATIONS.push({ name: name || 'Stasiun', x: pt[0], y, z: pt[1], kind, services });
+    RAIL_STATIONS.push({ name: name || 'Station', x: pt[0], y, z: pt[1], kind, services });
   };
   /* Stasiun resmi dengan koordinat pusat peron/kanopi 3D terverifikasi! */
   if (JKT) { /* Jakarta station table */
@@ -809,7 +810,7 @@ const railCrossings = createRailCrossingSystem(ctx);
 const _tp = new THREE.Vector3(), _tq = new THREE.Quaternion(), _tqP = new THREE.Quaternion(), _tqG = new THREE.Quaternion(), _tm = new THREE.Matrix4(), _tY = new THREE.Vector3(0, 1, 0), _tZ = new THREE.Vector3(0, 0, 1), _t1 = new THREE.Vector3(1, 1, 1), _tS = new THREE.Vector3();
 /* Lampu Sorot Rel Malam Hari (Night Train Headlight Cones) — additive warm beam mengikuti kontur 3D rel! */
 const trainBeamGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0.5, 0, 0);
-const trainBeamMesh = new THREE.InstancedMesh(trainBeamGeo, new THREE.ShaderMaterial({
+const trainBeamMesh = new THREE.InstancedMesh(trainBeamGeo, new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
   transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
   uniforms: { uNight: U.uNight, uCel: U.uCel },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); }',
@@ -880,7 +881,7 @@ const _lrtDoorXs = [-5.8, -1.9, 1.9, 5.8];
 const _arsDoorXs = [-4.9, 4.9];
 /* EFEK ANIME KHUSUS KRL: percikan listrik biru-putih di pantograf (4-point cross-spark 12 fps) + pita angin slipstream di samping gerbong! */
 const KRL_SP_MAX = Math.max(4, TRAINS.length * 2), KRL_SL_MAX = Math.max(4, TRAINS.length * 2);
-const krlSparkMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+const krlSparkMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
   transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
   uniforms: { uCel: U.uCel, uCelT: U.uCelT },
   vertexShader: `varying vec2 vUv; varying float vId;
@@ -903,7 +904,7 @@ const krlSparkMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new 
     }`
 }), KRL_SP_MAX);
 krlSparkMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); krlSparkMesh.frustumCulled = false; krlSparkMesh.layers.set(1); krlSparkMesh.count = 0; krlSparkMesh.renderOrder = 5; scene.add(krlSparkMesh);
-const krlSlipMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+const krlSlipMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
   transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
   uniforms: { uCel: U.uCel, uNight: U.uNight },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); }',
@@ -1030,7 +1031,7 @@ function stepTrain(dt) {
           T.v = 0;
           T.dwellTotal = (T.isLRT || T.isMRT ? 12 : 14) + Math.random() * 4;
           T.dwell = T.dwellTotal;
-          T.stopInfo = svcMeta[si] || { name: 'Stasiun', s, x: 0, z: 0 };
+          T.stopInfo = svcMeta[si] || { name: 'Station', s, x: 0, z: 0 };
           T.done.add(s);
         }
         break;
@@ -1566,7 +1567,7 @@ const pedMat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughn
 });
 
 /* ---- SIMPUL KEPADATAN SE-JAKARTA (Pusat + Barat + Selatan: Monas, HI, Tanah Abang, Grogol, DPR, SPARK, GBK, Semanggi, SCBD, Senayan, CSW, M Bloc, Blok M, Melawai!) ---- */
-const JAK_HUBS = [
+const JAK_HUBS = !JKT ? CITY.pedHubs.map(h => ({ name: h.name, p: toXZ(h.lon, h.lat), r: h.r, w: h.w, stand: h.stand })) : [
   { name: 'Monas',          p: MONAS_C,                    r: 220, w: 6.8, stand: 110, plazaR: [48, 108] },
   { name: 'Bundaran HI',    p: HI_C,                       r: 195, w: 7.4, stand: 74,  ringR: [79, 93] },
   { name: 'Grand Indonesia',p: toXZ(106.82065, -6.19520),  r: 135, w: 5.5, stand: 38 },
@@ -2654,7 +2655,7 @@ let _ojolAnyWet = false;
 
 /* Lampu hangat tungsten PKL & Warung malam (2700K glow di bawah tenda PKL & gerobak seluruh Jakarta Pusat!) */
 const pklGlowU = { uPklK: { value: 0 } };
-const pklGlowMat = new THREE.ShaderMaterial({
+const pklGlowMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   uniforms: { uTime: U.uTime, uWet: U.uWet, uPklK: pklGlowU.uPklK },
   vertexShader: `varying vec2 vUv; varying float vId; void main(){ vUv = uv; vId = float(gl_InstanceID); gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); }`,

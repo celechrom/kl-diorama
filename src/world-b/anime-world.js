@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { DIO_WARP_OBC } from '../world/terrain-warp.js';
 
 /* ============================================================================
    1) ZERO-OVERHEAD LIGNE CLAIRE COMPOSITE PASS (60 FPS! TANPA NORMAL PASS 24ms!)
@@ -19,7 +20,7 @@ function createAnimeCompositePass({ U, depthTex, dpr }) {
   const rw0 = Math.max(1, Math.round(innerWidth * dpr));
   const rh0 = Math.max(1, Math.round(innerHeight * dpr));
   /* Pass a ShaderMaterial directly so ShaderPass does NOT UniformsUtils.clone() live shared U.* uniforms! */
-  const mat = new THREE.ShaderMaterial({
+  const mat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     depthTest: false,
     depthWrite: false,
     uniforms: {
@@ -246,7 +247,7 @@ function createAnimeWorldFX({ scene, U, GLSL_COMMON, grassU, GPU, HI }) {
     0.5, 0.0,  0.0, 0.5,  1.0, 0.5
   ], 2));
   petGeo.instanceCount = nPet;
-  const petMat = new THREE.ShaderMaterial({
+  const petMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: { ...U, uGC: grassU.uGC, uGS: grassU.uGS, uGXZ: grassU.uGXZ, uGFW: grassU.uGFW },
     vertexShader: `${GLSL_COMMON}
@@ -315,7 +316,7 @@ function createAnimeWorldFX({ scene, U, GLSL_COMMON, grassU, GPU, HI }) {
     wg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
     wg.setIndex(I); wg.instanceCount = nWin;
   }
-  const winMat = new THREE.ShaderMaterial({
+  const winMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: { ...U, uGC: grassU.uGC, uGS: grassU.uGS, uGXZ: grassU.uGXZ, uGFW: grassU.uGFW, uCelT15: { value: 0 } },
     vertexShader: `${GLSL_COMMON}
@@ -379,7 +380,7 @@ function createAnimeWorldFX({ scene, U, GLSL_COMMON, grassU, GPU, HI }) {
   glg.setAttribute('uv', new THREE.Float32BufferAttribute([0,0, 1,0, 1,1, 0,0, 1,1, 0,1], 2));
   glg.setAttribute('aGl', new THREE.InstancedBufferAttribute(new Float32Array(gPts.length ? gPts : [0, -999, 0, 0]), 4));
   glg.instanceCount = Math.max(1, glareCount);
-  const glareMat = new THREE.ShaderMaterial({
+  const glareMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { ...U },
     vertexShader: `${GLSL_COMMON}

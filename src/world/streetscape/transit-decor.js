@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CITY } from '../../config/city.js';
+import { DIO_WARP_OBC } from '../terrain-warp.js';
 const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
 export function initTransitDecor(ctx) {
@@ -334,7 +335,7 @@ export function initTransitDecor(ctx) {
       n0.street = placed.length; }
 
     if (P.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setAttribute('aSz', new THREE.Float32BufferAttribute(SZ, 2)); g.setAttribute('aSd', new THREE.Float32BufferAttribute(SD, 1));
-      const lm = new THREE.ShaderMaterial({ uniforms: { ...U }, side: THREE.DoubleSide, toneMapped: true,
+      const lm = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC, uniforms: { ...U }, side: THREE.DoubleSide, toneMapped: true,
         vertexShader: `attribute vec2 aSz; attribute float aSd; varying vec2 vM; varying vec2 vSz; varying float vSd; void main(){ vM = uv; vSz = aSz; vSd = aSd; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
         fragmentShader: `${GLSL_COMMON} varying vec2 vM; varying vec2 vSz; varying float vSd;
           vec3 pal(float i){
@@ -385,7 +386,7 @@ export function initTransitDecor(ctx) {
         gg.setAttribute('position', new THREE.Float32BufferAttribute(GLOW_P, 3));
         gg.setAttribute('uv', new THREE.Float32BufferAttribute(GLOW_UV, 2));
         gg.setAttribute('aSd', new THREE.Float32BufferAttribute(GLOW_SD, 1));
-        const gm = new THREE.ShaderMaterial({ uniforms: { uTime: U.uTime, uNight: U.uNight, uWet: U.uWet }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+        const gm = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC, uniforms: { uTime: U.uTime, uNight: U.uNight, uWet: U.uWet }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
           vertexShader: `attribute float aSd; varying vec2 vUv; varying float vSd; void main(){ vUv = uv; vSd = aSd; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
           fragmentShader: `uniform float uTime, uNight, uWet; varying vec2 vUv; varying float vSd;
             vec3 pal(float i){ float m = mod(floor(i), 5.0); if (m < 0.5) return vec3(0.08, 0.68, 1.0); if (m < 1.5) return vec3(1.0, 0.66, 0.18); if (m < 2.5) return vec3(0.95, 0.24, 0.55); if (m < 3.5) return vec3(0.14, 0.85, 0.58); return vec3(0.32, 0.48, 1.0); }

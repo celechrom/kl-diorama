@@ -6,6 +6,7 @@ import { createTransJakartaLiverySystem, TJ_FLEET_PALETTE } from './transjakarta
 import { createContainerLiverySystem, CONTAINER_PALETTE, TRACTOR_CAB_PALETTE } from './container-livery.js';
 import { createFleetLiverySystem, FLEET_BODY_COL } from './fleet-livery.js';
 import { CITY } from '../config/city.js';
+import { DIO_WARP_OBC } from '../world/terrain-warp.js';
 const JKT = !!CITY.features.jakartaGrammars; // KL: Jakarta place rules off (docs/jakarta-rules-audit.md)
 
 export async function initTraffic(ctx) {
@@ -974,7 +975,7 @@ export async function initTraffic(ctx) {
   const tailBrakeAttr = new THREE.InstancedBufferAttribute(new Float32Array(BEAM_MAX), 1);
   tailBrakeAttr.setUsage(THREE.DynamicDrawUsage);
   tailBeamGeo.setAttribute('aBrake', tailBrakeAttr);
-  const beamMat = (head) => new THREE.ShaderMaterial({
+  const beamMat = (head) => new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     uniforms: { uNight: U.uNight, uHour: U.uHour, uWet: U.uWet, uOvercast: U.uOvercast, uMapXf: U.uMapXf, uRainOn: U.uRainOn, uRainCell: U.uRainCell },
     vertexShader: head
@@ -1053,7 +1054,7 @@ export async function initTraffic(ctx) {
   for (const b of [headBeams, tailBeams]) { b.instanceMatrix.setUsage(THREE.DynamicDrawUsage); b.frustumCulled = false; b.layers.set(1); b.count = 0; b.visible = false; b.renderOrder = 2; scene.add(b); }
 
   const VEH_SH_MAX = BEAM_MAX + 256;
-  const vehShMat = new THREE.ShaderMaterial({
+  const vehShMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     transparent: true, depthWrite: false, side: THREE.FrontSide,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
     uniforms: { uNight: U.uNight, uOvercast: U.uOvercast, uSkyZenCol: U.uSkyZenCol, uSunDir: U.uSunDir, uCel: U.uCel, uMapXf: U.uMapXf, uWeatherLUT: U.uWeatherLUT, uWeatherLUTOn: U.uWeatherLUTOn },
@@ -1099,7 +1100,7 @@ export async function initTraffic(ctx) {
     bajaj: [2.85, 1.55, 1.7], bajajOrg: [2.75, 1.50, 1.7],
     mikro: [4.7, 2.15, 2.0], angkot: [4.3, 1.95, 1.9]
   };
-  const animeTrailMat = new THREE.ShaderMaterial({
+  const animeTrailMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     uniforms: { uNight: U.uNight, uCel: U.uCel },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); }',
@@ -1299,7 +1300,7 @@ export async function initTraffic(ctx) {
   }
 
   const SPRAY_MAX = 420;
-  const sprayMat = new THREE.ShaderMaterial({
+  const sprayMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: { uTime: U.uTime, uSunCol: U.uSunCol, uAmbCol: U.uAmbCol, uNight: U.uNight, uMapXf: U.uMapXf },
     vertexShader: `varying vec2 vUv; varying vec3 vWPos; varying float vSid;

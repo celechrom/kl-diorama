@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DIO_WARP_OBC } from '../world/terrain-warp.js';
 
 export function initShadowsWindAQ(ctx) {
   const {
@@ -402,7 +403,7 @@ const NRB = T3(24, 44, 68), MP = 34, WIND = { on: _windPref, a: _windPref ? 1 : 
 const ribGeo = new THREE.BufferGeometry(); { const pos = new Float32Array(NRB * MP * 2 * 3), at = new Float32Array(NRB * MP * 2 * 3), idx = [];
   for (let l = 0; l < NRB; l++) for (let m = 0; m < MP; m++) { const b0 = (l * MP + m) * 2; at.set([m / (MP - 1), -1, 0, m / (MP - 1), 1, 0], b0 * 3); if (m < MP - 1) idx.push(b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2); }
   ribGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); ribGeo.setAttribute('aR', new THREE.BufferAttribute(at, 3).setUsage(THREE.DynamicDrawUsage)); ribGeo.setIndex(idx); }
-const ribMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uA: { value: 1 }, uStormK: cloudU.uStormK },
+const ribMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uA: { value: 1 }, uStormK: cloudU.uStormK },
   vertexShader: 'attribute vec3 aR; varying vec3 vR; varying vec3 vWPos; void main(){ vR = aR; vWPos = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
   fragmentShader: `${GLSL_COMMON} uniform float uA, uStormK; varying vec3 vR; varying vec3 vWPos;
     void main(){ float s = vR.x, w = abs(vR.y);
@@ -511,7 +512,7 @@ const NSN = REDUCED ? 0 : T3(3, 4, 5), MSN = 40, SNK = { L: [], cool: 0.6 };
 const snGeo = new THREE.BufferGeometry(); { const pos = new Float32Array(Math.max(1, NSN) * MSN * 6), at = new Float32Array(Math.max(1, NSN) * MSN * 6), idx = [];
   for (let l = 0; l < NSN; l++) for (let m = 0; m < MSN; m++) { const b0 = (l * MSN + m) * 2; at.set([m / (MSN - 1), -1, 0, m / (MSN - 1), 1, 0], b0 * 3); if (m < MSN - 1) idx.push(b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2); }
   snGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); snGeo.setAttribute('aR', new THREE.BufferAttribute(at, 3).setUsage(THREE.DynamicDrawUsage)); snGeo.setIndex(idx); }
-const snMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uA: { value: 0 }, uStormK: cloudU.uStormK }, vertexShader: ribMat.vertexShader, fragmentShader: ribMat.fragmentShader });
+const snMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uA: { value: 0 }, uStormK: cloudU.uStormK }, vertexShader: ribMat.vertexShader, fragmentShader: ribMat.fragmentShader });
 const snMesh = new THREE.Mesh(snGeo, snMat); snMesh.frustumCulled = false; snMesh.layers.set(1); snMesh.renderOrder = 3; snMesh.visible = false; scene.add(snMesh);
 for (let l = 0; l < NSN; l++) SNK.L.push({ alive: 0, dying: 0, P: Array.from({ length: MSN }, () => [0, 0]), y: 60, age: 0, life: 5, acc: 0, ph: 0, om: 2, am: 0.5, f: 0 });
 function stepSnake(dt, t) {
@@ -576,7 +577,7 @@ const NST = GPU.tier ? 8 : 0, MST = 14, STK = [];
 const stGeo = new THREE.BufferGeometry(); { const pos = new Float32Array(Math.max(1, NST) * MST * 6), at = new Float32Array(Math.max(1, NST) * MST * 6), idx = [];
   for (let l = 0; l < NST; l++) for (let m = 0; m < MST; m++) { const b0 = (l * MST + m) * 2; at.set([m / (MST - 1), -1, 0, m / (MST - 1), 1, 0], b0 * 3); if (m < MST - 1) idx.push(b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2); }
   stGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); stGeo.setAttribute('aR', new THREE.BufferAttribute(at, 3).setUsage(THREE.DynamicDrawUsage)); stGeo.setIndex(idx); }
-const stMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uA: { value: 1 }, uStormK: cloudU.uStormK }, vertexShader: ribMat.vertexShader, fragmentShader: ribMat.fragmentShader });
+const stMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uA: { value: 1 }, uStormK: cloudU.uStormK }, vertexShader: ribMat.vertexShader, fragmentShader: ribMat.fragmentShader });
 const stMesh = new THREE.Mesh(stGeo, stMat); stMesh.frustumCulled = false; stMesh.layers.set(1); stMesh.renderOrder = 3; stMesh.visible = false; scene.add(stMesh);
 for (let l = 0; l < NST; l++) STK.push({ alive: 0, P: Array.from({ length: MST }, () => [0, 0]), y: 6, ux: 1, uz: 0, v: 0, age: 0, life: 1, acc: 0, f: 0, ph: 0, dying: 0, fade: 1 });
 function spawnStreak(x, z, ux, uz, R, k) {

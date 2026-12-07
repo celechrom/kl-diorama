@@ -459,7 +459,7 @@ export function initStationCommuterSim(ctx) {
       const T = TRAINS[ti];
       if (T.doorOpen > 0.35 && T.doorSpots && T.doorSpots.length > 0) {
         _openTrains.push(T);
-        openStops.push(T.stopInfo?.name || T.c?.corrName || 'Stasiun');
+        openStops.push(T.stopInfo?.name || T.c?.corrName || 'Station');
       }
     }
 

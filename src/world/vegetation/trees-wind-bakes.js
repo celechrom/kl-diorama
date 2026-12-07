@@ -2,6 +2,7 @@ import { CITY } from '../../config/city.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CEL_TREE_GLSL } from '../../shaders/cel-shaders.js';
+import { DIO_WARP_OBC } from '../terrain-warp.js';
 import {
   WALL_CLEARANCE_M,
   computeTreeInstanceScale,
@@ -2894,7 +2895,7 @@ const grassU = { uGC: { value: new THREE.Vector3() }, uGS: { value: new THREE.Ve
   /* uGL = (ukuran sel kontinu m, fraksi level t, level L, c0); uGO = (sel asal x, z di level L, jumlah sel nx, nz) */
   uGL: { value: new THREE.Vector4(1, 0, 0, 0.5) }, uGO: { value: new THREE.Vector4(0, 0, 1, 1) } };
 const fogU = THREE.UniformsLib.fog;
-const grassMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: true, defines: { NO_VOL: "" }, uniforms: { ...U, ...grassU, ...THREE.UniformsUtils.clone(fogU) },
+const grassMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC, side: THREE.DoubleSide, fog: true, defines: { NO_VOL: "" }, uniforms: { ...U, ...grassU, ...THREE.UniformsUtils.clone(fogU) },
   vertexShader: `${GLSL_COMMON} uniform vec3 uGC; uniform vec2 uGS; uniform float uGH; uniform float uGW; uniform vec2 uGXZ; uniform vec2 uGFW; uniform vec4 uGL; uniform vec4 uGO; attribute vec3 aB; varying float vT; varying vec3 vCol; varying float vAO; varying float vGs; varying float vSh; varying float vWetG;
     #include <fog_pars_vertex>
     uint gPcg(uint v){ uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
@@ -2966,7 +2967,7 @@ const grassMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: true, d
 const grass = new THREE.Mesh(grassGeo, grassMat); grass.frustumCulled = false; grass.layers.set(1); scene.add(grass);
 // daun berguguran, terbawa angin
 const fallGeo = new THREE.InstancedBufferGeometry(); fallGeo.copy(new THREE.PlaneGeometry(0.22, 0.16)); fallGeo.instanceCount = CFG.falling;
-const fallMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, uniforms: { ...U, uGC: grassU.uGC, uGS: grassU.uGS, uGH: { value: 0 } },
+const fallMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC, side: THREE.DoubleSide, transparent: true, depthWrite: false, uniforms: { ...U, uGC: grassU.uGC, uGS: grassU.uGS, uGH: { value: 0 } },
   vertexShader: `${GLSL_COMMON} uniform vec3 uGC; uniform vec2 uGS; uniform float uGH; varying float vA; varying vec3 vCol;
     void main(){ float id = float(gl_InstanceID); float T = 9.0 + 5.0 * hash11(id*2.1); float tt = uTime / T + hash11(id*4.7); float cyc = floor(tt); float t = fract(tt) * T;
       vec2 rnd = vec2(hash11(id*1.7 + cyc*3.1), hash11(id*8.3 + cyc*1.9)); float B = exp2(ceil(log2(uGS.x * 1.4))); vec2 sp = uGC.xz + (fract(rnd - uGC.xz / B) - 0.5) * B;
@@ -2985,7 +2986,7 @@ const falling = new THREE.Mesh(fallGeo, fallMat); falling.frustumCulled = false;
 /* debu: gumpal tipis terangkat dari jalan / tanah terbuka HANYA di dalam sel hembusan (dicek saat lahir), hanyut & mengembang,
    mati saat basah atau malam. Posisi lahir acak di sekitar fokus kamera; di atas atap ia tertutup oleh atap itu sendiri (depth test). */
 const DUST_N = T3(70, 150, 220), dustGeo = new THREE.InstancedBufferGeometry(); dustGeo.copy(new THREE.PlaneGeometry(1, 1)); dustGeo.instanceCount = DUST_N;
-const dustMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, uGC: grassU.uGC, uGS: grassU.uGS, uDA: { value: 0 } },
+const dustMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC, transparent: true, depthWrite: false, uniforms: { ...U, uGC: grassU.uGC, uGS: grassU.uGS, uDA: { value: 0 } },
   vertexShader: `${GLSL_COMMON} uniform vec3 uGC; uniform vec2 uGS; uniform float uDA; varying vec2 vUv; varying float vA; varying float vSd;
     void main(){ float id = float(gl_InstanceID); float T = 5.0 + 4.0 * hash11(id*1.9); float tt = uTime / T + hash11(id*5.3); float cyc = floor(tt); float t = fract(tt) * T;
       /* tertambat ke DUNIA: posisi lahir = kisi dunia berperiode B (B = pangkat 2 → hanya berubah di ambang zoom), dibungkus ke sekitar kamera. Dulu = kamera + acak → ikut bergeser saat pan (terbaca overlay) */
@@ -3008,7 +3009,7 @@ const dust = new THREE.Mesh(dustGeo, dustMat); dust.frustumCulled = false; dust.
    jadi ia memantulkan matahari hanya sesaat (kilau pendek), DAN hanya kalau titiknya kena matahari: dicek ke shadow map matahari.
    Serpih di bayangan gedung atau pohon tidak terlihat sama sekali, jadi tidak ada selubung partikel rata di seluruh scene. */
 const MOTE_N = T3(300, 650, 1000), moteGeo = new THREE.InstancedBufferGeometry(); moteGeo.copy(new THREE.PlaneGeometry(1, 1)); moteGeo.instanceCount = MOTE_N;
-const moteMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, uGC: grassU.uGC, uGS: grassU.uGS, uMA: { value: 0 }, uPxM: { value: 0.05 }, uMoteK: { value: 0 }, uMStir: { value: new THREE.Vector3() } },
+const moteMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, uGC: grassU.uGC, uGS: grassU.uGS, uMA: { value: 0 }, uPxM: { value: 0.05 }, uMoteK: { value: 0 }, uMStir: { value: new THREE.Vector3() } },
   vertexShader: `${GLSL_COMMON} uniform vec3 uGC; uniform vec2 uGS; uniform float uMA; uniform float uPxM; uniform float uMoteK; uniform vec3 uMStir; uniform sampler2D uShadowTex; uniform mat4 uShadowMat; varying vec2 vUv; varying float vA;
     float sDepth(vec4 v){ return dot(v, vec4(0.99609375, 0.003890991, 1.5199184e-5, 5.9604645e-8)); }
     void main(){ float id = float(gl_InstanceID); vec3 h = vec3(hash11(id*1.13), hash11(id*2.71 + 0.3), hash11(id*4.37 + 0.7));
@@ -3098,7 +3099,7 @@ if (ctx.MODS) {
 
 /* Kerucut cahaya PJU volumetrik lembut: sinkron 100% dengan pjuCircuitState(xz, uHour, tier), menguat saat hujan/kabut malam! */
 const lampConeGeo = new THREE.CylinderGeometry(0.20, 3.35, 7.72, 12, 1, true).translate(1.42, 4.08, 0);
-const lampConeMat = new THREE.ShaderMaterial({
+const lampConeMat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
   transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
   uniforms: { ...U },
   vertexShader: `${GLSL_COMMON}

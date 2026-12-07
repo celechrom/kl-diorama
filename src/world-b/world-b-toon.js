@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DIO_WARP_OBC } from '../world/terrain-warp.js';
 
 /* ============================================================================
    WORLD-B-TOON.JS — 100% INDEPENDENT NON-PBR WOODBLOCK x LIGNE CLAIRE ENGINE
@@ -128,7 +129,7 @@ export function createToonPrintMaterial({
     ...(isSign ? { uSignMap: { value: signMap } } : {})
   };
 
-  const mat = new THREE.ShaderMaterial({
+  const mat = new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     uniforms,
     side,
     clipping: !!clippingPlanes,
@@ -288,7 +289,7 @@ export function createToonPrintMaterial({
    (#8C4B48) persis kayak tinta pagoda jauh di gambar referensi lo!
    ============================================================================ */
 export function createCreaseInkMaterial({ U }) {
-  return new THREE.ShaderMaterial({
+  return new THREE.ShaderMaterial({ onBeforeCompile: DIO_WARP_OBC,
     uniforms: {
       uNight: U.uNight,
       uSunDir: U.uSunDir,
