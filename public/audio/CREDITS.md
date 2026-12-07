@@ -1,13 +1,11 @@
-# JakSim Regional Sound Asset Library: Provenance, Credits & Licenses
+# KL Diorama Sound Assets: Provenance, Credits & Licenses
+
+KL Diorama removed the JakSim Indonesian recordings (station announcement, market, street and cafe beds). The files below are generic city, rail, weather and aircraft recordings. No recording below is from Kuala Lumpur yet.
 
 All audio assets in `public/audio/` are processed excerpts of open-licensed real-world field recordings. Provenance is documented honestly: genuine Indonesian field recordings are labeled **Indonesia Verified**, East/Southeast Asian urban equivalents are labeled **Asian Regional Proxy**, and physical transport/weather equivalents recorded outside Indonesia are explicitly labeled **Global Physical Proxy** (never misrepresented as Jakarta recordings).
 
-## Indonesia Verified Recordings
+## Southeast Asia Recordings
 
-- `station_pa_indo.mp3` — **Indonesia Verified** — Wikimedia Commons: *Train Announcement in Indonesia - Kereta Api Argo Muria.ogg* by Germartin1 (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Train_Announcement_in_Indonesia_-_Kereta_Api_Argo_Muria.ogg
-- `reg_market.mp3` — **Indonesia Verified** — Radio Aporee (`aporee_71968_84053`): *Audiowalk on Malioboro Street, Yogyakarta, Indonesia* by Eric Desjeux (CC BY / Radio Aporee) — https://archive.org/download/aporee_71968_84053/EricDesjeuxMalioboro250120.mp3
-- `reg_night_cafe_indo.mp3` — **Indonesia Verified** — Radio Aporee (`aporee_71806_83864`): *Coucou Cafe at nightfall, Tetebatu, Lombok, Indonesia* by Eric Desjeux (CC BY 3.0) — https://archive.org/download/aporee_71806_83864/TetebatuCoucouCafeatnightfallLombokIndonesia28122025.mp3
-- `reg_street_indo.mp3` — **Indonesia Verified** — Radio Aporee (`aporee_53865_61583`): *Rail line & roadside vendors, Jl. Raya Gelam, Sidoarjo, East Java, Indonesia* by Xavier Vochelle (CC BY 3.0) — https://archive.org/download/aporee_53865_61583/Gacang.mp3
 - `rain_storm.mp3` — **Indonesia Verified** — Radio Aporee (`aporee_68718_79710`): *Heavy monsoon rainstorm, Seminyak, Bali, Indonesia* (CC / Radio Aporee) — https://archive.org/download/aporee_68718_79710/062425201550VillaPinoSeminyakrainstorm.mp3
 
 ## Asian Regional Proxies (Southeast / East Asian Urban Equivalents)
@@ -17,7 +15,7 @@ All audio assets in `public/audio/` are processed excerpts of open-licensed real
 - `reg_park_birds.mp3` — **Asian Regional Proxy** — Radio Aporee (`aporee_45088_51223`): Da'an Forest Park subtropical urban birdsong (CC / Radio Aporee) — https://archive.org/download/aporee_45088_51223/soundmap201906281.mp3
 - `train_station_amb.mp3` — **Asian Regional Proxy** — Radio Aporee (`aporee_19606_22770`): Zhongli Station platform ambience (CC / Radio Aporee) — https://archive.org/download/aporee_19606_22770/SoundMap2013091616.mp3
 
-## Global Physical Proxies (Honest Origin Documented; Spectral/Physics-Shaped for Jakarta)
+## Global Physical Proxies (Honest Origin Documented; Generic)
 
 - `train_krl_roll_a.mp3` — **Global Physical Proxy** (Rudolstadt, Germany) — Radio Aporee (`aporee_12092_14178`): Exterior steel train passby on ballast rails (CC / Radio Aporee) — https://archive.org/download/aporee_12092_14178/RudolstadtBahnhofGterzugDurchfahrt.mp3
 - `train_krl_roll_b.mp3` — **Global Physical Proxy** (Basel, Switzerland) — Radio Aporee (`aporee_1782_46960`): Exterior steel train passby on tracks (CC / Radio Aporee) — https://archive.org/download/aporee_1782_46960/Aporee180203001Pasingfreighttrain.mp3

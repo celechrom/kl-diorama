@@ -12,7 +12,7 @@ export async function initTraffic(ctx) {
   const {
     Buckets, CFG, DX, PL, Qd, R, RAILPL, ROADS, SX0, SX1, SZ0, SZ1, U, chunkKey, colorize, fillAttr, groundMat, hj, loaderSet, ortho, patch, pick, renderer, rep, ribbon, rr, scene, tick0, toXZ
   } = ctx;
-  loaderSet('Menyusun graf lalu lintas…', 0.72); await tick0();
+  loaderSet('Building the traffic graph…', 0.72); await tick0();
   const DRIVE = new Set(['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'residential', 'unclassified', 'busway', 'living_street', 'service']);
   const CLSW = {
     motorway: 21, motorway_link: 8.0,
@@ -1122,7 +1122,8 @@ export async function initTraffic(ctx) {
   const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _zA = new THREE.Vector3(0, 0, 1), _xA = new THREE.Vector3(1, 0, 0);
   const VMESH = {}, PAL = {
     car: ['#f3f2ee', '#16181c', '#a8afb6', '#3d424a', '#f1f0ec', '#191c22', '#8f2222', '#1d3b66', '#cfc8b8', '#566068', '#485d50', '#b82722', '#7a6552', '#2d4e5a', '#d8dde2'],
-    taxi: ['#1982d8', '#1982d8', '#1982d8', '#1982d8', '#00c4b4', '#00c4b4', '#00c4b4', '#16191e', '#e6e9ec'],
+    taxi: JKT ? ['#1982d8', '#1982d8', '#1982d8', '#1982d8', '#00c4b4', '#00c4b4', '#00c4b4', '#16191e', '#e6e9ec']
+      : ['#c81a20', '#c81a20', '#c81a20', '#f4f4f2', '#f4f4f2', '#1a3a8c', '#16191e'], // KL: red/white budget taxis, blue premium, black executive (PROPOSED mix)
     boxvan: ['#e8eaed', '#f4f5f7', '#d2dae2', '#1f5eb0', '#e8aa14', '#c72c24', '#b4d2c8', '#224c8c', '#e6e8eb'],
     truck: ['#d8dde2', '#efefef', '#23416b', '#e26b1b', '#b62d26', '#2e6b3e', '#1f7a7a', '#d8a620'],
     container: ['#137A3C'],
@@ -1465,7 +1466,7 @@ export async function initTraffic(ctx) {
     } else if (type === 'bajaj') {
       sub = R() < 0.72 ? 'bajaj' : 'bajajOrg';
     } else if (type === 'mikro') {
-      sub = R() < 0.54 ? 'mikro' : 'angkot';
+      sub = (!JKT || R() < 0.54) ? 'mikro' : 'angkot'; // KL: no angkot
       if (sub === 'angkot') baseCol = _pickCol(ANGKOT_COL);
     }
     const fleetRow = fleetLivery.pickFleetRow(sub, colHex, R);
@@ -2001,7 +2002,7 @@ export async function initTraffic(ctx) {
     _trWant.moto = Math.round(CFG.traffic.moto * motoMul);
     _trWant.bus = Math.round(CFG.traffic.bus * busMul);
     _trWant.coach = Math.round(coachMax * busMul);
-    _trWant.bajaj = Math.round(CFG.traffic.bajaj * (0.58 + cRush * 0.42 - cLate * 0.35));
+    _trWant.bajaj = JKT ? Math.round(CFG.traffic.bajaj * (0.58 + cRush * 0.42 - cLate * 0.35)) : 0; // KL: no bajaj (Jakarta auto-rickshaw)
     _trWant.mikro = Math.round(CFG.traffic.mikro * (0.58 + cRush * 0.42 - cLate * 0.35));
 
     const want = _trWant, have = _trHave;

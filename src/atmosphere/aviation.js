@@ -931,10 +931,11 @@ export function initAviation(ctx, { cloudU, CLOUD_OVL_U }) {
   /* ================================================================
      2. HELIKOPTER TWIN-TURBINE MODERN (3 OPERATOR RESMI: POLRI, BASARNAS SAR, PELITA AIR VIP!)
      ================================================================ */
+  /* KL Diorama (PROPOSED colours, generic words; tail cells drawn by scripts/make-kl-assets.py) */
   const HELI_LIV = [
-    { name: 'Polisi Udara', upper: '#f2f5f8', lower: '#162844', stripe: '#d22027', gold: '#e5b942', fin: '#162844', finTip: '#d22027', doghouse: '#1d3252', skid: '#262b33' },
-    { name: 'Basarnas SAR', upper: '#f26518', lower: '#132a4e', stripe: '#f8d018', gold: '#ffffff', fin: '#f26518', finTip: '#f8d018', doghouse: '#d85412', skid: '#242930' },
-    { name: 'Pelita Air',   upper: '#f6f8fa', lower: '#142a48', stripe: '#ce1c24', gold: '#8cc63f', fin: '#142a48', finTip: '#ce1c24', doghouse: '#1e3554', skid: '#242930' }
+    { name: 'Polis Udara', upper: '#f2f5f8', lower: '#14285a', stripe: '#c8102e', gold: '#f2c230', fin: '#14285a', finTip: '#c8102e', doghouse: '#1b3266', skid: '#262b33' },
+    { name: 'Bomba Udara', upper: '#c8161c', lower: '#f2f2f2', stripe: '#f8d018', gold: '#ffffff', fin: '#c8161c', finTip: '#f8d018', doghouse: '#a81216', skid: '#242930' },
+    { name: 'Penyelamat',  upper: '#f6f8fa', lower: '#1d3b5c', stripe: '#e07020', gold: '#f2c230', fin: '#1d3b5c', finTip: '#e07020', doghouse: '#24456a', skid: '#242930' }
   ];
 
   const HELI_TEX = (() => {
@@ -1032,7 +1033,7 @@ export function initAviation(ctx, { cloudU, CLOUD_OVL_U }) {
         g.fillStyle = li === 1 ? '#ffffff' : '#162844';
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.fillText(li === 0 ? 'POLISI UDARA' : li === 1 ? 'BASARNAS · SAR' : 'PELITA AIR', 0, 0);
+        g.fillText(li === 0 ? 'POLIS UDARA' : li === 1 ? 'BOMBA · UDARA' : 'PENYELAMAT', 0, 0);
         g.restore();
       }
 

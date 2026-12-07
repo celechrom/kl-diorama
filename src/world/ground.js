@@ -704,7 +704,7 @@ class Buckets { constructor() { this.m = new Map(); } add(k, g) { if (!this.m.ha
    MEMBANGUN DUNIA DARI DATA
    ================================================================ */
 const PICK = [], REFL_HIDE = [], WATER_MESHES = [];
-loaderSet('Menyusun slab…', 0.12); await tick0();
+loaderSet('Building the base…', 0.12); await tick0();
 const slabDepth = 26;
 {
   /* Slab geologis tanpa tutup atas (y=-1.2) agar ruang bawah tanah (Underpass Tomang y=-4.2 m) 100% terbuka bebas tanpa langit-langit palsu! */
@@ -828,7 +828,7 @@ const slabDepth = 26;
 }
 
 /* ---------- area (taman, rumput, hutan kota, lapangan, parkir, paving, air) ---------- */
-loaderSet('Area hijau dan air…', 0.18); await tick0();
+loaderSet('Parks and water…', 0.18); await tick0();
 const AREA_KIND = { pk: [1, 0.12], gd: [1, 0.12], gr: [1, 0.11], rg: [1, 0.12], fo: [9, 0.13], sc: [9, 0.13], pi: [7, 0.13], pa: [8, 0.1], pv: [3, 0.1], pf: [3, 0.9] };
 const AREA_LBL = { pk: 'Taman', gd: 'Taman', gr: 'Rumput', rg: 'Ruang rekreasi', fo: 'Hutan kota', sc: 'Semak', pi: 'Lapangan olahraga', pa: 'Parkir', pv: 'Area pejalan kaki', pf: 'Peron', wa: 'Badan air' };
 const GREEN = [], NON_GREEN = [], WATERP = [];

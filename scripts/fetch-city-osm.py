@@ -146,6 +146,96 @@ def fetch_tile(row, col, s, w, n, e, offline=False):
     raise RuntimeError(f"tile ({row},{col}) failed: {last}")
 
 
+RAIL_QUERIES = {
+    # Route relations (members only): line code and colour for each rail way
+    "rail_routes": '[out:json][timeout:90];relation["route"~"^(train|light_rail|monorail|subway)$"]({s},{w},{n},{e});out body;',
+    # Station stop areas (name, ref codes, centre)
+    "rail_stops": '[out:json][timeout:90];relation["public_transport"="stop_area"]({s2},{w2},{n2},{e2});out center tags;',
+}
+
+
+def fetch_rail(offline=False):
+    """Fetch OSM rail route relations and station stop areas (cached in the tile cache)."""
+    out = {}
+    for key, q in RAIL_QUERIES.items():
+        cache = os.path.join(TILE_DIR, key + ".json")
+        if os.path.exists(cache) and os.path.getsize(cache) > 200:
+            out[key] = json.load(open(cache, encoding="utf-8"))
+            continue
+        if offline:
+            print(f"  [rail] no cache for {key}; rail lines and stations stay unnamed", flush=True)
+            out[key] = {"elements": []}
+            continue
+        query = q.format(s=LAT_MIN, w=LON_MIN, n=LAT_MAX, e=LON_MAX,
+                         s2=LAT_MIN - 0.008, w2=LON_MIN - 0.008, n2=LAT_MAX + 0.008, e2=LON_MAX + 0.008)
+        payload = urllib.parse.urlencode({"data": query}).encode()
+        for attempt in range(6):
+            url = ENDPOINTS[attempt % len(ENDPOINTS)]
+            try:
+                req = urllib.request.Request(url, data=payload, headers={"User-Agent": "KL-Diorama-Builder/1.0 (OpenStreetMap ODbL; github)"})
+                with urllib.request.urlopen(req, timeout=150) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+                json.dump(data, open(cache, "w", encoding="utf-8"))
+                out[key] = data
+                break
+            except Exception as err:
+                print(f"  [rail retry] {key}: {err}", flush=True)
+                time.sleep(5 * (attempt + 1))
+        else:
+            out[key] = {"elements": []}
+    return out
+
+
+def rail_line_code(tags):
+    """Short line code for a route relation: AG, SP, KJ, MR, KC (KTM Komuter), ETS, ERL, KG, PY."""
+    ref, net, name = (tags.get("ref") or ""), (tags.get("network") or ""), (tags.get("name") or "")
+    if ref in ("AG", "SP", "KJ", "MR"):
+        return ref
+    if "Komuter" in net:
+        return "KC"
+    if "ETS" in net or name.startswith("ETS"):
+        return "ETS"
+    if "ERL" in net or "Express Rail" in (tags.get("operator") or ""):
+        return "ERL"
+    if ref == "9" or "Kajang" in name:
+        return "KG"
+    if ref == "12" or "Putrajaya" in name:
+        return "PY"
+    return ref or "?"
+
+
+def apply_rail_data(L, rail):
+    """Annotate rail way records with line codes ('ln') and colours ('lc'); list station stop areas."""
+    way_lines = {}
+    for el in rail.get("rail_routes", {}).get("elements", []):
+        if el.get("type") != "relation":
+            continue
+        t = el.get("tags", {})
+        code, col = rail_line_code(t), t.get("colour")
+        for m in el.get("members", []):
+            if m.get("type") == "way" and m.get("role", "") in ("", "forward", "backward"):
+                d = way_lines.setdefault(m["ref"], {})
+                d.setdefault(code, col)
+    n = 0
+    for rec in L.values():
+        wid = int(rec["id"][1:].split("_")[0])
+        d = way_lines.get(wid)
+        if d:
+            rec["ln"] = sorted(d)
+            cols = [c for c in d.values() if c]
+            if cols:
+                rec["lc"] = cols[0]
+            n += 1
+    stations = []
+    for el in rail.get("rail_stops", {}).get("elements", []):
+        t, c = el.get("tags", {}), el.get("center")
+        if not c or not t.get("name"):
+            continue
+        stations.append([round(c["lon"], 6), round(c["lat"], 6), t["name"], t.get("ref") or ""])
+    print(f"Rail        : {n}/{len(L)} ways on a named route, {len(stations)} station stop areas", flush=True)
+    return stations
+
+
 def merge_elements(chunks):
     nodes, ways, rels = {}, {}, {}
     for data in chunks:
@@ -733,11 +823,16 @@ def compile_city(nodes, ways, rels):
         rw = tags.get("railway")
         if rw in ("rail", "subway", "light_rail", "monorail", "narrow_gauge"):
             ly = pi(tags.get("layer")) or 0
-            # Underground sections (MRT Kajang/Putrajaya, LRT Kelana Jaya city tunnel) are not drawn
-            if tags.get("tunnel") in ("yes", "true") or ly < 0:
+            # Underground sections are not drawn. MRT (subway) tunnels are skipped. LRT tunnels (Kelana Jaya city
+            # tunnel) are kept 12 m below ground and KTM covered sections at ground level, flagged "tn", so the
+            # train sim can run trains through them (the ground hides them).
+            tunnel = (tags.get("tunnel") in ("yes", "true", "building_passage") or ly < 0) and rw != "monorail"  # KL Monorail: elevated everywhere
+            if tunnel and rw == "subway":
                 continue
             bridge = tags.get("bridge") not in (None, "no", "false")
-            if rw == "monorail":
+            if tunnel:
+                y = 0 if rw in ("rail", "narrow_gauge") else -12.0
+            elif rw == "monorail":
                 y = 10.5  # KL Monorail beam is elevated along its full city route
             elif bridge or ly >= 1:
                 y = 11.5 if rw in ("subway", "light_rail") else 9.0
@@ -750,6 +845,8 @@ def compile_city(nodes, ways, rels):
                     continue
                 lid = f"w{wid}" if si == 0 else f"w{wid}_{si}"
                 rec = {"k": "l", "p": ql, "id": lid, "y": y, "n": rname, "t": rw}
+                if tunnel:
+                    rec["tn"] = 1
                 L[lid] = rec
             continue
 
@@ -889,6 +986,7 @@ def write_out(c):
         {"k": "lu", "d": c["lu"]},
         {"k": "art", "d": c["art"]},
         {"k": "pl", "d": c["places"]},
+        {"k": "rst", "d": c.get("rail_stations", [])},
     ]
     assert len(c["trees"]) % 4 == 0 and len(c["sig"]) % 2 == 0 and len(c["flag"]) % 2 == 0
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
@@ -915,7 +1013,9 @@ def main():
         nodes, ways, rels = merge_elements([json.load(open(a.raw, encoding="utf-8"))])
     else:
         nodes, ways, rels = fetch_all(a.offline)
-    write_out(compile_city(nodes, ways, rels))
+    c = compile_city(nodes, ways, rels)
+    c["rail_stations"] = apply_rail_data(c["l"], fetch_rail(a.offline or bool(a.raw)))
+    write_out(c)
 
 
 if __name__ == "__main__":

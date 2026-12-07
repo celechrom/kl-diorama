@@ -1045,7 +1045,7 @@ function tickBody(rafNow) {
 
 const __fl0 = performance.now();
 ctx.state.__warming = false; let __liveF = 0;
-loaderSet('Menyiapkan pencahayaan, atmosfer & bayangan…', 0.94); await tick0();
+loaderSet('Setting up light, atmosphere and shadows…', 0.94); await tick0();
 if (/gray/.test(location.search)) toggleGray(true);
 /* Architectural Inspection Modes (`?archDebug=clay|wire|mat|xray|normals|section|audit`
    or `window.__setArchDebugMode(mode, opts)`):
@@ -1323,7 +1323,7 @@ try {
   } else {
     renderer.compile(scene, ortho);
   }
-  loaderSet('Menyiapkan frame pertama…', 0.97);
+  loaderSet('Preparing the first frame…', 0.97);
   await new Promise(r => requestAnimationFrame(r));
   window.__compileMs = Math.round(performance.now() - __wt0); const __pu0 = performance.now();
   /* [PERF] pre-upload terukur 8–97 s di headless (sinkron finish() menahan loading) -> MATI default, hanya ?preup untuk eksperimen */
@@ -1353,10 +1353,10 @@ try {
 }
 window.__flProf = { prepMs: __prepMs, compileMs: window.__compileMs, warmupTickMs: Math.round(performance.now() - __tk0) };
 await new Promise(r => requestAnimationFrame(r));
-loaderSet('Menyiapkan tampilan…', 0.99); await tick0();
+loaderSet('Preparing the view…', 0.99); await tick0();
 if (document.fonts && document.fonts.ready) { try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 120))]); } catch (e) {} }
 await tick0();
-loaderSet('Siap', 1);
+loaderSet('Ready', 1);
 {
   let _revealed = false;
   const finishReveal = () => {

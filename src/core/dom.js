@@ -67,19 +67,14 @@ export function initDom(ctx) {
   }
 
   const LQUIP = (() => {
+    /* KL Diorama: short facts shown while the city builds (heights: Wikipedia / official figures) */
     const L = [
-      'Memuat kemacetan Jakarta…', 'Menyusun polusi Jakarta…', 'Menggali lubang galian yang sama, lagi…', 'Menyalakan klakson di lampu hijau…',
-      'Mengecor jalan yang baru dicor kemarin…', 'Menyebar ojol ngetem di depan stasiun…', 'Memasang baliho di setiap tiang…', 'Menghitung motor lawan arah…',
-      'Memanaskan aspal sampai 40°C…', 'Menyiapkan banjir kiriman dari Bogor…', 'Menunggu TransJakarta "5 menit lagi"…', 'Mengantre KRL jam lima sore…',
-      'Merapikan kabel semrawut di tiang listrik… gagal…', 'Sein kiri, belok kanan…', 'Menambah satu mal lagi di Sudirman…', 'Memasang polisi tidur tiap 10 meter…',
-      'Menyelipkan PKL di trotoar…', 'Mengatur ganjil-genap… pakai pelat kedua…', 'Menyetel AQI ke warna ungu…', 'Membangun flyover yang ujungnya macet juga…',
-      'Mencari parkir di Thamrin…', 'Tukang parkir: "terus… terus… yak!"…', 'Menjadwalkan hujan tepat jam pulang kantor…', 'Mengukur macet dalam satuan episode podcast…',
-      'Menambal jalan pakai aspal sachet…', 'Menyalakan strobo mobil yang buru-buru…', 'Mengusir motor dari jalur busway… sebentar saja…', 'Menyelimuti Monas dengan kabut tipis…',
-      'Menyalakan lampu kantor sampai subuh…', 'Menjadwalkan rapat yang cukup lewat email…', 'Memasang CCTV yang menghadap langit…', 'Menjemur kucing di atas trotoar hangat…',
-      'Mengirim promo ojol jam dua pagi…', 'Memutar dangdut dari angkot sebelah…', 'Memperpanjang antrean kopi kekinian…', 'Lampu merah 3 menit, hijau 10 detik…',
-      'Menderetkan ruko yang semuanya jual pulsa…', 'Mendaftarkan Jakarta ke lomba kota paling sabar…', 'Mengalirkan Ciliwung… dan isinya…', 'Mengecat ulang zebra cross yang tak dihiraukan…',
-      'Memasang "jalan rusak, hati-hati" sejak 2009…', 'Menambah satu lajur, menambah dua ribu mobil…', 'Menyiapkan payung untuk ojek payung…', 'Memadatkan gang senggol…',
-      'Menghitung ulang pohon di trotoar… tinggal sedikit…', 'Mengatur jam berangkat: tetap telat…',
+      'Reading OpenStreetMap for the city centre…', 'Raising the Petronas Twin Towers to 451.9 m…', 'Lifting Merdeka 118 to 678.9 m…',
+      'Putting the KL Tower antenna at 421 m…', 'Joining the Klang and Gombak rivers at Masjid Jamek…', 'Winding the clock of the Sultan Abdul Samad Building…',
+      'Raising the flag on the 95 m pole at Dataran Merdeka…', 'Planting the forest on Bukit Nanas…', 'Laying the KL Monorail beams…',
+      'Placing the LRT viaducts…', 'Setting the sun for Kuala Lumpur time (MYT)…', 'Waiting for the afternoon rain…',
+      'Asking adsb.lol for aircraft over the Klang Valley…', 'Reading Rapid KL bus positions from data.gov.my…', 'Lighting the KLCC Park fountain…',
+      'Measuring the skybridge between the twin towers…', 'Painting the zebra crossings…', 'Turning on the street lights…',
     ];
     for (let i = L.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -96,7 +91,7 @@ export function initDom(ctx) {
     return {
       end() {
         clearInterval(iv);
-        if (!hid) { hid = 1; swap('Jakarta siap. Macetnya juga.'); }
+        if (!hid) { hid = 1; swap('Kuala Lumpur is ready.'); }
       },
     };
   })();

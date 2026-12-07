@@ -85,13 +85,6 @@ export const SAMPLE_METADATA = {
     loopSuitability: 'seamless_bed', license: 'CC / Radio Aporee', attribution: 'aporee_19606_22770',
     variants: ['train_station_amb'], tier: 'rail',
   },
-  station_pa_indo: {
-    category: 'rail_pa', sourceType: 'field_recording',
-    recordingLocation: 'Indonesia (KAI Argo Muria Station PA)', authenticity: 'indonesia-verified',
-    environment: 'indonesian_station_concourse', distance: 'platform_pa', channels: 2, duration: 16.00,
-    loopSuitability: 'one_shot', license: 'CC BY-SA 4.0', attribution: 'Germartin1 / Wikimedia Commons',
-    variants: ['station_pa_indo'], tier: 'rail',
-  },
   rail_joint_0: {
     category: 'rail_joint', sourceType: 'sliced_transient',
     recordingLocation: 'Trackside rail recordings (Radio Aporee)', authenticity: 'global-physical-proxy',
@@ -203,33 +196,12 @@ export const SAMPLE_METADATA = {
     loopSuitability: 'seamless_bed', license: 'CC / Radio Aporee', attribution: 'aporee_45088_51223',
     variants: ['reg_park_birds'], tier: 'core',
   },
-  reg_market: {
-    category: 'region_market', sourceType: 'field_recording',
-    recordingLocation: 'Jl. Malioboro, Yogyakarta, Indonesia', authenticity: 'indonesia-verified',
-    environment: 'indonesian_market_street', distance: 'street_crowd', channels: 2, duration: 26.04,
-    loopSuitability: 'seamless_bed', license: 'CC / Radio Aporee', attribution: 'Eric Desjeux / aporee_71968_84053',
-    variants: ['reg_market', 'reg_street_indo'], tier: 'zone',
-  },
-  reg_street_indo: {
-    category: 'region_market', sourceType: 'field_recording',
-    recordingLocation: 'Jl. Raya Gelam, Sidoarjo, East Java, Indonesia', authenticity: 'indonesia-verified',
-    environment: 'indonesian_roadside_rail_vendors', distance: 'street_side', channels: 2, duration: 22.00,
-    loopSuitability: 'seamless_bed', license: 'CC BY 3.0', attribution: 'Xavier Vochelle / aporee_53865_61583',
-    variants: ['reg_street_indo', 'reg_market'], tier: 'zone',
-  },
   reg_night_cafe: {
     category: 'region_nightlife', sourceType: 'field_recording',
     recordingLocation: 'Asian outdoor courtyard dining (Radio Aporee)', authenticity: 'asian-regional-proxy',
     environment: 'evening_dining_terrace', distance: 'courtyard_10m', channels: 2, duration: 24.03,
     loopSuitability: 'seamless_bed', license: 'CC / Radio Aporee', attribution: 'aporee_43836_49893',
-    variants: ['reg_night_cafe', 'reg_night_cafe_indo'], tier: 'zone',
-  },
-  reg_night_cafe_indo: {
-    category: 'region_nightlife', sourceType: 'field_recording',
-    recordingLocation: 'Tetebatu, Lombok, Indonesia', authenticity: 'indonesia-verified',
-    environment: 'indonesian_evening_cafe', distance: 'terrace_8m', channels: 2, duration: 24.00,
-    loopSuitability: 'seamless_bed', license: 'CC BY 3.0', attribution: 'Eric Desjeux / aporee_71806_83864',
-    variants: ['reg_night_cafe_indo', 'reg_night_cafe'], tier: 'zone',
+    variants: ['reg_night_cafe'], tier: 'zone',
   },
   reg_city_traffic: {
     category: 'region_traffic', sourceType: 'field_recording',
@@ -396,10 +368,10 @@ export function createSampleBank(ac, opts = {}) {
       requestKeys(['reg_highway']);
     }
     if (ctxHints.market > 0.14 || ctxHints.crowd > 0.25) {
-      requestKeys(['reg_market', 'reg_street_indo']);
+      requestKeys(['reg_city_traffic']);
     }
     if (ctxHints.nightlife > 0.14) {
-      requestKeys(['reg_night_cafe_indo', 'reg_night_cafe']);
+      requestKeys(['reg_night_cafe']);
     }
     if (ctxHints.rain > 0.04 || ctxHints.wxMode >= 2) {
       requestKeys(['rain_light'], true);
@@ -414,7 +386,7 @@ export function createSampleBank(ac, opts = {}) {
         'rail_joint_0', 'rail_joint_1', 'rail_joint_2',
       ], true);
       if (ctxHints.hasKai || ctxHints.station > 0.15) {
-        requestKeys(['train_diesel_kai', 'train_station_amb', 'station_pa_indo']);
+        requestKeys(['train_diesel_kai', 'train_station_amb']);
       }
     }
     if (ctxHints.nearJet || ctxHints.skyK > 0.22) {

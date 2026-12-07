@@ -4,6 +4,8 @@ A real-time 3D architectural diorama of central Kuala Lumpur in the web browser.
 It uses real open data: OpenStreetMap for buildings, roads, rail, water and trees,
 and the Copernicus DEM for ground elevation.
 
+**Live:** https://celechrom.github.io/kl-diorama/ (GitHub Pages, built from `main` by `.github/workflows/pages.yml`).
+
 The engine is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by
 0xNihilist (MIT license). JakSim is a Jakarta diorama. KL Diorama keeps the
 engine and replaces the Jakarta data, landmarks and settings with Kuala Lumpur.
@@ -35,6 +37,8 @@ repository yet. You must fetch it before you can see Kuala Lumpur (see below).
 | Live flights | Done. adsb.lol (ODbL) through the same-site proxy `/api/adsb` (Vite dev/preview proxy and Vercel rewrite). Radar panel at true scale; 3D aircraft within 14 km at true position and heading, height not to scale |
 | Live buses | Done. Rapid KL and MRT feeder buses from data.gov.my GTFS Realtime (CC BY 4.0), snapped to OSM roads, updated every 30 s. Key **L** turns the live layer on or off (`?live=0`) |
 | Live road congestion | Not available as open data. Simulated cars stay |
+| KL rail | Done. Lines and stations from OSM route relations and stop areas: LRT Ampang/Sri Petaling (AMY, 6 cars), LRT Kelana Jaya (Innovia, 4 cars), KL Monorail (Scomi SUTRA, 4 cars, on a 0.85 m beam with T-piers), KTM Komuter (Class 92, 6 cars). Ramps where a line changes level; LRT tunnels run 12 m under the ground (hidden). Liveries are PROPOSED (no logos) |
+| JakSim assets | Replaced. Jakarta brand and government logos removed; vehicle, bus, helicopter and rail textures redrawn for KL by `scripts/make-kl-assets.py` (no logos, Malaysian plates); Indonesian sound recordings removed; new favicon |
 | Inspection mode | `?clean=1` or `window.__klClean()` hides clouds and turns off tilt-shift blur |
 
 ## Area
@@ -104,9 +108,9 @@ Useful URL options: `?ll=101.7116,3.1579` (start at a longitude, latitude),
 
 1. Fetch the live KL data and check landmark positions against OSM.
 2. Done: audit of the Jakarta coordinate rules (`docs/jakarta-rules-audit.md`).
-3. KL rail: LRT Kelana Jaya, Ampang/Sri Petaling, KL Monorail, MRT Kajang and
-   KTM liveries, routes and stations (the train sim still uses Jakarta corridor
-   names to pair rail portals).
+3. Done: KL rail (see the status table). MRT Kajang and Putrajaya lines are
+   underground in the city centre and are not shown.
 4. Bespoke KL landmark modules in `src/world/landmarks-kl/`.
-5. KL sounds (station announcements, street sound).
+5. KL sounds: real KL field recordings (station announcements, street, market).
+   Needs network access to Wikimedia Commons / archive.org.
 6. Translate the remaining Indonesian UI messages.

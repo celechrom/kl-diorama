@@ -419,7 +419,7 @@ export async function createAmbienceLayers(ac, buses, director, sampleBank) {
   regMarketLP.connect(regMarketRev).connect(reverbSend);
   if (earlySend) regMarketLP.connect(earlySend);
   const regMarketDeck = sampleBank
-    ? sampleBank.createSeamlessSampleDeck(['reg_market', 'reg_street_indo'], regMarketLP, {
+    ? sampleBank.createSeamlessSampleDeck(['reg_city_traffic'], regMarketLP, {
         label: 'market_indo', xfadeSec: 2.4, minSliceSec: 6.5, maxSliceSec: 10.2, rateDrift: 0.025, zonesPerBuf: 5,
       })
     : null;
@@ -431,7 +431,7 @@ export async function createAmbienceLayers(ac, buses, director, sampleBank) {
   regNightLP.connect(regNightRev).connect(reverbSend);
   if (earlySend) regNightLP.connect(earlySend);
   const regNightDeck = sampleBank
-    ? sampleBank.createSeamlessSampleDeck(['reg_night_cafe_indo', 'reg_night_cafe'], regNightLP, {
+    ? sampleBank.createSeamlessSampleDeck(['reg_night_cafe'], regNightLP, {
         label: 'nightlife_indo', xfadeSec: 2.3, minSliceSec: 6.2, maxSliceSec: 9.8, rateDrift: 0.025, zonesPerBuf: 5,
       })
     : null;

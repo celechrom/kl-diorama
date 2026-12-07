@@ -14,7 +14,7 @@ export async function initVegetationAndBakes(ctx) {
   const {
     Buckets, CFG, DRIVE_ANY, DX, FT, GLSL_COMMON, GPU, GREEN, HALTE_OSM, ISTANA_PLAZAS, JPO_CLEAR, LAMPS, LENGGANG, LENGGANG_IDS, LK, LMK, MA_PLAZAS, MOBILE, MODB, NON_GREEN, OCC, ORN, PICK, PL, Qd, RAILPL, REC, ROADS, SD, SIDEWALK, SW, SX0, SX1, SZ0, SZ1, T3, U, WATERP, WF, addFeat, areaR, centroid, chunkInstanced, colorize, flatPoly, goldM, hj, hoverable, inRing, insetRing, lampLM, loaderSet, mulberry, orient, patch, pts2, renderer, rep, scene, setMeta, stoneLM, tick0, waterMat, windAt
   } = ctx;
-loaderSet('Menumbuhkan pohon…', 0.52); await tick0();
+loaderSet('Growing trees…', 0.52); await tick0();
 const _vp = {}, _vpM = (k, t0) => { _vp[k] = Math.round(performance.now() - t0); };
 let _vpt = performance.now();
 const ATLAS_N = 10, CELL = Math.min(CFG.atlas, Math.floor((renderer.capabilities.maxTextureSize || 4096) / ATLAS_N)), C0 = 256; // 10 sel atlas botani (termasuk Ketapang Kencana, Bambu, Tabebuya Kuning, & Flamboyan)
@@ -1684,7 +1684,7 @@ let _hitRoad = null, _worstBld = null, _minBldSignedDist = null;
    Ini model sederhana (2D, satu lapisan ketinggian), bukan CFD: urutan besaran benar, detail pusaran tidak.
    ================================================================ */
 _vpM('treeClear', _vpt); _vpt = performance.now();
-loaderSet('Medan angin…', 0.5); await tick0();
+loaderSet('Wind field…', 0.5); await tick0();
 { const _wt0 = performance.now(), CS = 16, GW = Math.ceil(SW / CS), GH = Math.ceil(SD / CS), N = GW * GH;
   const preW = ctx.PREBAKED?.wind;
   if (preW && preW.gw === GW && preW.gh === GH && preW.bytes?.byteLength === preW.nd * N * 4) {
@@ -2127,7 +2127,7 @@ function updateTreeLOD(force) {
 
 /* ---------- tekstur yang dibake: AO kontak, kolam cahaya lampu, masker hijau (100% O(N) typed-array, NOL shadowBlur & NOL GPU readback stall!) ---------- */
 _vpM('treeGroups', _vpt); _vpt = performance.now();
-loaderSet('Membake AO kontak…', 0.62); await tick0();
+loaderSet('Baking contact shadows…', 0.62); await tick0();
 function clampBakeDims(reqW) {
   const baseCap = CFG.bakeMaxRes || (MOBILE ? 1024 : 2048);
   const maxTex = renderer?.capabilities?.maxTextureSize || 4096;

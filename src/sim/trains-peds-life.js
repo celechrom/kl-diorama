@@ -19,7 +19,7 @@ const RAIL_STATIONS = [];
   /* 1) Bangun graf rel berklaster 2.2 m (anti putus di sambungan 0.5 m & wesel Tanah Abang!) */
   const rNodes = [];
   const addRN = (pt, y) => {
-    const yg = y > 4 ? 1 : 0; let best = -1, bd = 2.2;
+    const yg = JKT ? (y > 4 ? 1 : 0) : 0; let best = -1, bd = 2.2;
     for (let i = 0; i < rNodes.length; i++) {
       if (rNodes[i].yg !== yg) continue;
       const d = Math.hypot(rNodes[i].x - pt[0], rNodes[i].z - pt[1]);
@@ -41,9 +41,16 @@ const RAIL_STATIONS = [];
     rNodes[n0].edges.push({ to: n1, si, rev: false, len: seg.pl.L, outD: d0, inD: [-d1[0], -d1[1]] });
     rNodes[n1].edges.push({ to: n0, si, rev: true,  len: seg.pl.L, outD: d1, inD: [-d0[0], -d0[1]] });
   });
-  const findRailRoute = (src, dst) => {
+  const segEndNode = (si, end) => {
+    const seg = RAILPL[si], p = end ? seg.pl.p[seg.pl.p.length - 1] : seg.pl.p[0];
+    let best = -1, bd = 2.3;
+    for (let i = 0; i < rNodes.length; i++) { const d = Math.hypot(rNodes[i].x - p[0], rNodes[i].z - p[1]); if (d < bd) { bd = d; best = i; } }
+    return best;
+  };
+  const findRailRoute = (src, dst, allow = null) => {
     const dist = new Map(), prev = new Map(), pq = [];
     for (const e of rNodes[src].edges) {
+      if (allow && !allow.has(e.si)) continue;
       const k = e.to + ':' + e.si + ':' + (e.rev ? 1 : 0);
       dist.set(k, e.len); prev.set(k, { from: null, e }); pq.push([e.len, k, e.to, e.inD]);
     }
@@ -53,6 +60,7 @@ const RAIL_STATIONS = [];
       if (d > dist.get(key)) continue;
       if (u === dst) { const path = []; let cur = key; while (cur) { const st = prev.get(cur); path.push(st.e); cur = st.from; } return path.reverse(); }
       for (const e of rNodes[u].edges) {
+        if (allow && !allow.has(e.si)) continue;
         const dot = arrD[0] * e.outD[0] + arrD[1] * e.outD[1];
         if (dot < 0.55) continue; // cegah putar balik di wesel!
         const nd = d + e.len + (1 - dot) * 400;
@@ -65,13 +73,18 @@ const RAIL_STATIONS = [];
   const buildChain = path => {
     let pts = [], ys = [];
     for (const e of path) {
-      let q = RAILPL[e.si].pl.p.slice(); if (e.rev) q.reverse();
-      const qy = q.map(() => RAILPL[e.si].y);
+      const RP = RAILPL[e.si];
+      let q = RP.pl.p.slice(); let qy = RP.yfn ? RP.pl.c.map(c => RP.yfn(c)) : q.map(() => RP.y);
+      if (e.rev) { q.reverse(); qy = qy.slice().reverse(); }
       if (!pts.length) { pts = q; ys = qy; } else { pts = pts.concat(q.slice(1)); ys = ys.concat(qy.slice(1)); }
     }
     const pl = new PL(pts);
-    const yAt = s => { let lo = 0; while (lo < pl.c.length - 2 && pl.c[lo + 1] < s) lo++; return ys[lo]; };
-    return { pl, yAt, isElev: ys[0] > 4 };
+    const yAt = s => {
+      let lo = 0; while (lo < pl.c.length - 2 && pl.c[lo + 1] < s) lo++;
+      const c0 = pl.c[lo], c1 = pl.c[lo + 1] ?? c0, t = c1 > c0 ? Math.min(1, Math.max(0, (s - c0) / (c1 - c0))) : 0;
+      return ys[lo] + ((ys[lo + 1] ?? ys[lo]) - ys[lo]) * t;
+    };
+    return { pl, yAt, isElev: ys[0] > 4, pts, ys };
   };
   /* Temukan portal tepi slab & pasangkan 6 koridor utama secara unik (2 Viaduk Bogor + 2 Duri-Tanah Abang-Manggarai + 2 Duri-Tanah Abang-Merak) */
   const portals = []; rNodes.forEach((nd, ni) => { if (atEdge([nd.x, nd.z])) portals.push(ni); });
@@ -89,7 +102,7 @@ const RAIL_STATIONS = [];
     { name: 'Rangkas-B',  a: [-4450, 4937], b: [-2834,-1984], yg: 0, kaiMix: false, nTrains: 2 },
   ];
   const MAIN = [];
-  for (const sp of CORR_SPECS) {
+  for (const sp of (JKT ? CORR_SPECS : [])) {
     const pA = nearP(sp.a[0], sp.a[1], sp.yg), pB = nearP(sp.b[0], sp.b[1], sp.yg);
     if (pA < 0 || pB < 0 || pA === pB) continue;
     const rt = findRailRoute(pA, pB);
@@ -213,6 +226,75 @@ const RAIL_STATIONS = [];
       byN['Rangkas-B'].sharedTrunkCorr  = byN['Cikarang-B']; byN['Rangkas-B'].sharedTrunkMode  = 'end';
     }
   }
+  /* ===================== KL Diorama rail services (JKT off) =====================
+     Lines come from OSM route relations (way tag 'ln' set by scripts/fetch-city-osm.py).
+     Each service: the longest track chains in its subgraph (both tracks, and each visible piece between tunnels).
+     Direction: left-hand running (INFERRED for KTM and Rapid KL lines): a chain runs so that its partner track is on its right.
+     A chain end that is not at the slab edge is a tunnel portal or a terminus: cars past it are hidden. */
+  const KL_SVC = [
+    { key: 'ag', codes: ['AG', 'SP'], svc: 'lrt', fleet: 'amy', kind: 'lrt' },
+    { key: 'kj', codes: ['KJ'], svc: 'kj', fleet: 'kj', kind: 'lrt' },
+    { key: 'mr', codes: ['MR'], svc: 'mono', fleet: 'mono', kind: 'mono' },
+    { key: 'kc', codes: ['KC', 'ETS'], svc: 'krl', fleet: 'ktm92', kind: 'ktm' },
+  ];
+  if (!JKT) {
+    for (const S of KL_SVC) {
+      const allow = new Set();
+      RAILPL.forEach((seg, si) => { if ((seg.r?.ln || []).some(c => S.codes.includes(c))) allow.add(si); });
+      if (!allow.size) continue;
+      const chains = [];
+      for (let iter = 0; iter < 6; iter++) {
+        const deg = new Map();
+        for (const si of allow) for (const ni of [segEndNode(si, 0), segEndNode(si, 1)]) if (ni >= 0) deg.set(ni, (deg.get(ni) || 0) + 1);
+        const ends = [...deg.entries()].filter(([ni, d]) => d === 1 || atEdge([rNodes[ni].x, rNodes[ni].z])).map(([ni]) => ni);
+        let best = null, bestL = 0;
+        for (let a = 0; a < ends.length; a++) for (let b = 0; b < ends.length; b++) {
+          if (a === b) continue;
+          const rt = findRailRoute(ends[a], ends[b], allow);
+          if (!rt) continue;
+          const L = rt.reduce((acc, e) => acc + e.len, 0);
+          if (L > bestL) { bestL = L; best = rt; }
+        }
+        if (!best || bestL < 380) break;
+        for (const e of best) allow.delete(e.si);
+        chains.push(buildChain(best));
+      }
+      /* left-hand running: reverse a chain if its nearest partner of the same service lies on its left */
+      for (const ch of chains) {
+        const [mx, mz, tx, tz] = ch.pl.at(ch.pl.L * 0.5);
+        let bd = 40, side = 0;
+        for (const o of chains) {
+          if (o === ch) continue;
+          const [d, , bp] = near(o.pl, mx, mz);
+          if (bp && d < bd) { bd = d; side = (bp[0] - mx) * (-tz) + (bp[1] - mz) * tx; }
+        }
+        if (side < 0) {
+          const pts = ch.pts.slice().reverse(), ys = ch.ys.slice().reverse();
+          const pl = new PL(pts);
+          ch.pl = pl; ch.pts = pts; ch.ys = ys;
+          ch.yAt = s2 => {
+            let lo = 0; while (lo < pl.c.length - 2 && pl.c[lo + 1] < s2) lo++;
+            const c0 = pl.c[lo], c1 = pl.c[lo + 1] ?? c0, t = c1 > c0 ? Math.min(1, Math.max(0, (s2 - c0) / (c1 - c0))) : 0;
+            return ys[lo] + ((ys[lo + 1] ?? ys[lo]) - ys[lo]) * t;
+          };
+        }
+      }
+      /* keep chains whose ends are at the slab edge or underground (tunnel); a chain that ends at a junction or yard would make trains vanish in view */
+      const okEnd = (ch, s0) => { const p = ch.pl.at(s0); return atEdge(p) || ch.yAt(s0) < -3; };
+      chains.splice(0, chains.length, ...chains.filter(ch => okEnd(ch, 0) && okEnd(ch, ch.pl.L)));
+      chains.forEach((ch, i) => {
+        const p0 = ch.pl.p[0], p1 = ch.pl.p[ch.pl.p.length - 1];
+        Object.assign(ch, {
+          corrName: `KL-${S.key}-${i}`, klSvc: S, kaiMix: false, dir: 1,
+          nTrains: ch.pl.L > 1800 ? 2 : 1,
+          isLRT: S.kind !== 'ktm', isElev: Math.max(...ch.ys) > 4,
+          portalA: !atEdge(p0), portalB: !atEdge(p1),
+        });
+        MAIN.push(ch);
+      });
+    }
+    window.__klRail = MAIN.map(c => ({ name: c.corrName, L: Math.round(c.pl.L), portalA: c.portalA, portalB: c.portalB, trains: c.nTrains }));
+  }
   /* Daftar stasiun pemberhentian presisi 1:1 dengan geometri gedung/kanopi stasiun 3D aktual!
      (KAI Eksekutif HANYA Gambir, KA Bandara ARS HANYA Tanah Abang & BNI City, KRL skip Gambir, MRT & LRT khusus jalurnya!) */
   const gambirXZ = ctx.state.GAMBIR?.c || [341.9, -778.3];
@@ -241,7 +323,30 @@ const RAIL_STATIONS = [];
   addStn('Stasiun LRT Kuningan', [630.1, 5001.5], ['lrt'], 'lrt', 10.5);
   }
   /* Tambahkan HANYA stasiun KRL OSM bernama lain (Cikini/Sawah Besar bila masuk slab); abaikan poligon tanpa nama agar nol stop hantu di tengah rel! */
-  for (const r of REC.b) {
+  /* KL Diorama: stations from OSM public_transport=stop_area relations (name, ref codes, centre). Ref prefix -> service. */
+  if (!JKT) {
+    const svcOf = ref => {
+      const out = new Set();
+      for (const code of String(ref || '').split(';')) {
+        const p = code.trim().replace(/[0-9]+[A-Z]?$/, '');
+        if (/^(AG|SP)$/.test(p)) out.add('lrt');
+        else if (p === 'KJ') out.add('kj');
+        else if (p === 'MR') out.add('mono');
+        else if (/^(KA|KC|KD)$/.test(p)) out.add('krl');
+      }
+      return [...out];
+    };
+    for (const [lon, lat, name, ref] of (ctx.DX?.rst?.d || [])) {
+      let svcs = svcOf(ref);
+      if (!svcs.length && /^(Kuala Lumpur|KTM )/i.test(name)) svcs = ['krl'];
+      if (!svcs.length) continue;
+      const code = String(ref || '').split(';')[0].trim();
+      const label = `${code ? code + ' ' : ''}${name.replace(/^KTM\s+/i, '').replace(/\s*\(.*\)\s*$/, '')}`;
+      const kind = svcs[0];
+      addStn(label, toXZ(lon, lat), svcs, kind === 'krl' ? 'krl' : 'lrt', kind === 'krl' ? 1.1 : kind === 'mono' ? 10.9 : 11.9);
+    }
+  }
+  for (const r of (JKT ? REC.b : [])) {
     if (r.t !== 'train_station' || !r.n || /Gambir|MRT|LRT|BNI|Sudirman|Karet|Tanah Abang|Palmerah|Juanda|Gondangdia/i.test(r.n)) continue;
     const pt = centroid(orient(r.r.map(pts2))[0]);
     const isElevStn = /Gondangdia|Juanda|Sawah Besar|Cikini/i.test(r.n);
@@ -250,8 +355,8 @@ const RAIL_STATIONS = [];
   for (const c of MAIN) {
     c.stopsBySvc = {};
     c.stopMetaBySvc = {};
-    for (const svc of ['krl', 'kai', 'ars', 'mrt', 'lrt']) {
-      const snapR = svc === 'lrt' ? 46 : 58; /* 58 m memastikan seluruh 6 jalur Stasiun Tanah Abang Baru & multi-jalur lain terikat 100%! */
+    for (const svc of ['krl', 'kai', 'ars', 'mrt', 'lrt', 'kj', 'mono']) {
+      const snapR = !JKT ? 85 : svc === 'lrt' ? 46 : 58; /* 58 m memastikan seluruh 6 jalur Stasiun Tanah Abang Baru & multi-jalur lain terikat 100%! */
       const raw = STN.filter(st => st[2].includes(svc))
         .map(([n, p]) => { const [d, s, bp] = near(c.pl, p[0], p[1]); return { name: n, d, s, x: bp ? bp[0] : p[0], z: bp ? bp[1] : p[1] }; })
         .filter(item => item.d < snapR)
@@ -266,7 +371,7 @@ const RAIL_STATIONS = [];
       c.stopsBySvc[svc] = dedup;
       c.stopMetaBySvc[svc] = meta;
     }
-    c.stops = c.isLRT ? c.stopsBySvc.lrt : c.isMRT ? c.stopsBySvc.mrt : c.stopsBySvc.krl;
+    c.stops = c.klSvc ? c.stopsBySvc[c.klSvc.svc] : c.isLRT ? c.stopsBySvc.lrt : c.isMRT ? c.stopsBySvc.mrt : c.stopsBySvc.krl;
   }
   const CH = MAIN.slice();
   const NCAR = 8, PITCH = 20.5, LEN = NCAR * PITCH, VMAX = 16.5, ACC = 0.75, DEC = 0.9;
@@ -307,14 +412,18 @@ const RAIL_STATIONS = [];
       if (vLight > 2.5 && vLight < 3.5) totalEmissiveRadiance += vec3(1.0,0.5,0.1) * (0.5 + 2.2*uNight) * (0.75 + 0.25*step(0.5, fract(vWPos.y*30.0)));
       if (vLight > 3.5) totalEmissiveRadiance += vec3(0.86,0.91,1.0) * uNight * 0.90; /* lampu kabin penumpang & skylight Panoramic */`); });
   /* Geometri kereta api Indonesia pahatan tektonik (CC206, CC203, SSNG+Panoramic+Pembangkit, KRL JR205/CLI-125/TM6000, ARS EA203, MRT Ratangga, LRT Jabodebek) + Atlas Logo Resmi + Jembatan Kopler Dinamis! */
-  const { G, CAR_DIMS, railLogoMat } = buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP: CLIP });
+  const { G, CAR_DIMS, railLogoMat } = buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP: CLIP, kl: !JKT });
   const IM = (g, m, n, cast = true) => { const im = new THREE.InstancedMesh(g, m, n); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.castShadow = cast; if (cast) im.userData.dyn = true; im.receiveShadow = true; im.frustumCulled = false; im.count = 0; im.visible = false; im._n = 0; im._n0 = 0; scene.add(im); return im; };
   /* Helper hitung offset kumulatif presisi tiap gerbong berdasarkan dimensi fisik CAR_DIMS -> NOL celah kosong antara lokomotif & gerbong maupun antar-gerbong! */
   const buildConsistLayout = (series, nCars) => {
     const cars = [];
     for (let i = 0; i < nCars; i++) {
       let d;
-      if (series === 'cc206_ssng') d = i === 0 ? CAR_DIMS.cc206 : CAR_DIMS.kai;
+      if (series === 'kl_amy') d = (i === 0 || i === nCars - 1) ? CAR_DIMS.klAmyCab : CAR_DIMS.klAmyMid;
+      else if (series === 'kl_kj') d = (i === 0 || i === nCars - 1) ? CAR_DIMS.lrtCab : CAR_DIMS.lrtMid;
+      else if (series === 'kl_ktm92') d = (i === 0 || i === nCars - 1) ? CAR_DIMS.klKtmCab : CAR_DIMS.klKtmMid;
+      else if (series === 'kl_mono') d = (i === 0 || i === nCars - 1) ? CAR_DIMS.klMonoCab : CAR_DIMS.klMonoMid;
+      else if (series === 'cc206_ssng') d = i === 0 ? CAR_DIMS.cc206 : CAR_DIMS.kai;
       else if (series === 'cc203_argo') d = i === 0 ? CAR_DIMS.cc203 : CAR_DIMS.kai;
       else if (series === 'lrt_inka') d = (i === 0 || i === nCars - 1) ? CAR_DIMS.lrtCab : CAR_DIMS.lrtMid;
       else if (series === 'mrt_ratangga') d = (i === 0 || i === nCars - 1) ? CAR_DIMS.mrtCab : CAR_DIMS.mrtMid;
@@ -341,6 +450,7 @@ const RAIL_STATIONS = [];
     return { cars, tLen: cursor };
   };
   let nKRL = 0, nCLI = 0, nTM = 0, nKAI = 0, nKAI203 = 0, nMRT = 0, nLRT = 0, nARS = 0;
+  const klFleetN = {};
   let krlCycle = 0, kaiCycle = 0;
   for (const c of MAIN) {
     const nTr = c.nTrains || 2;
@@ -352,13 +462,15 @@ const RAIL_STATIONS = [];
          - Cikarang-A/B (k=1): KA Bandara Soekarno-Hatta ARS EA203 6-gerbong + logo KAI Bandara
          - Bogor-A/B (k=1): KAI Jarak Jauh bergantian CC206 + SSNG (Pembangkit P + Eksekutif + Panoramic!) & CC203 + Eksekutif Argo!
          - KRL Commuter Line: rotasi nyata CLI-125 (CRRC 2025+), Ex-JR 205, dan Tokyo Metro 6000! */
-      const isLRT = Boolean(c.isLRT);
-      const isMRT = Boolean(c.isMRT);
-      const isARS = Boolean(!isLRT && !isMRT && /Cikarang/i.test(c.corrName || '') && k === 1);
-      const isKAI = Boolean(!isLRT && !isMRT && !isARS && c.kaiMix && k === 1);
-      const service = isLRT ? 'lrt' : isMRT ? 'mrt' : isARS ? 'ars' : isKAI ? 'kai' : 'krl';
-      let series = 'jr205';
-      if (isLRT) { nLRT++; series = 'lrt_inka'; }
+      const KLS = c.klSvc || null;
+      const isLRT = KLS ? KLS.kind !== 'ktm' : Boolean(c.isLRT);
+      const isMRT = KLS ? false : Boolean(c.isMRT);
+      const isARS = Boolean(!KLS && !isLRT && !isMRT && /Cikarang/i.test(c.corrName || '') && k === 1);
+      const isKAI = Boolean(!KLS && !isLRT && !isMRT && !isARS && c.kaiMix && k === 1);
+      const service = KLS ? KLS.svc : isLRT ? 'lrt' : isMRT ? 'mrt' : isARS ? 'ars' : isKAI ? 'kai' : 'krl';
+      let series = KLS ? 'kl_' + KLS.fleet : 'jr205';
+      if (KLS) { klFleetN[KLS.fleet] = (klFleetN[KLS.fleet] || 0) + 1; }
+      else if (isLRT) { nLRT++; series = 'lrt_inka'; }
       else if (isMRT) { nMRT++; series = 'mrt_ratangga'; }
       else if (isARS) { nARS++; series = 'ars_ea203'; }
       else if (isKAI) {
@@ -370,10 +482,11 @@ const RAIL_STATIONS = [];
         else if (mod === 1) { nKRL++; series = 'jr205'; }
         else { nTM++; series = 'tm6000'; }
       }
-      const nCars = (isLRT || isMRT || isARS) ? 6 : NCAR;
-      const carPitch = isLRT ? 18.5 : PITCH;
+      const nCars = KLS ? ((KLS.fleet === 'amy' || KLS.fleet === 'ktm92') ? 6 : 4) : (isLRT || isMRT || isARS) ? 6 : NCAR;
+      const carPitch = KLS ? (KLS.fleet === 'amy' ? 14.5 : KLS.fleet === 'ktm92' ? 23.6 : KLS.fleet === 'mono' ? 11.0 : 18.5) : isLRT ? 18.5 : PITCH;
       const layout = buildConsistLayout(series, nCars);
-      const T = { c, dir: c.dir, h: 0, v: 0, dwell: 0, dwellTotal: 0, doorOpen: 0, stopInfo: null, doorSpots: [], idle: 0, done: new Set(), id: TRAINS.length, isKAI, isMRT, isLRT, isARS, service, series, nCars, carPitch, carLayout: layout.cars, tLen: layout.tLen, turnPause: 0 };
+      const T = { c, dir: c.dir, h: 0, v: 0, dwell: 0, dwellTotal: 0, doorOpen: 0, stopInfo: null, doorSpots: [], idle: 0, done: new Set(), id: TRAINS.length, isKAI, isMRT, isLRT, isARS, service, series, nCars, carPitch, carLayout: layout.cars, tLen: layout.tLen, turnPause: 0,
+        klFleet: KLS?.fleet || null, doorScale: KLS ? (G.kl?.[KLS.fleet]?.scale || 1) : 1, noDoors: KLS?.fleet === 'mono', bogieHalf: KLS ? (KLS.fleet === 'mono' ? 3.4 : KLS.fleet === 'amy' ? 4.6 : KLS.fleet === 'ktm92' ? 7.8 : 6.0) : 0 };
       const L = c.pl.L, tLen = layout.tLen;
       let hs;
       if (c.isLrtSB) {
@@ -502,10 +615,26 @@ const RAIL_STATIONS = [];
     arsHead, arsTail, arsMid, arsMidP, arsDCab, arsDMid,
     trainGangway, trainLocoCoupler,
   ];
+  /* KL Diorama fleet pools (no decal meshes: KL trains carry no logos) */
+  const KL_POOLS = {};
+  if (G.kl) for (const [fleet, n] of Object.entries(klFleetN)) {
+    const g = G.kl[fleet], nc = (fleet === 'amy' || fleet === 'ktm92') ? 6 : 4;
+    const P = {
+      head: IM(g.head, krlMat, Math.max(1, n), true), tail: IM(g.tail, krlMat, Math.max(1, n), true),
+      mid: IM(g.mid, krlMat, Math.max(1, n * nc), true),
+    };
+    P.midP = g.midP && g.midP !== g.mid ? IM(g.midP, krlMat, Math.max(1, n * nc), true) : P.mid;
+    P.ms = [...new Set([P.head, P.tail, P.mid, P.midP, trainGangway])];
+    KL_POOLS[fleet] = P;
+    for (const m of P.ms) if (m !== trainGangway) TRAIN_MESHES.push(m);
+  }
   const TRAIN_POOL = { meshes: TRAIN_MESHES, gangway: trainGangway, locoCoupler: trainLocoCoupler };
   for (let i = 0; i < TRAINS.length; i++) {
     const T = TRAINS[i];
-    if (T.isLRT) {
+    const KP = T.klFleet && KL_POOLS[T.klFleet];
+    if (KP) {
+      T.head = KP.head; T.tail = KP.tail; T.mid = KP.mid; T.midP = KP.midP; T.dCab = null; T.dMid = null; T.ms = KP.ms;
+    } else if (T.isLRT) {
       T.head = lrtHead; T.tail = lrtTail; T.mid = lrtMid; T.midP = lrtMid; T.dCab = lrtDCab; T.dMid = lrtDMid; T.ms = _lrtMs;
     } else if (T.isMRT) {
       T.head = mrtHead; T.tail = mrtTail; T.mid = mrtMid; T.midP = mrtMidP; T.dCab = mrtDCab; T.dMid = mrtDMid; T.ms = _mrtMs;
@@ -673,6 +802,7 @@ const RAIL_STATIONS = [];
     scene.add(trm);
   }
   Object.assign(TRAINS, { NCAR, PITCH, LEN, VMAX, ACC, DEC, MAIN, CLIP, pool: TRAIN_POOL, meshes: TRAIN_MESHES });
+  if (!JKT) window.__klTrains = TRAINS; // KL debug / tests
 }
 const TRAIN_MESHES = TRAINS.meshes || [];
 const railCrossings = createRailCrossingSystem(ctx);
@@ -875,7 +1005,7 @@ function stepTrain(dt) {
     } else {
       T.doorOpen = 0;
       T.stopInfo = null;
-      const svcVmax = T.isLRT ? 15.2 : (T.isARS || T.isKAI) ? 16.8 : VMAX;
+      const svcVmax = T.klFleet === 'mono' ? 12.5 : T.isLRT ? 15.2 : (T.isARS || T.isKAI) ? 16.8 : VMAX;
       let vt = svcVmax;
       /* Perlambat halus saat LRT-NB memasuki wesel gunting & sepur pembalik Dukuh Atas BSI! */
       if (c.isLrtNB && T.h > (c.dukuhS || L) + 12) {
@@ -933,7 +1063,7 @@ function stepTrain(dt) {
     for (let mi = 0; mi < tMs.length; mi++) tMs[mi]._n0 = tMs[mi]._n;
     const bm0 = nBm;
     let anyInSlab = false;
-    const bogieHalf = T.isLRT ? 6.0 : 6.8;
+    const bogieHalf = T.bogieHalf || (T.isLRT ? 6.0 : 6.8);
     const cLay = T.carLayout;
     let prevRearX = 0, prevRearY = 0, prevRearZ = 0, hasPrevRear = false;
     for (let i = 0; i < nCars; i++) {
@@ -945,6 +1075,9 @@ function stepTrain(dt) {
       const cx0 = (_trA[0] + _trB[0]) * 0.5, cz0 = (_trA[1] + _trB[1]) * 0.5;
       /* Sembunyikan gerbong MRT saat seluruh bodi berada jauh di dalam terowongan tertutup (z < 5518; kepala muncul mulus tepat di mulut gelap z=5536!) */
       if (T.isMRT && (cz0 < 5518 || sc < -4 || sc > L + 18)) { hasPrevRear = false; continue; }
+      /* KL: cars inside a tunnel portal (chain end not at the slab edge) stay hidden */
+      if ((c.portalA && sc < 3) || (c.portalB && sc > L - 3)) { hasPrevRear = false; continue; }
+      if (c.klSvc && c.yAt(Math.max(0, Math.min(L, sc))) < -3.5) { hasPrevRear = false; continue; } // KL: underground (tunnel) cars are not drawn
       if (cx0 > SX0 - 16 && cx0 < SX1 + 16 && cz0 > SZ0 - 16 && cz0 < SZ1 + 16) anyInSlab = true;
       const carVis = inView(cx0, cz0, 95);
       if (!carVis && !(T.doorOpen > 0.35 && !(T.isKAI && i === 0))) { hasPrevRear = false; continue; }
@@ -995,14 +1128,14 @@ function stepTrain(dt) {
       prevRearX = curRearX; prevRearY = curRearY; prevRearZ = curRearZ; hasPrevRear = carVis;
       if (drawCar) _tm.compose(_tp.set(cx0, ry0, cz0), _tq, _t1);
       /* PINTU GESER TERANIMASI & REKAM KOORDINAT PINTU TERBUKA UNTUK BOARDING/ALIGHTING PENUMPANG! */
-      if (T.doorOpen > 0.02 && !(T.isKAI && i === 0)) {
+      if (T.doorOpen > 0.02 && !T.noDoors && !(T.isKAI && i === 0)) {
         const dXs = T.isLRT ? _lrtDoorXs : (T.isARS || T.isKAI) ? _arsDoorXs : _krlDoorXs;
         const halfW = T.isLRT ? 1.35 : 1.44;
         const doorY = T.isLRT ? 1.98 : 1.94;
         const openW = Math.max(0.08, 1.24 * T.doorOpen);
         const leafSlide = 0.31 + 0.58 * T.doorOpen;
         for (let di = 0; di < dXs.length; di++) {
-          const dxLocal = dXs[di];
+          const dxLocal = dXs[di] * (T.doorScale || 1);
           for (const sd of [-1, 1]) {
             if (drawCar && nDO < MAX_DOOR_APERTURES) {
               _doorOff.set(dxLocal, doorY, sd * (halfW + 0.015)).applyQuaternion(_tq);
@@ -1088,7 +1221,7 @@ function stepTrain(dt) {
    - Duduk HANYA di bangku/kursi/warung/amfiteater nyata (WORLD_ANCHORS.seats, NOL duduk di udara!)
    - Gestur hidup: jalan, lari jogging, ngobrol berpasangan, cek HP/foto, toleh kiri-kanan di zebra cross, duduk
    ============================================================================ */
-loaderSet('Pejalan kaki & kehidupan kota…', 0.82); await tick0();
+loaderSet('Pedestrians and city life…', 0.82); await tick0();
 
 const MONAS_C = ctx.state.MONAS?.c || toXZ(106.82714, -6.17539);
 const HI_C = ctx.state.HI?.c || toXZ(106.82300, -6.19498);

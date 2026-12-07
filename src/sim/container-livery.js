@@ -39,13 +39,13 @@ export const TRACTOR_CAB_PALETTE = [
 ];
 
 const LINES = [
-  { id: 'evergreen', name: 'EVERGREEN',   bg: '#007A3D', fg: '#FFFFFF', acc: '#005A2C', code: 'EGHU 941280', iso: '45G1', plate: 'B 9412 TEU' },
-  { id: 'maersk',    name: 'MAERSK',      bg: '#42B0D5', fg: '#FFFFFF', acc: '#1F7FA3', code: 'MSKU 782410', iso: '45G1', plate: 'B 9782 UIU' },
-  { id: 'one',       name: 'ONE',         bg: '#DF0D7A', fg: '#FFFFFF', acc: '#A8075B', code: 'ONEU 514920', iso: '45G1', plate: 'B 9514 PEU' },
-  { id: 'meratus',   name: 'MERATUS',     bg: '#0B3B73', fg: '#FFFFFF', acc: '#E31E33', code: 'MRTU 408215', iso: '45G1', plate: 'B 9408 UEU' },
-  { id: 'spil',      name: 'SPIL',        bg: '#C8232C', fg: '#FFFFFF', acc: '#1A4B8C', code: 'SPIL 629104', iso: '45G1', plate: 'B 9629 SEU' },
-  { id: 'msc',       name: 'MSC',         bg: '#D69618', fg: '#14161A', acc: '#14161A', code: 'MSCU 842911', iso: '45G1', plate: 'B 9842 UJU' },
-  { id: 'hapag',     name: 'Hapag-Lloyd', bg: '#EA5E12', fg: '#FFFFFF', acc: '#0F366E', code: 'HLXU 318740', iso: '45G1', plate: 'B 9318 TEU' },
+  { id: 'evergreen', name: 'EVERGREEN',   bg: '#007A3D', fg: '#FFFFFF', acc: '#005A2C', code: 'EGHU 941280', iso: '45G1', plate: 'WTE 9412' },
+  { id: 'maersk',    name: 'MAERSK',      bg: '#42B0D5', fg: '#FFFFFF', acc: '#1F7FA3', code: 'MSKU 782410', iso: '45G1', plate: 'WUI 9782' },
+  { id: 'one',       name: 'ONE',         bg: '#DF0D7A', fg: '#FFFFFF', acc: '#A8075B', code: 'ONEU 514920', iso: '45G1', plate: 'WPE 9514' },
+  { id: 'meratus',   name: 'MERATUS',     bg: '#0B3B73', fg: '#FFFFFF', acc: '#E31E33', code: 'MRTU 408215', iso: '45G1', plate: 'WUE 9408' },
+  { id: 'spil',      name: 'SPIL',        bg: '#C8232C', fg: '#FFFFFF', acc: '#1A4B8C', code: 'SPIL 629104', iso: '45G1', plate: 'WSE 9629' },
+  { id: 'msc',       name: 'MSC',         bg: '#D69618', fg: '#14161A', acc: '#14161A', code: 'MSCU 842911', iso: '45G1', plate: 'WUJ 9842' },
+  { id: 'hapag',     name: 'Hapag-Lloyd', bg: '#EA5E12', fg: '#FFFFFF', acc: '#0F366E', code: 'HLXU 318740', iso: '45G1', plate: 'WTE 9318' },
 ];
 
 function drawCorrugation(c, x, y, w, h, step = 18, strength = 0.14) {

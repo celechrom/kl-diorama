@@ -25,12 +25,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const N_ROWS = 6;
 
 export const TJ_FLEET_PALETTE = [
-  new THREE.Color('#0E58BC'), // Row 0: Classic Royal Blue BRT
-  new THREE.Color('#1168DB'), // Row 1: EV Bus Listrik Electric Blue
-  new THREE.Color('#D94B9A'), // Row 2: Bus Pink Khusus Wanita
-  new THREE.Color('#E64A28'), // Row 3: Metrotrans Coral Orange
-  new THREE.Color('#0C4FA8'), // Row 4: Classic Royal Blue West Corridor
-  new THREE.Color('#00C49A'), // Row 5: BYD K9 Mint-Teal EV Bus Listrik #INTEGRASI
+  /* KL Diorama: generic city bus liveries (scripts/make-kl-assets.py), lower body band colour per atlas row */
+  new THREE.Color('#C81E28'), // Row 0: BAS BANDAR red
+  new THREE.Color('#1E9A5A'), // Row 1: BAS ELEKTRIK green
+  new THREE.Color('#7A1E32'), // Row 2: BAS BANDAR maroon
+  new THREE.Color('#E66E1E'), // Row 3: BAS BANDAR orange
+  new THREE.Color('#1856AA'), // Row 4: BAS BANDAR blue
+  new THREE.Color('#00968C'), // Row 5: BAS ELEKTRIK teal
 ];
 
 /* Helper to build a UV-mapped quad with local v in [0,1] (mapped to row in shader) & doorMask in aDoor */

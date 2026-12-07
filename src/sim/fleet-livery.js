@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
- * Unified Jakarta Real-Brand Fleet Livery & Decal System
+ * Fleet Livery & Decal System (KL Diorama: rows redrawn as plain KL liveries by scripts/make-kl-assets.py;
+ * the row list below is the original JakSim order, which the KL atlas keeps by vehicle type)
  *
  * Uses ONE shared 2048x2688 official vector atlas (`public/logos/fleet-livery-atlas.png`,
  * 21 authentic Indonesian fleet rows x 128px) and ONE shared PBR material (`fleetLivery`)
@@ -35,17 +36,18 @@ const N_ROWS = 21;
 
 /* Factory-matched body/chassis base colors per branded fleet row so surrounding paint never clashes with official wrap */
 export const FLEET_BODY_COL = {
-  3: new THREE.Color('#cc2028'),  // SIG Semen Indonesia Ready Mix
-  4: new THREE.Color('#f2f4f7'),  // JNE Express
-  5: new THREE.Color('#d62028'),  // J&T Express
-  6: new THREE.Color('#f4f6f8'),  // Indomaret
-  7: new THREE.Color('#d62228'),  // Alfamart
-  8: new THREE.Color('#ec6814'),  // Pos Indonesia (POSIND)
-  9: new THREE.Color('#eef6fc'),  // Aqua
-  13: new THREE.Color('#d42228'), // Jakarta Explorer TransJakarta Wisata Double-Decker
-  14: new THREE.Color('#f3f4f6'), // PO Sinar Jaya
-  15: new THREE.Color('#b61e28'), // PO Rosalia Indah
-  16: new THREE.Color('#103b7a'), // Perum DAMRI Bandara
+  /* KL Diorama rows (scripts/make-kl-assets.py): plain liveries, no brand logos */
+  3: new THREE.Color('#d6d8da'),  // KONKRIT SIAP CAMPUR (ready-mix)
+  4: new THREE.Color('#f6f6f6'),  // KURIER EKSPRES
+  5: new THREE.Color('#c41e24'),  // KARGO DARAT
+  6: new THREE.Color('#ecf2fa'),  // BEKALAN RUNCIT
+  7: new THREE.Color('#faf6e6'),  // PENGEDARAN BORONG
+  8: new THREE.Color('#fafafa'),  // MEL DAN BUNGKUSAN
+  9: new THREE.Color('#3ca0dc'),  // AIR MINUMAN
+  13: new THREE.Color('#562878'), // BAS PELANCONG KL (double-decker)
+  14: new THREE.Color('#163e8c'), // BAS EKSPRES (north)
+  15: new THREE.Color('#464a52'), // BAS EKSPRES (south)
+  16: new THREE.Color('#fafafa'), // BAS LAPANGAN TERBANG
 };
 
 function makeQuad(w, h, u0, u1, v0, v1, rx, ry, rz, tx, ty, tz) {

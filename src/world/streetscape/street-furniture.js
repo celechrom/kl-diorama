@@ -105,7 +105,7 @@ sigMesh.castShadow = sigMesh.receiveShadow = true; sigMesh.computeBoundingSphere
 function updateSignals() { const c = new THREE.Color(); SIGPOLE.forEach((p, k) => { const st = p.s ? sigState(p.s.sig, p.grp ?? (k % 2)) : 'y'; sigMesh.setColorAt(k, c.setRGB(st === 'g' ? 0.1 : 1, st === 'g' ? 1 : st === 'y' ? 0.6 : 0.05, st === 'g' ? 0.35 : 0.02)); }); if (sigMesh.instanceColor) sigMesh.instanceColor.needsUpdate = true; }
 
 /* ---------- kerb + EKSPOR TROTOAR BERSIH ASPAL & GEDUNG (WORLD_ANCHORS.sidewalks) ---------- */
-loaderSet('Kerb & halte…', 0.74); await tick0();
+loaderSet('Kerbs and bus stops…', 0.74); await tick0();
 { const Bk = new Buckets(), ST = 3.2;
   const swOut = ctx.WORLD_ANCHORS ? ctx.WORLD_ANCHORS.sidewalks : null;
   const SW_ROADS = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'primary_link', 'secondary_link', 'tertiary_link']);
@@ -207,7 +207,7 @@ if (CITY.features.transjakartaHaltes) buildTransJakartaHaltes(ctx, { RSH, RSC, r
    5) Lahan kosong (grid 5 m, sel yang tidak kena gedung/jalan/area/pohon): halaman parkir berisi mobil dekat gedung besar,
       pekarangan (semak, pot, motor, gudang kecil) dekat rumah/ruko/kampung, pagar tembok di sisi yang menghadap jalan, semak liar di lahan lepas.
    6) Pedagang kaki lima (gerobak + payung) & motor parkir di depan ruko ---------- */
-loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
+loaderSet('Street space and land…', 0.76); await tick0();
 {
   const h1 = x => { x = Math.sin(x * 127.1) * 43758.5453; return x - Math.floor(x); };
   const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * (3 - 2 * f), w = g * g * (3 - 2 * g), a = hj(i, j), b = hj(i + 1, j), c = hj(i, j + 1), d = hj(i + 1, j + 1); return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w; }; // value noise halus

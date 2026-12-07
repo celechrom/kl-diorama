@@ -17,7 +17,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  *  - Official vector brand decals & fleet number plates loaded cleanly from
  *    `public/logos/rail-brand-atlas.png` (2048x1024, 4x4 grid).
  */
-export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP }) {
+export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP, kl = false }) {
   /* =====================================================================
      1. OFFICIAL 2048x1024 RAIL BRAND & FLEET PLAQUE ATLAS (1 Texture, 1 Mat)
      4 cols x 4 rows (each cell 512x256):
@@ -72,6 +72,7 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP }) {
   const SS_BR  = [0.80, 0.82, 0.85];
   const RED    = [0.80, 0.08, 0.09];
   const WHT    = [0.94, 0.94, 0.93];
+  const RED0 = RED, WHT0 = WHT;
   const DK     = [0.13, 0.135, 0.155];
   const DKG    = [0.20, 0.21, 0.24];
   const RUB    = [0.09, 0.095, 0.11];
@@ -90,13 +91,14 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP }) {
   const MRT_BLU = [0.05, 0.31, 0.65];
   const MRT_CYN = [0.02, 0.64, 0.90];
   const MRT_GRN = [0.27, 0.73, 0.24];
-  const LRT_WHT = [0.93, 0.94, 0.96];
-  const LRT_RED = [0.83, 0.11, 0.14];
-  const LRT_BLK = [0.09, 0.10, 0.12];
+  const LRT_WHT0 = [0.93, 0.94, 0.96];
+  const LRT_RED0 = [0.83, 0.11, 0.14];
+  const LRT_BLK0 = [0.09, 0.10, 0.12];
   const ARS_WHT = [0.95, 0.96, 0.97];
   const ARS_NVY = [0.08, 0.19, 0.39];
   const ARS_ORG = [0.93, 0.42, 0.14];
   const CLI_GRY = [0.66, 0.68, 0.72];
+  const CLI_GRY0 = CLI_GRY;
 
   /* Curved roof-shoulder carbody cross-section factory (with tumblehome skirt inset!) */
   const makeSection = (halfW, sideYs, topShoulderY, roofPeakY) => {
@@ -116,6 +118,8 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP }) {
   const SIDE_Y_STD = [0.94, 1.24, 1.32, 1.58, 1.66, 1.78, 1.85, 2.58, 2.64, 2.80, 2.92, 3.00, 3.08];
   const SEC_STD = makeSection(W, SIDE_Y_STD, 3.08, 3.52);
   const SEC_LRT = makeSection(1.33, [0.90, 1.18, 1.56, 1.74, 2.62, 2.84, 2.96, 3.02], 3.02, 3.44);
+  const SEC_LRT0 = SEC_LRT;
+  const SEC_LRT_STR = makeSection(1.33, [0.90, 0.96, 1.02, 1.10, 1.20, 1.26, 1.36, 1.40, 1.56, 1.74, 2.62, 2.84, 2.96, 3.02], 3.02, 3.44);
 
   const MK = () => {
     const P = [], C = [], Lt = [], Mt = [], c3 = new THREE.Color();
@@ -688,10 +692,12 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP }) {
     return { S, winSpans };
   };
 
-  const buildKrlCar = (series, cab, tail, panto) => {
+  const buildKrlCar = (series, cab, tail, panto, pal = null) => {
     const B = MK();
     const isCLI = series === 'cli125';
     const isTM  = series === 'tm6000';
+    /* pal (KL Diorama, CLI body only): { body, band, pin } replace grey body, red band and white pin stripe */
+    const CLI_GRY = pal?.body || CLI_GRY0, RED = pal?.band || RED0, WHT = pal?.pin || WHT0;
     const bodyBase = isCLI ? CLI_GRY : SS;
     const doorBase = isCLI ? [0.76, 0.78, 0.80] : SSD;
 
@@ -872,14 +878,20 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP }) {
      11. LRT JABODEBEK (PT INKA GoA-3 Driverless — 750V DC Third-Rail!)
      Exact physical extents: rear = -8.92, front = +8.92 (cab nose -> +9.82)
      ===================================================================== */
-  const buildLrtCar = (cab, tail) => {
+  const buildLrtCar = (cab, tail, pal = null) => {
     const B = MK();
+    /* pal (KL Diorama): { wht, red, blk, stripes } — stripes: thin accent ribbons on a white skirt (Innovia Metro 300) */
+    const LRT_WHT = pal?.wht || LRT_WHT0, LRT_RED = pal?.red || LRT_RED0, LRT_BLK = pal?.blk || LRT_BLK0;
+    const STRIPES = Boolean(pal?.stripes);
+    const SEC_LRT = STRIPES ? SEC_LRT_STR : SEC_LRT0;
     const segs = cab
       ? [[-8.92, -7.2, 'p'], [-7.2, -5.9, 'd'], [-5.9, -2.5, 'w'], [-2.5, -1.2, 'd'], [-1.2, 1.2, 'w'], [1.2, 2.5, 'd'], [2.5, 5.9, 'w'], [5.9, 7.2, 'd'], [7.2, 8.3, 'p']]
       : [[-8.92, -7.2, 'p'], [-7.2, -5.9, 'd'], [-5.9, -2.5, 'w'], [-2.5, -1.2, 'd'], [-1.2, 1.2, 'w'], [1.2, 2.5, 'd'], [2.5, 5.9, 'w'], [5.9, 7.2, 'd'], [7.2, 8.92, 'p']];
     const winSpans = segs.filter(s => s[2] === 'w').map(s => [s[0], s[1]]);
     const lrtCol = (seg, y) => {
       if (y > 3.02) return [ROOF, 0, 0];
+      if (STRIPES && y < 1.54) return ((y > 1.02 && y < 1.10) || (y > 1.20 && y < 1.26) || (y > 1.36 && y < 1.40)) ? [LRT_RED, 0, 0] : y < 0.96 ? [LRT_BLK, 0, 0] : [LRT_WHT, 0, 1];
+      if (STRIPES && y > 2.86) return [LRT_WHT, 0, 1];
       if (y < 1.54) return [LRT_RED, 0, 0];
       if (y > 2.86) return [LRT_RED, 0, 0];
       if (seg === 'w' && y > 1.74 && y < 2.66) return [GLS, 4, 2];
@@ -906,6 +918,68 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP }) {
     addUnderframeGear(B, 7.6);
     addRoofHvac(B, 0, 12.2, 1.76, 3.42, 0.22, ACU, 4);
     addBogies(B, [-5.8, 5.8], [-0.95, 0.95], 0.41, 0.92, true);
+    return B.build();
+  };
+
+
+  /* =====================================================================
+     KL MONORAIL — Scomi SUTRA straddle-beam car (KL Diorama)
+     VERIFIED (Wikipedia, Scomi SUTRA): end car 11.2 m, intermediate car 9.5 m, width 3.08 m incl. doors, 4-car set 45.4 m.
+     PROPOSED: section heights, skirt depth, nose shape, livery (white body, black window band, line-green MR accent).
+     Local frame: y = 0 is 0.40 m above the beam top (the sim puts elevated cars at rail y + 0.40);
+     the guideway beam is 0.85 m wide and 1.5 m deep (top at y = -0.40).
+     ===================================================================== */
+  const buildMonorailCar = (cab, tail, pal) => {
+    const B = MK();
+    const WHT_ = pal.wht, ACC = pal.acc, BLK = pal.blk, SKR = [0.22, 0.23, 0.26];
+    const x0 = cab ? -5.60 : -4.75, xb = cab ? 3.95 : 4.75; // straight body; cab nose runs xb -> 5.60
+    const L = xb - x0, cx = (x0 + xb) / 2, HW = 1.50;
+    /* body bands (bottom -> top) */
+    const bands = [[0.22, 0.95, ACC, 0, 0], [0.95, 1.10, WHT_, 0, 1], [1.10, 2.30, BLK, 0, 0], [2.30, 3.02, WHT_, 0, 1]];
+    for (const [y0, y1, col, li, mt] of bands) B.box(L, y1 - y0, HW * 2, cx, (y0 + y1) / 2, 0, col, li, mt);
+    /* window glass inset bands with cabin light, broken by 2 door leaves per side */
+    const doorXs = cab ? [-2.6, 1.4] : [-2.1, 2.1];
+    for (const sd of [-1, 1]) {
+      let xa = x0 + 0.45;
+      for (const dx of [...doorXs, xb - 0.45 + 0.65]) {
+        const xe = Math.min(dx - 0.65, xb - 0.45);
+        if (xe - xa > 0.4) B.box(xe - xa, 1.02, 0.04, (xa + xe) / 2, 1.70, sd * (HW + 0.005), GLS, 4, 2);
+        xa = dx + 0.65;
+      }
+      for (const dx of doorXs) {
+        B.box(1.26, 2.02, 0.05, dx, 1.24, sd * (HW + 0.012), [0.86, 0.88, 0.90], 0, 1);
+        B.box(0.52, 1.00, 0.03, dx - 0.30, 1.72, sd * (HW + 0.04), GLS, 4, 2);
+        B.box(0.52, 1.00, 0.03, dx + 0.30, 1.72, sd * (HW + 0.04), GLS, 4, 2);
+        B.box(0.03, 2.02, 0.03, dx, 1.24, sd * (HW + 0.045), DK);
+      }
+    }
+    /* rounded roof: shoulder chamfers + crown + roof HVAC pod */
+    for (const sd of [-1, 1]) B.box(L, 0.34, 0.42, cx, 3.08, sd * (HW - 0.16), WHT_, 0, 1, 0);
+    B.box(L, 0.30, HW * 2 - 0.50, cx, 3.17, 0, WHT_, 0, 1);
+    B.box(Math.min(5.2, L - 1.6), 0.26, 1.60, cx, 3.44, 0, ACU, 0, 1);
+    /* straddle skirts (bogie fairings) hanging both sides of the guideway beam, with a gap of 0.175 m to each beam face */
+    for (const sd of [-1, 1]) {
+      B.box(L - 0.9, 1.30, 0.80, cx, -0.43, sd * 1.00, SKR, 0, 0);
+      B.box(L - 0.9, 0.10, 0.82, cx, 0.17, sd * 1.00, ACC, 0, 0);
+      B.box(L - 0.9, 0.06, 0.80, cx, -1.06, sd * 1.00, RUB, 0, 0);
+    }
+    B.box(L - 0.9, 0.18, 1.18, cx, 0.13, 0, SKR, 0, 0);
+    if (cab) {
+      /* tapered nose: stepped slices narrowing to the front, raked windscreen, head / tail lights */
+      const N = 6;
+      for (let i = 0; i < N; i++) {
+        const t0 = i / N, t1 = (i + 1) / N, xa = xb + 1.65 * t0, xe = xb + 1.65 * t1;
+        const w = HW * (1 - 0.34 * t1 * t1), yTop = 3.02 - 0.95 * t1 * t1, yBot = 0.22 + 0.10 * t1;
+        B.box(xe - xa, 0.73 - 0.05 * t1, w * 2, (xa + xe) / 2, yBot + 0.36, 0, ACC, 0, 0);
+        B.box(xe - xa, Math.max(0.2, yTop - (yBot + 0.73)), w * 2, (xa + xe) / 2, (yTop + yBot + 0.73) / 2, 0, t1 > 0.34 ? GLS : BLK, 0, 2);
+      }
+      B.box(0.08, 0.14, 2.10, xb + 1.62, 2.20, 0, [1.0, 0.62, 0.14], 3);
+      for (const z of [-0.82, 0.82]) B.box(0.10, 0.14, 0.40, xb + 1.62, 0.84, z, tail ? [0.95, 0.08, 0.06] : [1.0, 0.98, 0.94], tail ? 2 : 1, 2);
+      for (const sd of [-1, 1]) B.box(1.65, 1.30, 0.70, xb + 0.80, -0.43, sd * 0.93, SKR, 0, 0);
+    } else {
+      B.box(0.06, 2.80, HW * 2 - 0.1, xb + 0.02, 1.62, 0, DKG);
+    }
+    B.box(0.06, 2.80, HW * 2 - 0.1, x0 - 0.02, 1.62, 0, DKG);
     return B.build();
   };
 
@@ -1142,5 +1216,32 @@ export function buildIndonesianTrainAssets({ renderer, patch, SLAB_CLIP }) {
     lrtDMid: buildDecalLrt(false),
   };
 
+  if (kl) {
+    /* KL Diorama fleets. Liveries are PROPOSED (fleet operators repaint and wrap trains with adverts);
+       sizes: Wikipedia (AMY 84.0 m / 6 cars / 2.65 m wide; Class 92 138.6 m / 6 cars; SUTRA 45.4 m / 4 cars).
+       Innovia Metro 300 skirt: "white with thin ribbon-stripes at the bottom" (C. Moore, urbanrail.net KL report). */
+    const scaleX = (g, k) => { const c = g.clone(); c.scale(k, 1, 1); c.computeVertexNormals(); return c; };
+    const AMY_K = 14.0 / 17.84, KTM_K = 23.1 / 20.0;
+    const PAL_AMY = { wht: [0.94, 0.95, 0.96], red: [0.80, 0.12, 0.14], blk: [0.08, 0.09, 0.11] };
+    const PAL_KJ = { wht: [0.95, 0.96, 0.97], red: [0.88, 0.07, 0.37], blk: [0.10, 0.11, 0.13], stripes: true };
+    const PAL_KTM = { body: [0.80, 0.82, 0.85], band: [0.07, 0.24, 0.64], pin: [0.98, 0.78, 0.10] };
+    const PAL_MONO = { wht: [0.95, 0.96, 0.96], acc: [0.42, 0.68, 0.06], blk: [0.08, 0.09, 0.10] };
+    G.kl = {
+      amy:  { head: scaleX(buildLrtCar(true, false, PAL_AMY), AMY_K), tail: scaleX(buildLrtCar(true, true, PAL_AMY), AMY_K), mid: scaleX(buildLrtCar(false, false, PAL_AMY), AMY_K), scale: AMY_K },
+      kj:   { head: buildLrtCar(true, false, PAL_KJ), tail: buildLrtCar(true, true, PAL_KJ), mid: buildLrtCar(false, false, PAL_KJ), scale: 1 },
+      ktm92:{ head: scaleX(buildKrlCar('cli125', true, false, false, PAL_KTM), KTM_K), tail: scaleX(buildKrlCar('cli125', true, true, false, PAL_KTM), KTM_K),
+              mid: scaleX(buildKrlCar('cli125', false, false, false, PAL_KTM), KTM_K), midP: scaleX(buildKrlCar('cli125', false, false, true, PAL_KTM), KTM_K), scale: KTM_K },
+      mono: { head: buildMonorailCar(true, false, PAL_MONO), tail: buildMonorailCar(true, true, PAL_MONO), mid: buildMonorailCar(false, false, PAL_MONO), scale: 1 },
+    };
+    for (const k of ['amy', 'kj', 'mono']) G.kl[k].midP = G.kl[k].mid;
+    Object.assign(CAR_DIMS, {
+      klAmyCab: { front: CAR_DIMS.lrtCab.front * AMY_K, rear: CAR_DIMS.lrtCab.rear * AMY_K },
+      klAmyMid: { front: CAR_DIMS.lrtMid.front * AMY_K, rear: CAR_DIMS.lrtMid.rear * AMY_K },
+      klKtmCab: { front: 10.68 * KTM_K, rear: CAR_DIMS.krlCab.rear * KTM_K },
+      klKtmMid: { front: CAR_DIMS.krlMid.front * KTM_K, rear: CAR_DIMS.krlMid.rear * KTM_K },
+      klMonoCab: { front: 5.60, rear: 5.60 },
+      klMonoMid: { front: 4.75, rear: 4.75 },
+    });
+  }
   return { G, CAR_DIMS, railLogoMat, railLogoTex };
 }

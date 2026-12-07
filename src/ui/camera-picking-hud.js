@@ -840,7 +840,7 @@ const CEL = { on: false, cur: 0, wipe: 0, dir: 1, t15: 0, loading: false };
 let _celSeq = 0;
 function syncCelUI(on) {
   const b = $('#celb'); if (b) b.setAttribute('aria-pressed', String(on));
-  const l = $('#celLbl'); if (l) l.textContent = CEL.loading ? 'Memuat…' : (on ? 'Ilustrasi' : 'Realism');
+  const l = $('#celLbl'); if (l) l.textContent = CEL.loading ? 'Loading…' : (on ? 'Illustration' : 'Realism');
 }
 async function setCel(on, inst = false) {
   on = !!on;

@@ -575,7 +575,8 @@ export function createSpatialEntities(ac, ambience, buses, frustum, director, ct
 
   /** Authentic Indonesian KAI station PA announcement (verified Wikimedia Commons field recording). */
   function triggerIndonesianStationPa(pr, now, vol, canyonH, isNight) {
-    if (!sampleBank) return false;
+    /* KL Diorama: the JakSim Indonesian (KAI) announcement recording is removed; no KL recording yet */
+    if (!sampleBank || !sampleBank.has?.('station_pa_indo')) return false;
     if (director && !director.tryAcquire('station_pa_real', now, 18.0, 'normal')) return false;
     const revAmt = frustum.computeReverbSend(clamp(pr.dist3D / 240, 0, 1), 0.10, canyonH, isNight, 0.45);
     const panner = leaseTrainEvent(pr, revAmt, 7.6, now);

@@ -9,7 +9,7 @@ export async function initRoads(ctx) {
     Buckets, DX, GB, PICK, PL, Qd, REC, SX0, SX1, SZ0, SZ1, WATER_MESHES, addFeat, buildingMat, chunkKey, colorize, groundAttrs, groundMat, loaderSet, patch, pts2, rep, ribbon, scene, tick0, waterMat
   } = ctx;
 const CH_ROAD = 840, roadChunkKey = (x, z) => Math.floor((x - SX0) / CH_ROAD) + ',' + Math.floor((z - SZ0) / CH_ROAD);
-loaderSet('Jalan dan trotoar…', 0.26); await tick0();
+loaderSet('Roads and sidewalks…', 0.26); await tick0();
 /* tangga elevasi ketat anti z-fighting (jarak vertikal lebar ≥3-5 cm antar kelas + stagger prima 41 tingkat):
    lahan ≤0,15 < bantaran 0,155 < air 0,175 < trotoar disk 0,205 < trotoar 0,222..0,246 < pejalan kaki 0,265 < gang 0,305..0,32 < lokal 0,355..0,425 < sekunder 0,46..0,48 < arteri 0,515..0,54 < busway 0,585 < zebra cross 0,62+ */
 const ROADCLS = { motorway: [0.572, 6, 'Jalan Tol'], motorway_link: [0.552, 5, 'Ramp Jalan Tol'], trunk: [0.532, 6, 'Jalan arteri utama'], trunk_link: [0.510, 5, 'Penghubung arteri'], primary: [0.488, 6, 'Jalan arteri'], primary_link: [0.466, 5, 'Penghubung arteri'], secondary: [0.444, 5, 'Jalan kolektor'], secondary_link: [0.422, 5, 'Penghubung kolektor'], tertiary: [0.400, 4, 'Jalan lokal'], tertiary_link: [0.380, 4, 'Penghubung lokal'],
@@ -1811,7 +1811,7 @@ const DRIVE_ANY = c => /^(primary|secondary|tertiary|residential|unclassified|bu
 }
 
 /* ---------- rel KRL & KAI: viaduk layang Gambir (y=9 m) + koridor permukaan Duri–Tanah Abang–Manggarai & Tanah Abang–Merak ---------- */
-loaderSet('Rel & Viaduk KAI/KRL…', 0.32); await tick0();
+loaderSet('Rail lines and viaducts…', 0.32); await tick0();
 const RAILPL = [];
 {
   /* 1) Jahit 7 celah putus OSM di koridor Tanah Abang (termasuk celah 42.5 m sepur 2 Merak, 2 wesel emplasemen utara Duri–Tanah Abang, & celah 0.5 m slab x=-1185) */
@@ -1825,7 +1825,7 @@ const RAILPL = [];
     { id: 'ta_stitch_north2', n: 'Jalur Kereta Api Duri–Tanah Abang', y: 0, p: [-1919.5 * qInv, -406.0 * qInv, -1916.0 * qInv, -376.5 * qInv] },
     { id: 'ta_stitch_depo',   n: 'Sepur Depo Lokomotif Tanah Abang', y: 0, p: [-1908.5 * qInv, 998.5 * qInv, -1923.5 * qInv, 985.5 * qInv] },
   ];
-  for (const st of railStitches) REC.l.push(st);
+  if (JKT) for (const st of railStitches) REC.l.push(st); // Jakarta-only gap stitches (Tanah Abang)
 
   const gb = new GB(), BbGnd = new Buckets(), BbElev = new Buckets();
   const STEEL_BR = patch(new THREE.MeshStandardMaterial({ color: 0x3b424a, roughness: 0.48, metalness: 0.58 }), 'railSteelBr');
@@ -1924,11 +1924,90 @@ const RAILPL = [];
       else       { pushRQ(q[6], q[5], q[2], q[1], RC_WEB); pushRQ(q[5], q[4], q[3], q[2], RC_WEB); }
     }
   };
+  /* ---------- KL Diorama rail levels (JKT off): ramps between levels, KTM bridge height, KL Monorail guideway ----------
+     OSM gives each rail way one level (bridge/layer). Where a lower way meets a higher way at a shared node, the lower way
+     ramps up over <= 220 m (smoothstep vertical curve) so tracks and trains stay continuous.
+     PROPOSED: KTM over-road bridges (Jalan Parlimen, Jalan Sultan Salahuddin) at 6.8 m (about 5.3 m clearance + deck);
+     KL Monorail beam 0.85 m wide x 1.5 m deep on single-column T-piers when both beams run together. */
+  const KL_RAIL = !JKT;
+  const klPierGeo = [], klMonoPiers = [];
+  if (KL_RAIL) {
+    for (const r of REC.l) if (r.t === 'rail' && (r.y || 0) >= 8.5) r.y = 6.8;
+    const ends = new Map();
+    for (const r of REC.l) {
+      const p = r.p; if (!p || p.length < 4) continue;
+      for (const [k, e] of [[p[0] + ',' + p[1], 'a'], [p[p.length - 2] + ',' + p[p.length - 1], 'b']]) {
+        if (!ends.has(k)) ends.set(k, []);
+        ends.get(k).push([r, e]);
+      }
+    }
+    for (const list of ends.values()) {
+      if (list.length < 2) continue;
+      const yMax = Math.max(...list.map(([r]) => r.y || 0));
+      for (const [r, e] of list) if (r.t !== 'monorail' && yMax - (r.y || 0) > 1.0) (r._klRamp ||= {})[e] = yMax;
+    }
+  }
+  const emitMonoBeam = (sub, yTop) => {
+    const nv = sub.normals(), hw = 0.425, yb = yTop - 1.5;
+    const rings = sub.p.map((p, i) => {
+      const n = nv[i];
+      return [[p[0] + n[0] * hw, yTop, p[1] + n[1] * hw], [p[0] + n[0] * hw, yb, p[1] + n[1] * hw],
+              [p[0] - n[0] * hw, yb, p[1] - n[1] * hw], [p[0] - n[0] * hw, yTop, p[1] - n[1] * hw]];
+    });
+    const cols = [RC_WALL, RC_SOF, RC_WALL, RC_TOP];
+    for (let i = 0; i < rings.length - 1; i++) {
+      const a = rings[i], b = rings[i + 1];
+      for (let k = 0; k < 4; k++) { const kn = (k + 1) % 4; pushRQ(a[k], b[k], b[kn], a[kn], cols[k]); }
+    }
+    const q0 = rings[0], q1 = rings[rings.length - 1];
+    pushRQ(q0[3], q0[2], q0[1], q0[0], RC_WEB); pushRQ(q1[0], q1[1], q1[2], q1[3], RC_WEB);
+    for (let s = 10; s < sub.L - 6; s += 22) {
+      const [x, z, tx, tz] = sub.at(s);
+      klMonoPiers.push({ x, z, ang: Math.atan2(-tz, tx), yb });
+    }
+  };
   let ri = 0;
   for (const r of REC.l) {
     const pl = new PL(pts2(r.p)); if (pl.L < 0.4) continue;
     /* Jembatan kanal pendek Tanah Abang & Palmerah (y=8..9 tersambung ke rel y=0!) JANGAN melayang -> ubah jadi jembatan baja rendah rata rel! */
-    const isLowCanalBr = ((r.y || 0) > 0 && (r.y || 0) < 8.5) || PALMERAH_CANAL_BR.has(r.id);
+    if (KL_RAIL && (r._klRamp || r.tn || r.t === 'monorail' || (r.y || 0) >= 1)) {
+      const y0 = r.y || 0, sub = subdividePL(pl, 8), L = sub.L, ra = r._klRamp || {};
+      const both = ra.a != null && ra.b != null;
+      const la = ra.a != null ? Math.min(220, L * (both ? 0.48 : 0.96)) : 0;
+      const lb = ra.b != null ? Math.min(220, L * (both ? 0.48 : 0.96)) : 0;
+      const sm = t => t * t * (3 - 2 * t);
+      const yfn = s => {
+        let y = y0;
+        if (la && s < la) y = Math.max(y, y0 + (ra.a - y0) * sm(1 - s / la));
+        if (lb && s > L - lb) y = Math.max(y, y0 + (ra.b - y0) * sm(1 - (L - s) / lb));
+        return y;
+      };
+      const id = addFeat('l', r, pl.at(pl.L / 2), Math.max(0, y0) + 4);
+      if (r.t === 'monorail') emitMonoBeam(sub, y0);
+      else if (r.tn) {
+        /* tunnel / covered track: draw only the part of a portal ramp that is above ground; the ground hides the rest */
+        const vis = [];
+        for (let i = 0; i < sub.p.length; i++) if (yfn(sub.c[i]) >= 0.4) vis.push(i);
+        if (vis.length >= 2 && vis[vis.length - 1] - vis[0] === vis.length - 1) {
+          const off = sub.c[vis[0]], vpl = new PL(vis.map(i => sub.p[i]));
+          const vy = s => yfn(s + off);
+          BbElev.add(roadChunkKey(...vpl.p[0]), ribbon(vpl, 3.45, 0.3, [3.45, 1, 0], [vpl.L, 0], id, s => vy(s) + 0.30));
+          emitRailUGirder(vpl, s => vy(s), 2.15);
+        }
+      } else {
+        const yTopW = Math.max(y0, ra.a ?? 0, ra.b ?? 0), rw = yTopW >= 8.5 ? 4.8 : 3.45;
+        BbElev.add(roadChunkKey(...sub.p[0]), ribbon(sub, rw, y0 + 0.30, [rw, 1, 0], [sub.L, 0], id, s => yfn(s) + 0.30));
+        emitRailUGirder(sub, s => yfn(s), rw >= 4.8 ? 2.50 : 2.15);
+        for (let s = 12; s < L - 8; s += 24) {
+          const ym = yfn(s); if (ym < 4.2) continue;
+          const [x, z, tx, tz] = sub.at(s);
+          PIERS.push([x, z, Math.atan2(-tz, tx), ym - 1.55, rw >= 4.8 ? 5.6 : 4.4]);
+        }
+      }
+      RAILPL.push({ pl: sub, y: y0, yfn: r.t === 'monorail' ? null : yfn, isMono: r.t === 'monorail', isTunnel: Boolean(r.tn), r });
+      continue;
+    }
+    const isLowCanalBr = JKT && (((r.y || 0) > 0 && (r.y || 0) < 8.5) || PALMERAH_CANAL_BR.has(r.id));
     if (isLowCanalBr) r.y = 0;
     const isMrtRamp = MRT_VIADUCT_IDS.has(r.id);
     const isMrtPocket = MRT_POCKET_IDS.has(r.id);
@@ -2066,7 +2145,7 @@ const RAILPL = [];
      ========================================================================= */
   if (ctx.WORLD_ANCHORS) {
     const jplList = ctx.WORLD_ANCHORS.railCrossings = [];
-    const gndRails = RAILPL.filter(rl => (rl.y || 0) < 4 && !rl.isMrt && !rl.isLrt);
+    const gndRails = RAILPL.filter(rl => (rl.y || 0) < 4 && !rl.isMrt && !rl.isLrt && (JKT || (rl.r?.t === 'rail' && !rl.yfn && !rl.isTunnel)));
     const gndDrives = ROADS.filter(rd => !rd.r.y && !rd.r.underpass && (ROADCLS[rd.r.c]?.[1] || 0) >= 2 && rd.r.c !== 'service');
     const segCross2 = (a, b, c, d) => {
       const rx = b[0] - a[0], rz = b[1] - a[1], sx = d[0] - c[0], sz = d[1] - c[1];
@@ -2118,6 +2197,33 @@ const RAILPL = [];
   const railMat = groundMat(4);
   BbGnd.flush(railMat, { cast: false, keepForPicking: true }).forEach(m => PICK.push(m));
   BbElev.flush(railMat, { cast: true, keepForPicking: true }).forEach(m => PICK.push(m));
+  /* KL Monorail piers: one T-pier where the two beams run side by side, else a single column with a cap */
+  if (klMonoPiers.length) {
+    const box = (w, h, d, x, y, z, ang) => { const g = new THREE.BoxGeometry(w, h, d).rotateY(ang).translate(x, y, z); g.deleteAttribute('uv'); klPierGeo.push(g.toNonIndexed()); };
+    const used = new Uint8Array(klMonoPiers.length);
+    for (let i = 0; i < klMonoPiers.length; i++) {
+      if (used[i]) continue;
+      const a = klMonoPiers[i];
+      let bj = -1, bd = 7.0;
+      for (let j = i + 1; j < klMonoPiers.length; j++) {
+        if (used[j]) continue;
+        const b = klMonoPiers[j], d = Math.hypot(b.x - a.x, b.z - a.z);
+        if (d < bd && Math.abs(Math.sin(b.ang - a.ang)) < 0.35) { bd = d; bj = j; }
+      }
+      used[i] = 1;
+      if (bj >= 0) {
+        const b = klMonoPiers[bj]; used[bj] = 1;
+        const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, yb = Math.min(a.yb, b.yb), cAng = Math.atan2(-(b.z - a.z), b.x - a.x);
+        box(1.3, yb - 0.9, 1.3, mx, (yb - 0.9) / 2, mz, a.ang);
+        box(bd + 1.7, 1.1, 1.3, mx, yb - 0.55, mz, cAng);
+      } else {
+        box(1.1, a.yb - 0.75, 1.1, a.x, (a.yb - 0.75) / 2, a.z, a.ang);
+        box(1.2, 0.75, 1.7, a.x, a.yb - 0.38, a.z, a.ang);
+      }
+    }
+    const pm = new THREE.Mesh(mergeGeometries(klPierGeo), patch(new THREE.MeshStandardMaterial({ color: 0xb8b4aa, roughness: 0.82 }), 'klMonoPier'));
+    pm.castShadow = pm.receiveShadow = true; scene.add(pm);
+  }
   if (rcP.length) {
     const rcg = new THREE.BufferGeometry();
     rcg.setAttribute('position', new THREE.Float32BufferAttribute(rcP, 3));
