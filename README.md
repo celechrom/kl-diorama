@@ -25,7 +25,8 @@ repository yet. You must fetch it before you can see Kuala Lumpur (see below).
 | Area labels | From OSM `place` nodes (no hand-placed coordinates) |
 | Page text | English (main controls). Some messages are still in Indonesian |
 | Petronas Twin Towers landmark module | Done (`src/world/landmarks-kl/petronas-towers.js`). Rendered and visually inspected from oblique, close and night views; not yet compared side by side with photos |
-| Other KL landmark models (Merdeka 118, KL Tower, Sultan Abdul Samad) | Not started. OSM `building:part` massing shows until then |
+| Merdeka 118 and Stadium Merdeka module | Done (`src/world/landmarks-kl/merdeka-118.js`). Rendered and visually inspected from oblique, perspective and night views; not yet compared side by side with photos |
+| Other KL landmark models (KL Tower, Sultan Abdul Samad, Masjid Jamek) | Not started. OSM `building:part` massing shows until then |
 | Inspection mode | `?clean=1` or `window.__klClean()` hides clouds and turns off tilt-shift blur |
 
 ## Area

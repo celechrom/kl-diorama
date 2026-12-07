@@ -12,10 +12,19 @@
  * extruder skips them but they stay in picking and the occupancy grid.
  */
 import { initPetronasTowers, PETRONAS_OWNED_IDS } from './petronas-towers.js';
+import { initMerdeka118, MERDEKA118_OWNED_IDS, STADIUM_MERDEKA_ID } from './merdeka-118.js';
 
 export const KL_OWNED_BUILDINGS = new Map([
   ...PETRONAS_OWNED_IDS.map(id => [id, 'Petronas Twin Towers (KL Diorama landmark module)']),
+  ...MERDEKA118_OWNED_IDS.map(id => [id, 'Merdeka 118 (KL Diorama landmark module)']),
+  [STADIUM_MERDEKA_ID, 'Stadium Merdeka (KL Diorama landmark module)'],
 ]);
 
-export const CITY_LANDMARKS_STAGE0 = [initPetronasTowers];
+/* Names for OSM features that have no name tag. Each entry must be backed by
+   position or other evidence (see the module header). */
+export const KL_NAME_FIX = new Map([
+  [STADIUM_MERDEKA_ID, 'Stadium Merdeka'], // OSM relation unnamed; position matches 3.1394 N, 101.7006 E
+]);
+
+export const CITY_LANDMARKS_STAGE0 = [initPetronasTowers, initMerdeka118];
 export const CITY_LANDMARKS_STAGE1 = [];
