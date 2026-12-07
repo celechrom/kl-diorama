@@ -120,7 +120,8 @@ export function createGeomCache({ base = './', buildId = 'dev' } = {}) {
 
   const ready = (async () => {
     if (BAKE || OFF) return;
-    try {
+    /* deploy file: not shipped (4.4 MB gz cost more download than the CPU it saved); ?geomDeploy=1 tries it */
+    if (/[?&]geomDeploy=1/.test(location.search)) try {
       const r = await fetch(`${base}compiled/geom-cache.bin.gz`, { cache: 'force-cache' });
       if (r.ok) {
         const d = decodeEntries(await gunzip(await r.arrayBuffer()));
