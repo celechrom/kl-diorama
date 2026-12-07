@@ -17,7 +17,8 @@ export const CITY = Object.freeze({
   tzLabel: CFG.tzLabel,
   locale: CFG.locale || 'en-MY',
   skyline: CFG.skyline || null,
-  features: Object.freeze({ brandSigns: false, jakartaGrammars: false, transjakartaHaltes: false, ...(CFG.features || {}) }),
+  live: CFG.live || null,
+  features: Object.freeze({ brandSigns: false, jakartaGrammars: false, transjakartaHaltes: false, syntheticJets: false, ...(CFG.features || {}) }),
 });
 
 /** Current local clock hour in the city's time zone (0..24). */

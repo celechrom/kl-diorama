@@ -27,6 +27,10 @@ repository yet. You must fetch it before you can see Kuala Lumpur (see below).
 | Petronas Twin Towers landmark module | Done (`src/world/landmarks-kl/petronas-towers.js`). Rendered and visually inspected from oblique, close and night views; not yet compared side by side with photos |
 | Merdeka 118 and Stadium Merdeka module | Done (`src/world/landmarks-kl/merdeka-118.js`). Rendered and visually inspected from oblique, perspective and night views; not yet compared side by side with photos |
 | Other KL landmark models (KL Tower, Sultan Abdul Samad, Masjid Jamek) | Not started. OSM `building:part` massing shows until then |
+| Skyline view | Done. Button **Skyline** or key **K** (`?skyline=1`) |
+| Live flights | Done. adsb.lol (ODbL) through the same-site proxy `/api/adsb` (Vite dev/preview proxy and Vercel rewrite). Radar panel at true scale; 3D aircraft within 14 km at true position and heading, height not to scale |
+| Live buses | Done. Rapid KL and MRT feeder buses from data.gov.my GTFS Realtime (CC BY 4.0), snapped to OSM roads, updated every 30 s. Key **L** turns the live layer on or off (`?live=0`) |
+| Live road congestion | Not available as open data. Simulated cars stay |
 | Inspection mode | `?clean=1` or `window.__klClean()` hides clouds and turns off tilt-shift blur |
 
 ## Area
@@ -88,6 +92,7 @@ Useful URL options: `?ll=101.7116,3.1579` (start at a longitude, latitude),
 
 - Map data © OpenStreetMap contributors, ODbL 1.0.
 - Elevation: Copernicus DEM GLO-90 through the Open-Meteo Elevation API.
+- Live flights: adsb.lol (ODbL 1.0). Live buses: data.gov.my GTFS Realtime (CC BY 4.0).
 - Ground textures: ambientCG (CC0). Audio: see `public/audio/CREDITS.md`.
 - Code: MIT. See `LICENSE`. JakSim engine © 0xNihilist.
 

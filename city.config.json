@@ -44,7 +44,8 @@
     "brandSigns": false,
     "jakartaGrammars": false,
     "transjakartaHaltes": false,
-    "_note": "JakSim Jakarta-only systems. Off for KL: they place Indonesian brands, Jakarta district rules and TransJakarta stops by coordinates."
+    "_note": "JakSim Jakarta-only systems. Off for KL: they place Indonesian brands, Jakarta district rules and TransJakarta stops by coordinates.",
+    "syntheticJets": false
   },
   "skyline": {
     "_note": "Skyline camera (button K). Frames these OSM landmarks; yaw in radians (camera offset direction, 0 = from the south).",
@@ -72,5 +73,43 @@
     ],
     "yaw": -0.62,
     "zoom": 0.4
+  },
+  "live": {
+    "_note": "Live open data. Flights: adsb.lol (ODbL) through the same-site proxy /api/adsb (vite.config.js, vercel.json). Buses: data.gov.my GTFS Realtime (CC BY 4.0).",
+    "flights": {
+      "url": "/api/adsb/v2/point/{lat}/{lon}/{nm}",
+      "radiusNm": 45,
+      "intervalS": 12,
+      "scene3dRadiusKm": 14,
+      "airports": [
+        {
+          "code": "KUL",
+          "name": "KLIA",
+          "lon": 101.7099,
+          "lat": 2.7456
+        },
+        {
+          "code": "SZB",
+          "name": "Subang (Sultan Abdul Aziz Shah)",
+          "lon": 101.5493,
+          "lat": 3.1306
+        }
+      ]
+    },
+    "buses": {
+      "feeds": [
+        {
+          "name": "Rapid KL bus",
+          "url": "https://api.data.gov.my/gtfs-realtime/vehicle-position/prasarana?category=rapid-bus-kl"
+        },
+        {
+          "name": "MRT feeder bus",
+          "url": "https://api.data.gov.my/gtfs-realtime/vehicle-position/prasarana?category=rapid-bus-mrtfeeder"
+        }
+      ],
+      "intervalS": 30,
+      "maxAgeS": 300,
+      "snapM": 35
+    }
   }
 }

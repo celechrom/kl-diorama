@@ -47,6 +47,7 @@ import { createTileDecodePool, loadPrebakedAssets } from './core/compiled-loader
 import { createResourceRegistry } from './core/resource-registry.js';
 import { createTileStreamManager } from './world/tile-stream-manager.js';
 import { CITY_LANDMARKS_STAGE0, CITY_LANDMARKS_STAGE1 } from './world/landmarks-kl/index.js';
+import { initLiveLayer } from './live/live-layer.js';
 
 // css-ok: main.css sudah terpasang (import di atas dievaluasi lebih dulu); fonts-ok: font loader siap atau timeout 1,2 dtk
 document.documentElement.classList.add('css-ok');
@@ -148,6 +149,7 @@ async function boot() {
   await step('skyWeather', () => initSkyWeather(ctx));
   await step('postPipeline', () => initPostPipeline(ctx));
   await step('cameraHud', () => initCameraPickingHud(ctx));
+  await step('liveLayer', () => initLiveLayer(ctx));
   await step('audio', () => initAudio(ctx));
   await step('shadowsWindAQ', () => initShadowsWindAQ(ctx));
   await step('frameLoop', () => initFrameLoop(ctx));

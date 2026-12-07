@@ -1,6 +1,16 @@
 import { defineConfig } from 'vite';
 
-const JAKSIM_BANNER = '/*! JakSim 2.0 | Created by 0xNihilist (https://github.com/alexandephilia/JakSim) | MIT License */\n';
+const JAKSIM_BANNER = '/*! KL Diorama | Engine: JakSim 2.0 by 0xNihilist (https://github.com/alexandephilia/JakSim) | MIT License | Map data (c) OpenStreetMap contributors */\n';
+
+/* Same-site proxy for live ADS-B aircraft (api.adsb.lol sends no CORS headers). Vercel: see vercel.json rewrites. */
+const LIVE_PROXY = {
+  '/api/adsb': {
+    target: 'https://api.adsb.lol',
+    changeOrigin: true,
+    rewrite: p => p.replace(/^\/api\/adsb/, ''),
+    headers: { 'User-Agent': 'KL-Diorama (github.com/celechrom/kl-diorama)' },
+  },
+};
 
 const jaksimBannerPlugin = {
   name: 'jaksim-creator-banner',
@@ -22,11 +32,13 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 8098,
     strictPort: true,
+    proxy: LIVE_PROXY,
   },
   preview: {
     host: '127.0.0.1',
     port: 8098,
     strictPort: true,
+    proxy: LIVE_PROXY,
   },
   worker: {
     format: 'es',

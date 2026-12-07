@@ -210,6 +210,7 @@ function tickBody(rafNow) {
   const skyDirty = !_lastSkyL || Math.abs(ENV.hour - _lastSkyH) > 0.004 || Math.abs((ENV.rainT || 0) - _lastSkyR) > 0.004 || (t - _lastSkyT) >= 0.10 || (ctx.state.frame % 6 === 0);
   const L = skyDirty ? ((_lastSkyT = t, _lastSkyH = ENV.hour, _lastSkyR = ENV.rainT || 0, _lastSkyL = updateSky(dt).L)) : _lastSkyL;
   ctx.stepWindClock?.(dt, t, false);
+  ctx.stepLive?.(dt, t);
   skyDome.position.copy(ctx.state.cam.position);
   const skyR = Math.max(500, ctx.state.cam.far * 0.86), orbDist = skyR * 0.92;
   /* CONSTANT ANGULAR SIZE di mode Perspektif: ukuran Matahari & Bulan di layar konstan (~4% tinggi layar) walau zoom in rapat ke jendela gedung! */

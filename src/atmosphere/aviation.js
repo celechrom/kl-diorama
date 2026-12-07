@@ -1,3 +1,4 @@
+import { CITY } from '../config/city.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -1577,9 +1578,12 @@ export function initAviation(ctx, { cloudU, CLOUD_OVL_U }) {
       contrailAttr.array[idx * 2] = Math.pow(1.0 - age01, 1.35);
       contrailAttr.array[idx * 2 + 1] = age01;
     }
-    airJetMesh.visible = airJetLights.visible = !inCel;
-    jetBeamMesh.visible = !inCel && nightVis > 0.005;
-    contrailMesh.visible = !inCel;
+    /* KL Diorama: the 6 synthetic JakSim jets (Indonesian liveries) and their contrails are off when
+       CITY.features.syntheticJets is false; live ADS-B aircraft come from src/live/live-layer.js */
+    const _synJ = CITY.features.syntheticJets !== false;
+    airJetMesh.visible = airJetLights.visible = _synJ && !inCel;
+    jetBeamMesh.visible = _synJ && !inCel && nightVis > 0.005;
+    contrailMesh.visible = _synJ && !inCel;
     airJetMesh.instanceMatrix.needsUpdate = true;
     airJetLights.instanceMatrix.needsUpdate = true;
     airJetFade.needsUpdate = true;
