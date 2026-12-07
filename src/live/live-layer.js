@@ -7,7 +7,8 @@ import { decodeVehiclePositions } from './gtfs-rt.js';
  * Live open-data layer.
  *
  * Flights: ADS-B positions from adsb.lol (ODbL), fetched through the same-site
- *   proxy /api/adsb (api.adsb.lol sends no CORS headers).
+ *   proxy /api/adsb (api.adsb.lol sends no CORS headers). Static builds
+ *   (VITE_STATIC_HOST) call live.flights.staticUrls directly instead.
  *   - Radar panel: every aircraft within live.flights.radiusNm of the city
  *     origin, at true position (geographically correct, true scale).
  *   - 3D scene: aircraft within live.flights.scene3dRadiusKm, at true
@@ -98,13 +99,21 @@ export function initLiveLayer(ctx) {
 
   async function pollFlights() {
     const F = LIVE.flights;
-    const url = F.url.replace('{lat}', CITY.lat.toFixed(4)).replace('{lon}', CITY.lon.toFixed(4)).replace('{nm}', String(F.radiusNm));
-    try {
-      const r = await fetch(url, { cache: 'no-store' });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      ingestFlights(await r.json());
-      status.flights.ok = true;
-    } catch (e) { status.flights.ok = false; status.flights.err = String(e.message || e); }
+    /* Static hosting (GitHub Pages) has no same-site proxy: call the open ADS-B APIs directly, first that answers wins */
+    const STATIC = Boolean(import.meta.env?.VITE_STATIC_HOST);
+    const tpl = STATIC && F.staticUrls?.length ? F.staticUrls : [F.url];
+    const fill = u => u.replace('{lat}', CITY.lat.toFixed(4)).replace('{lon}', CITY.lon.toFixed(4)).replace('{nm}', String(F.radiusNm));
+    let done = false, lastErr = '';
+    for (let i = 0; i < tpl.length && !done; i++) {
+      const k = ((F._okIdx ?? 0) + i) % tpl.length;
+      try {
+        const r = await fetch(fill(tpl[k]), { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        ingestFlights(await r.json());
+        F._okIdx = k; done = true;
+      } catch (e) { lastErr = String(e.message || e); }
+    }
+    status.flights.ok = done; if (!done) status.flights.err = lastErr;
     status.flights.t = Date.now();
     renderPanel();
   }
@@ -206,7 +215,7 @@ export function initLiveLayer(ctx) {
   panel.innerHTML = `<header><b>LIVE</b><span id="klLiveSt"></span><button id="klLiveX" aria-label="Hide live layer" title="Live layer on / off (L)">on</button></header>
     <canvas id="klRadar" width="360" height="360" aria-label="Flight radar, true scale"></canvas>
     <ol id="klLiveList"></ol>
-    <footer>Flights: adsb.lol (ODbL) · Buses: data.gov.my (CC BY 4.0) · 3D flight height not to scale</footer>`;
+    <footer>Flights: ${/airplanes\.live/.test((LIVE.flights.staticUrls || [])[LIVE.flights._okIdx ?? -1] && import.meta.env?.VITE_STATIC_HOST ? LIVE.flights.staticUrls[LIVE.flights._okIdx] : '') ? 'airplanes.live' : 'adsb.lol (ODbL)'} · Buses: data.gov.my (CC BY 4.0) · 3D flight height not to scale</footer>`;
   document.body.appendChild(panel);
   const css = document.createElement('style');
   css.textContent = `#klLive{position:fixed;right:16px;top:96px;width:208px;z-index:30;background:rgba(18,22,26,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#e8ecef;font:11px/1.35 "JetBrains Mono",ui-monospace,monospace;padding:8px 10px}

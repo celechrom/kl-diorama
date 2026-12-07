@@ -94,6 +94,10 @@
           "lon": 101.5493,
           "lat": 3.1306
         }
+      ],
+      "staticUrls": [
+        "https://api.adsb.lol/v2/point/{lat}/{lon}/{nm}",
+        "https://api.airplanes.live/v2/point/{lat}/{lon}/{nm}"
       ]
     },
     "buses": {

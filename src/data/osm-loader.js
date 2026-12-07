@@ -41,7 +41,7 @@ export async function initOsmData(ctx) {
   loaderSet('Loading OSM data…', 0.05);
   await tick0();
 
-  const dataUrl = new URL('/data/city.json.gz', window.location.href).href;
+  const dataUrl = new URL(`${import.meta.env?.BASE_URL || '/'}data/city.json.gz`, window.location.href).href;
   let RAW = await fetchOsmOffThread(dataUrl);
   const META = RAW[0];
   const [LON0, LAT0, KX, KZ] = META.o, Qd = META.q;

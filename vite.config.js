@@ -25,7 +25,8 @@ const jaksimBannerPlugin = {
 };
 
 export default defineConfig({
-  base: '/',
+  /* GitHub Pages builds set VITE_BASE=/kl-diorama/ (see .github/workflows/pages.yml) */
+  base: process.env.VITE_BASE || '/',
   publicDir: 'public',
   plugins: [jaksimBannerPlugin],
   server: {
