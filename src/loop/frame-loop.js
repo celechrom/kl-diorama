@@ -793,7 +793,7 @@ function tickBody(rafNow) {
     cloudVeilU.uCirP1.value.set(Math.max(0, P.cirrusOpacity ?? 0.92), Math.max(0.1, P.cirrusDensity ?? 1.0), Math.max(0.3, P.cirrusLength ?? 1.0), cSpd);
     cloudVeilU.uCirP2.value.set(Math.max(0.1, P.cirrusCycle ?? 1.0), Math.max(0, P.cirrusCurl ?? 0.85), Math.max(0, P.cirrusHalo ?? 0.90), 0); }
   cloudVeilU.uVeilK.value = (1 - THREE.MathUtils.smoothstep(z, 0.92, 1.65)) * Math.max(0.55, 1 - ENV.rainT * 0.28 - ENV.stormT * 0.38) * Math.max(0, CLOUD_P.cirrusOpacity ?? 0.92);
-  cloudMesh.visible = cloudU.uOpacity.value > 0.004;
+  cloudMesh.visible = !ctx.state.KL_CLEAN && cloudU.uOpacity.value > 0.004;
   cloudVeilMesh.visible = cloudVeilU.uVeilK.value > 0.02;
   if (ctx.steamMesh) ctx.steamMesh.visible = false;
   U.uRainC.value.set(CAM.cur.x, 0, CAM.cur.z); const vh = viewH(z), rSpan = Math.max(vh * 2.2, vh * (vpW / vpH) * 1.45); U.uRainBox.value.set(rSpan, Math.max(140, vh * 0.38), rSpan);
@@ -860,7 +860,7 @@ function tickBody(rafNow) {
     if (ctx.pedMesh) ctx.pedMesh.visible = !inCel && z > 0.88;
     const tMs = ctx.TRAIN_MESHES || ctx.TRAINS?.meshes || [];
     for (let i = 0; i < tMs.length; i++) tMs[i].visible = !inCel && tMs[i].count > 0;
-    cloudMesh.visible = !inCel && cloudU.uOpacity.value > 0.004;
+    cloudMesh.visible = !ctx.state.KL_CLEAN && !inCel && cloudU.uOpacity.value > 0.004;
     cloudVeilMesh.visible = !inCel && cloudVeilU.uVeilK.value > 0.02;
     cloudOvlPass.enabled = cloudMesh.visible || cloudVeilMesh.visible || contrailMesh.visible || rain.visible || boltMesh.visible || flashBeam.visible;
     if (ctx.steamMesh) ctx.steamMesh.visible = !inCel && U.uSteam.value > 0.015;
@@ -937,7 +937,7 @@ function tickBody(rafNow) {
   focus.cur += (focus.goal - focus.cur) * (REDUCED ? 1 : 1 - Math.exp(-focusSpd * dt));
   /* Diorama zooms (20m-100m) pertahankan tilt-shift optis penuh; overview 200m-500m tetap lembut sinematik tanpa blur kasar! */
   const farEase = THREE.MathUtils.lerp(0.32, 1.0, THREE.MathUtils.smoothstep(z, 0.28, 0.85));
-  const str = THREE.MathUtils.clamp(THREE.MathUtils.mapLinear(z, 0.75, 3.6, 1.0, 0.18), 0.18, 1.0) * farEase * THREE.MathUtils.lerp(1.0, 0.68, pProj) * (1.0 - U.uCel.value * 0.85);
+  let str = THREE.MathUtils.clamp(THREE.MathUtils.mapLinear(z, 0.75, 3.6, 1.0, 0.18), 0.18, 1.0) * farEase * THREE.MathUtils.lerp(1.0, 0.68, pProj) * (1.0 - U.uCel.value * 0.85);
   const bandCur = Math.max(0.13, CFG.tilt.band + (hasLock || focusF >= 0 || (MOUSE.in && MOUSE.type !== 'touch') ? 0 : 0.045) + (1.0 - farEase) * 0.12 - focus.clickPulse * 0.025);
   const scrimVal = 1.0 - U.uCel.value * 0.5;
   if (GRADE.uniforms.uFocus) GRADE.uniforms.uFocus.value = focus.cur;
@@ -945,6 +945,8 @@ function tickBody(rafNow) {
   if (GRADE.uniforms.uPersp) GRADE.uniforms.uPersp.value = pProj;
   if (GRADE.uniforms.uStr) GRADE.uniforms.uStr.value = str;
   if (GRADE.uniforms.uScrim) GRADE.uniforms.uScrim.value = scrimVal;
+  if (ctx.state.KL_CLEAN) str = 0; /* KL Diorama clean inspection mode: no tilt-shift blur */
+  if (GRADE.uniforms.uStr && ctx.state.KL_CLEAN) GRADE.uniforms.uStr.value = 0;
   TILTS.forEach(p => {
     if (!p?.uniforms) return;
     if (p.uniforms.uFocus) p.uniforms.uFocus.value = focus.cur;

@@ -881,6 +881,14 @@ $('#celb').addEventListener('click', toggleCel);
 addEventListener('keydown', e => { if (_isTxtIn(e.target)) return; if (e.key === 'c' || e.key === 'C') toggleCel(); });
 document.querySelectorAll('button').forEach(b => press(b, el => { if (!REDUCED) animate(el, { scale: 0.93 }, { type: 'spring', stiffness: 700, damping: 30 }); return () => { if (!REDUCED) animate(el, { scale: 1 }, { type: 'spring', stiffness: 500, damping: 22 }); }; }));
 if ($('#st')) $('#st').textContent = TREES.length.toLocaleString('id-ID'); if ($('#sp')) $('#sp').textContent = PEDS.length.toLocaleString('id-ID');
+/* KL Diorama dev helper for inspection renders: hide clouds and turn off tilt-shift blur (?clean=1 or window.__klClean()) */
+window.__klClean = (on = true) => {
+  ctx.state.KL_CLEAN = !!on;
+  for (const m of [ctx.cloudMesh, ctx.cloudVeilMesh]) if (m) m.visible = !on;
+  ctx.state.needRender = true;
+  return on;
+};
+if (/[?&]clean=1\b/.test(location.search)) setTimeout(() => window.__klClean(true), 0);
 window.__jaksimJump = (x, z, zoom, yaw, proj = 0, hour = null) => {
   CAM.goal.x = CAM.cur.x = x;
   CAM.goal.z = CAM.cur.z = z;
