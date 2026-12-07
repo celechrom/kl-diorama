@@ -21,6 +21,7 @@ const skyScene = new THREE.Scene();
    Matahari fisik (cakram + korona Mie + halo senja) & Bulan berkawah (cakram perak + maria + halo biru + bintang berkelip)
    terlihat nyata saat zoom out / orbit, dengan gaya khusus Realism vs Ilustrasi (Makoto Shinkai / Ghibli)! */
 const SKY_UNI = {
+  uFarCity: { value: 1 }, /* KL Diorama: procedural far-city horizon band strength (0 in skyline view) */
   uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() },
   uSun: { value: new THREE.Vector3(0.5, 0.6, 0.2) }, uSunTrue: { value: new THREE.Vector3(0.5, 0.6, 0.2) },
   uMoon: { value: new THREE.Vector3(-0.45, 0.78, 0.35).normalize() },
@@ -29,7 +30,7 @@ const SKY_UNI = {
   uCel: U.uCel, uTime: U.uTime, uWet: U.uWet, uOvercast: U.uOvercast, uSmog: U.uSmog, uFlash: U.uFlash, uRevZ: U.uRevZ, uForPMREM: { value: 0 }
 };
 const SKY_FRAG = `uniform vec3 uZen, uHor, uGnd, uSun, uSunTrue, uMoon, uSunC, uCityC, uSkyl;
-  uniform float uNightS, uWarmS, uCel, uTime, uWet, uOvercast, uSmog, uFlash, uForPMREM; varying vec3 vD;
+  uniform float uNightS, uWarmS, uCel, uTime, uWet, uOvercast, uSmog, uFlash, uForPMREM, uFarCity; varying vec3 vD;
   float h1(float p){ p = fract(p*0.1031); p *= p+33.33; p *= p+p; return fract(p); }
   float h2(vec2 p){ vec3 p3 = fract(vec3(p.xyx)*0.1031); p3 += dot(p3, p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
   float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
@@ -124,8 +125,8 @@ const SKY_FRAG = `uniform vec3 uZen, uHor, uGnd, uSun, uSunTrue, uMoon, uSunC, u
     float az = atan(d.z, d.x) * 38.0, bi = floor(az), bh = 0.02 + 0.07 * pow(h1(bi * 1.7), 2.2) + 0.03 * h1(floor(az * 0.27) * 3.1);
     if (d.y < bh && d.y > -0.25) { vec3 b = uSkyl * (0.75 + 0.25 * h1(bi));
       vec2 w = vec2(fract(az) * 6.0, d.y * 260.0); float win = step(0.45, fract(w.x)) * step(0.4, fract(w.y)) * step(0.55, h2(floor(w) + bi));
-      b += uCityC * win * uNightS * 0.95; c = mix(c, b, smoothstep(-0.25, -0.1, d.y)); }
-    c += uCityC * uNightS * 0.38 * exp(-abs(d.y) * 14.0); /* pendaran kota di cakrawala malam */
+      b += uCityC * win * uNightS * 0.95; c = mix(c, b, smoothstep(-0.25, -0.1, d.y) * uFarCity); }
+    c += uCityC * uNightS * 0.38 * mix(0.45, 1.0, uFarCity) * exp(-abs(d.y) * 14.0); /* pendaran kota di cakrawala malam */
     gl_FragColor = vec4(c, 1.0); }`;
 const skyPmremMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false, uniforms: SKY_UNI,
   vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,

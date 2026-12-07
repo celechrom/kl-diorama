@@ -894,11 +894,12 @@ const SKYLINE_PRESET = (() => {
   return { x: cx, z: cz, zoom: sk.zoom ?? 0.4, yaw: sk.yaw ?? -0.62 };
 })();
 let _skyPrev = null;
-const setSkyline = on => {
+const setSkyline = (on, at = null) => {
   const b = $('#skyb');
   if (on) {
     if (!(CAM.goal.sky > 0.5)) _skyPrev = { x: CAM.goal.x, z: CAM.goal.z, zoom: CAM.goal.zoom, yaw: CAM.goal.yaw, proj: CAM.goal.proj };
-    CAM.goal.sky = 1; CAM.goal.x = SKYLINE_PRESET.x; CAM.goal.z = SKYLINE_PRESET.z; CAM.goal.zoom = SKYLINE_PRESET.zoom; CAM.goal.yaw = SKYLINE_PRESET.yaw;
+    const P = { ...SKYLINE_PRESET, ...(at || {}) }; /* at: optional { x, z, zoom, yaw } to frame one landmark */
+    CAM.goal.sky = 1; CAM.goal.x = P.x; CAM.goal.z = P.z; CAM.goal.zoom = P.zoom; CAM.goal.yaw = P.yaw;
     setProj(1);
   } else {
     CAM.goal.sky = 0;
@@ -921,6 +922,7 @@ window.__klClean = (on = true) => {
   return on;
 };
 if (/[?&]clean=1\b/.test(location.search)) setTimeout(() => window.__klClean(true), 0);
+if (/[?&]debug=1\b/.test(location.search)) window.__klCtx = ctx; /* dev only */
 window.__jaksimJump = (x, z, zoom, yaw, proj = 0, hour = null) => {
   CAM.goal.sky = CAM.cur.sky = 0; $('#skyb')?.setAttribute('aria-pressed', 'false');
   CAM.goal.x = CAM.cur.x = x;

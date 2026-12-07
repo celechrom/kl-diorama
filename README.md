@@ -26,7 +26,9 @@ repository yet. You must fetch it before you can see Kuala Lumpur (see below).
 | Page text | English (main controls). Some messages are still in Indonesian |
 | Petronas Twin Towers landmark module | Done (`src/world/landmarks-kl/petronas-towers.js`). Rendered and visually inspected from oblique, close and night views; not yet compared side by side with photos |
 | Merdeka 118 and Stadium Merdeka module | Done (`src/world/landmarks-kl/merdeka-118.js`). Rendered and visually inspected from oblique, perspective and night views; not yet compared side by side with photos |
-| Other KL landmark models (KL Tower, Sultan Abdul Samad, Masjid Jamek) | Not started. OSM `building:part` massing shows until then |
+| KL Tower module | Done (`src/world/landmarks-kl/kl-tower.js`): shaft, pod (276 m deck, 282 m restaurant, 300 m Sky Deck, 335 m roof), antenna to 421 m, night lights. Rendered and inspected; not compared side by side with photos |
+| Bukit Nanas | OSM forest seeded on a 10 m grid (closed canopy). Ground stays flat (diorama mode), so the hill is not raised |
+| Other KL landmark models (Sultan Abdul Samad, Masjid Jamek, Dataran Merdeka) | Not started. OSM `building:part` massing shows until then |
 | Skyline view | Done. Button **Skyline** or key **K** (`?skyline=1`) |
 | Live flights | Done. adsb.lol (ODbL) through the same-site proxy `/api/adsb` (Vite dev/preview proxy and Vercel rewrite). Radar panel at true scale; 3D aircraft within 14 km at true position and heading, height not to scale |
 | Live buses | Done. Rapid KL and MRT feeder buses from data.gov.my GTFS Realtime (CC BY 4.0), snapped to OSM roads, updated every 30 s. Key **L** turns the live layer on or off (`?live=0`) |

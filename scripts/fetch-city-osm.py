@@ -808,15 +808,20 @@ def compile_city(nodes, ways, rels):
                     rec["n"] = tags["name"]
                 A[rec["id"]] = rec
                 if at == "fo" and area > 600:  # seed trees inside mapped woodland (src=2)
+                    # 10 m grid with deterministic jitter: closed tropical forest canopy
+                    # (e.g. Bukit Nanas Forest Reserve). Engine clearance rules remove trees near buildings.
                     xs, zs = [p[0] for p in clipped], [p[1] for p in clipped]
-                    zz = min(zs) + 6.0
-                    while zz < max(zs) - 4.0:
-                        xx = min(xs) + 6.0
-                        while xx < max(xs) - 4.0:
-                            if point_in_ring(xx, zz, clipped):
-                                trees.extend([q_val(xx), q_val(zz), int(abs(xx * 3 + zz * 5)) % 4, 2])
-                            xx += 15.0
-                        zz += 15.0
+                    zz = min(zs) + 5.0
+                    while zz < max(zs) - 3.0:
+                        xx = min(xs) + 5.0
+                        while xx < max(xs) - 3.0:
+                            h = (int(xx * 73.0) * 2654435761 ^ int(zz * 37.0) * 40503) & 0xFFFF
+                            jx, jz = ((h & 0xFF) / 255.0 - 0.5) * 6.0, ((h >> 8) / 255.0 - 0.5) * 6.0
+                            px, pz = xx + jx, zz + jz
+                            if point_in_ring(px, pz, clipped):
+                                trees.extend([q_val(px), q_val(pz), h % 4, 2])
+                            xx += 10.0
+                        zz += 10.0
             luv = tags.get("landuse")
             if luv in LANDUSE_MAP and area >= 400:
                 lu.append({"t": LANDUSE_MAP[luv], "r": q, "n": tags.get("name")})

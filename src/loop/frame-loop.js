@@ -211,6 +211,7 @@ function tickBody(rafNow) {
   const L = skyDirty ? ((_lastSkyT = t, _lastSkyH = ENV.hour, _lastSkyR = ENV.rainT || 0, _lastSkyL = updateSky(dt).L)) : _lastSkyL;
   ctx.stepWindClock?.(dt, t, false);
   ctx.stepLive?.(dt, t);
+  if (ctx.SKY_UNI?.uFarCity) ctx.SKY_UNI.uFarCity.value = 1 - (CAM.cur.sky || 0); /* skyline view: no invented far-city band */
   skyDome.position.copy(ctx.state.cam.position);
   const skyR = Math.max(500, ctx.state.cam.far * 0.86), orbDist = skyR * 0.92;
   /* CONSTANT ANGULAR SIZE di mode Perspektif: ukuran Matahari & Bulan di layar konstan (~4% tinggi layar) walau zoom in rapat ke jendela gedung! */
