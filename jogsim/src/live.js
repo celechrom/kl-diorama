@@ -63,10 +63,11 @@ export function startLive({ ll2xz, LIVE, setAircraft, setQuakes, bbox }) {
     try {
       const html = await getText(RELAY + '/api/magma/v1/gunung-api/tingkat-aktivitas');
       const doc = new DOMParser().parseFromString(html, 'text/html'); const text = doc.body.textContent.replace(/\s+/g, ' ');
-      const heads = [['Level IV', 4], ['Level III', 3], ['Level II', 2], ['Level I ', 1]];
-      const idx = heads.map(([h, l]) => [text.indexOf(h), l]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]);
-      const mi = text.search(/\bMerapi\b/);
-      if (mi >= 0) for (let k = idx.length - 1; k >= 0; k--) if (idx[k][0] < mi) { out.level = idx[k][1]; break; }
+      // the page first explains the four levels, then lists volcanoes under each level heading:
+      // take the last level heading before the word "Merapi"
+      const mi = text.search(/\bMerapi\b/), N = { IV: 4, III: 3, II: 2, I: 1 };
+      if (mi >= 0) { let m, last = null; const re = /Level (IV|III|II|I) \((Awas|Siaga|Waspada|Normal)\)/g;
+        while ((m = re.exec(text.slice(0, mi)))) last = m[1]; if (last) out.level = N[last]; }
     } catch (e) { out.err = e.message; }
     try {
       const html = await getText(RELAY + '/api/magma/v1/vona?code=MER');
