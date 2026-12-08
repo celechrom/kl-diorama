@@ -144,8 +144,9 @@ seaMat.onBeforeCompile = (sh) => {
      float w1 = sin(vS.x * 0.05 + uT * 1.7) + sin(vS.y * 0.071 - uT * 1.3) + 0.5 * sin((vS.x + vS.y) * 0.13 + uT * 2.1);
      normal = normalize(normal + vec3(0.06 * w1, 0.0, 0.05 * cos(vS.y * 0.06 + uT)) * (0.4 + uWave));`)
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-     float foam = smoothstep(0.92, 1.0, fract(vS.y / 140.0 - uT * 0.05 + 0.3 * sin(vS.x * 0.004)));
-     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.85), foam * 0.25 * uWave);`);
+     float br = 0.5 + 0.5 * sin(vS.x * 0.021 + 1.7 * sin(vS.y * 0.013) + uT * 0.4);
+     float foam = smoothstep(0.975, 1.0, fract(vS.y / 160.0 - uT * 0.05 + 0.3 * sin(vS.x * 0.004))) * smoothstep(0.55, 0.9, br);
+     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80), foam * 0.12 * uWave);`);
 };
 {
   const pos = []; for (let cj = 0; cj < NZC; cj++) for (let ci = 0; ci < NXC; ci++) {
