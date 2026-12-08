@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JogSim · Daerah Istimewa Yogyakarta</title>
+<meta name="description" content="Diorama 3D Daerah Istimewa Yogyakarta dari Merapi sampai Samudra Hindia, dengan data langsung: cuaca, Merapi, gempa, penerbangan." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+/* VOICE: a real-time diorama of the whole province, calm and technical, like JakSim.
+   IDEA: a museum terrain model cut along the province border, from the Merapi crater to the Indian Ocean.
+   PICTURE: the full-screen 3D slab; the HUD floats on it in dark glass; live data in one instrument panel.
+   COLOUR and TYPE: slate ground, cream text, leaf-green accent (#c9f26b) for state; Space Grotesk + JetBrains Mono.
+   LAYOUT: crest top-left, scale + compass + live panel top-right, dock bottom-left, minimap bottom-right. */
+:root{--glass:rgba(22,26,29,.86);--line:rgba(255,255,255,.09);--ink:#eef0ea;--dim:#9aa39d;--acc:#c9f26b;--accInk:#1b2410;--warn:#ffb648;--bad:#ff6a4d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1f2b31;color:var(--ink);font:13px/1.4 "Space Grotesk",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#view{position:fixed;inset:0}#view canvas{display:block;width:100%;height:100%;outline:none}
+.hud{position:fixed;z-index:5;pointer-events:none}.hud>*{pointer-events:auto}
+#crest{top:14px;left:16px;display:flex;align-items:center;gap:12px}
+#crest svg{width:150px;height:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+#crest .t1{font-size:14px;color:#e8ece4;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#crest .t2{font:500 11px "JetBrains Mono",monospace;color:#c5ccc6;text-shadow:0 1px 4px rgba(0,0,0,.6);margin-top:3px}
+#crest .t2 b{color:#fff;font-weight:500}
+#tr{top:14px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#tr .r1{display:flex;gap:14px;align-items:center}
+#scale{text-align:right;font:500 11px "JetBrains Mono",monospace;color:#e5e9e2;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#scale .lbl{letter-spacing:.12em;font-size:10px;color:#c5ccc6}
+#scale .bar{height:7px;border:1.5px solid #e5e9e2;border-top:0;margin:4px 0 3px auto;width:100px}
+#compass{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:pointer;border:0;padding:0}
+#compass svg{width:34px;height:34px}
+#live{width:300px;background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+#live summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--dim)}
+#live summary::-webkit-details-marker{display:none}
+#live summary b{color:var(--ink);font-weight:500}
+#live .body{padding:0 12px 10px;max-height:min(60vh,520px);overflow:auto}
+.lr{border-top:1px solid var(--line);padding:8px 0}
+.lr .h{display:flex;justify-content:space-between;gap:8px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--dim)}
+.lr .v{font-size:14px;margin-top:3px}.lr .v small{color:var(--dim);font-size:12px}
+.lr .s{color:#c3cbc4;font-size:12px;margin-top:2px}
+.lr .src{font:500 9.5px "JetBrains Mono",monospace;color:#7f8a83;margin-top:3px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#59605c;margin-right:5px;vertical-align:1px}
+.dot.ok{background:var(--acc)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.lvl{display:inline-block;padding:1px 7px;border-radius:6px;font:600 11px "JetBrains Mono",monospace;margin-right:6px}
+.lvl.l1{background:#2f7d4f}.lvl.l2{background:#c9a227;color:#1a1600}.lvl.l3{background:#e07a1f;color:#1d0d00}.lvl.l4{background:#d23b2a}
+.eq{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0;cursor:pointer}.eq b{font:600 12px "JetBrains Mono",monospace}
+.eq:hover{color:#fff}
+pre.metar{white-space:pre-wrap;font:500 10.5px/1.35 "JetBrains Mono",monospace;color:#c9d0c8;margin:3px 0 0}
+</style>
+<div id="view"></div>
+<div class="hud" id="crest">
+  <svg viewBox="0 0 300 92" aria-label="JogSim">
+    <defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4f1e6"/><stop offset="1" stop-color="#d9e7c4"/></linearGradient></defs>
+    <g fill="none" stroke="url(#cg)" stroke-width="2.2"><path d="M8 66 Q150 92 292 66"/><path d="M30 20 Q150 -2 270 20" opacity=".55"/></g>
+    <g fill="url(#cg)" transform="translate(150 6)"><path d="M0 0 l3 6 h-2 v4 h3 l-1 5 h3 v6 h-12 v-6 h3 l-1-5 h3 v-4 h-2z"/><circle cy="-2" r="2.4"/></g>
+    <text x="150" y="66" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="46" letter-spacing="2" fill="url(#cg)" stroke="#1f2b31" stroke-width="1.2" paint-order="stroke">JOGSIM</text>
+  </svg>
+  <div><div class="t1">Daerah Istimewa Yogyakarta ✱ Diorama 3D</div><div class="t2">KURSOR <b id="cur">—</b></div><div class="t2">ELEV <b id="elev">—</b></div></div>
+</div>
+<div class="hud" id="tr">
+  <div class="r1">
+    <div id="scale"><div class="lbl">SKALA</div><div class="bar" id="sbar"></div><div id="stxt">1 km</div></div>
+    <button id="compass" title="Hadap utara (N)"><svg viewBox="-20 -20 40 40"><path d="M0 -16 L5 0 L0 2 L-5 0Z" fill="#2a8f6a"/><path d="M0 16 L5 0 L0 -2 L-5 0Z" fill="#c4ccc6"/><circle r="2" fill="#1f2b31"/></svg></button>
+  </div>
+  <details id="live" open>
+    <summary><span><span class="dot" id="ldot"></span>DATA LANGSUNG</span><b id="lsum">memuat…</b></summary>
+    <div class="body">
+      <div class="lr"><div class="h"><span><span class="dot" id="d-wx"></span>CUACA</span><span id="t-wx">—</span></div><div class="v" id="v-wx">—</div><div class="s" id="s-wx"></div><div class="src">Open-Meteo · 20 titik di DIY</div></div>
+      <div class="lr"><div class="h"><span><span class="dot" id="d-mer"></span>MERAPI</span><span id="t-mer">—</span></div><div class="v" id="v-mer">—</div><div class="s" id="s-mer"></div><div class="src">MAGMA Indonesia (PVMBG) · VONA</div></div>
+      <div class="lr"><div class="h"><span><span class="dot" id="d-eq"></span>GEMPA</span><span id="t-eq">—</span></div><div id="v-eq" class="s">—</div><div class="src">BMKG · USGS</div></div>
+      <div class="lr"><div class="h"><span><span class="dot" id="d-fl"></span>PENERBANGAN</span><span id="t-fl">—</span></div><div class="v" id="v-fl">—</div><div class="s" id="s-fl"></div><div class="src">adsb.lol (ODbL)</div></div>
+      <div class="lr"><div class="h"><span><span class="dot" id="d-mt"></span>BANDARA</span><span id="t-mt">—</span></div><pre class="metar" id="v-mt">—</pre><div class="src">BMKG Aviation · METAR</div></div>
+      <div class="lr"><div class="h"><span><span class="dot" id="d-sea"></span>LAUT SELATAN</span><span id="t-sea">—</span></div><div class="v" id="v-sea">—</div><div class="src">Open-Meteo Marine · Parangtritis</div></div>
+    </div>
+  </details>
+</div>
+
+<style>
+#dock{left:14px;bottom:14px;width:330px;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#dock .row{display:flex;gap:6px;align-items:center}#dock .row+.row{margin-top:8px}
+#clock{font:500 20px "JetBrains Mono",monospace;line-height:1}#clock small{display:block;font-size:9px;color:var(--dim);letter-spacing:.1em;margin-top:2px}
+#tod{flex:1;accent-color:#f0a050;height:20px}
+.ib{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#2a3034;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.ib svg{width:14px;height:14px}
+.tx{font:500 11px "JetBrains Mono",monospace;color:var(--ink);background:none;border:0;cursor:pointer;letter-spacing:.06em;padding:6px 4px}
+.tx.on{color:var(--acc)}
+.seg{display:flex;flex:1;background:#262c30;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;border:0;border-radius:7px;background:none;color:var(--ink);font:500 12px "Space Grotesk";padding:6px 4px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#f1f3ee;color:#15191b}
+.seg.green button.on{background:var(--acc);color:var(--accInk)}
+.big{flex:1;border:1px solid var(--line);background:#262c30;color:var(--ink);border-radius:10px;padding:8px;font:500 12.5px "Space Grotesk";cursor:pointer}
+.big.on{border-color:rgba(201,242,107,.5)}
+.tools{display:flex;gap:4px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+.tl{width:34px;height:30px;border-radius:9px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.tl svg{width:16px;height:16px}.tl.on{background:var(--acc);color:var(--accInk)}
+.sep{width:1px;height:18px;background:var(--line)}
+#dock button:focus-visible,#compass:focus-visible,#live summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#collapse{margin-left:auto}
+#dock.min .hide{display:none}
+</style>
+<div class="hud" id="dock">
+  <div class="row">
+    <div id="clock">--:--<small>WIB</small></div>
+    <input id="tod" type="range" min="0" max="1440" step="1" value="370" aria-label="Waktu" />
+    <button class="ib" id="play" title="Putar waktu"><svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>
+    <button class="tx on" id="liveT" title="Waktu sekarang (WIB)">LIVE</button>
+    <button class="ib" id="collapse" title="Ciutkan"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+  </div>
+  <div class="row hide"><div class="seg" id="wx"><button data-w="live" class="on">● Live</button><button data-w="cerah">☀ Cerah</button><button data-w="hujan">☂ Hujan</button><button data-w="badai">ϟ Badai</button></div></div>
+  <div class="row hide"><div class="seg green" id="tour"></div></div>
+  <div class="row hide"><button class="big on" id="tourBtn">▶ Tur Merapi → Samudra Hindia</button></div>
+  <div class="row hide"><button class="big" id="proj">◇ Persp</button><button class="big" id="style">✦ Realism</button></div>
+  <div class="tools hide" style="margin-top:8px">
+    <button class="tl" id="rotL" title="Putar 90° (Q)"><svg viewBox="0 0 16 16"><path d="M4 7a5 5 0 1 1 1.5 4" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M1.5 4.5L4 8l3-2.5" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></button>
+    <button class="tl" id="rotR" title="Putar 90° (E)"><svg viewBox="0 0 16 16" style="transform:scaleX(-1)"><path d="M4 7a5 5 0 1 1 1.5 4" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M1.5 4.5L4 8l3-2.5" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></button>
+    <button class="tl" id="zin" title="Perbesar">＋</button><button class="tl" id="zout" title="Perkecil">－</button>
+    <span class="sep"></span>
+    <button class="tl on" id="tLabels" title="Label tempat"><svg viewBox="0 0 16 16"><path d="M2 2h6l6 6-6 6-6-6z" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="5.5" cy="5.5" r="1.3" fill="currentColor"/></svg></button>
+    <button class="tl on" id="tTraffic" title="Lalu lintas, kereta, pesawat"><svg viewBox="0 0 16 16"><rect x="2" y="5" width="12" height="6" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="11" cy="12" r="1.4" fill="currentColor"/></svg></button>
+    <button class="tl on" id="tPlume" title="Asap Merapi"><svg viewBox="0 0 16 16"><path d="M2 14l4-6 2 2 2-3 4 7z" fill="currentColor"/><circle cx="9" cy="3.5" r="2" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>
+    <button class="tl on" id="tTrees" title="Pohon"><svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="4.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M8 10v5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    <button class="tl on" id="tQuake" title="Gempa"><svg viewBox="0 0 16 16"><path d="M1 8h3l2-5 3 10 2-5h4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
+  </div>
+</div>
+
+<style>
+#mini{right:14px;bottom:14px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:8px 8px 6px;backdrop-filter:blur(10px)}
+#mini canvas{display:block;width:200px;height:168px;border-radius:7px;cursor:crosshair}
+#mini .cap{display:flex;justify-content:space-between;font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--dim);margin-top:5px}
+#attr{position:fixed;z-index:4;right:232px;bottom:3px;font-size:10px;color:rgba(255,255,255,.55);text-align:right}
+.lbl3{position:fixed;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font:600 12px "Space Grotesk";color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center}
+.lbl3::after{content:"";width:1px;height:16px;background:linear-gradient(#fff,rgba(255,255,255,0))}
+.lbl3 small{font:500 9.5px "JetBrains Mono",monospace;color:#d6e8b8;letter-spacing:.06em}
+.lbl3.v{font-weight:500;font-size:10.5px;color:#e7ece2}.lbl3.v::after{height:8px}
+.lbl3.q{color:#ffd2c4}.lbl3.q small{color:#ffb3a0}
+.lbl3.f{font:500 10px "JetBrains Mono",monospace;color:#cfe6ff}.lbl3.f::after{height:10px;background:linear-gradient(#cfe6ff,rgba(207,230,255,0))}
+#cap{left:50%;top:16px;transform:translateX(-50%);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:9px 14px;max-width:min(560px,50vw);text-align:center;opacity:0;transition:opacity .5s}
+#cap.on{opacity:1}#cap b{display:block;font-size:15px}#cap span{color:#c9d0c8;font-size:12.5px}
+#load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#1f2b31;transition:opacity .6s}
+#load .box{width:min(380px,82vw)}#load .lb{font:500 12px "JetBrains Mono",monospace;color:#c5ccc6;margin:10px 0 6px;display:flex;justify-content:space-between}
+#load .pb{height:4px;background:#2b383f;border-radius:4px;overflow:hidden}#load .pb i{display:block;height:100%;width:0;background:var(--acc)}
+#load h1{font-size:24px;margin:0;line-height:1.1}#load p{color:#9fb0a7;margin:6px 0 0}
+#load .err{color:var(--bad);margin-top:10px;font-size:12.5px}
+#tstat{position:fixed;z-index:4;left:356px;bottom:16px;font:500 10px "JetBrains Mono",monospace;color:rgba(255,255,255,.6)}
+@media (max-width:760px){#dock{width:calc(100vw - 28px)}#mini,#tstat{display:none}#crest svg{width:110px}#crest .t1{display:none}#live{width:min(300px,calc(100vw - 28px))}#live:not([open]){width:auto}#attr{right:8px;bottom:auto;top:58px}#cap{top:auto;bottom:330px;max-width:90vw}}
+</style>
+<div class="hud" id="cap"><b></b><span></span></div>
+<div class="hud" id="mini"><canvas id="mcv" width="400" height="336"></canvas><div class="cap"><span>NAVIGASI</span><span>U ↑</span></div></div>
+<div id="attr">© OpenStreetMap contributors · Copernicus DEM (ESA) · DEM Merapi 8 m (D-Claw Merapi)</div>
+<div id="tstat"></div>
+<div id="labels"></div>
+<div id="load"><div class="box"><h1>JogSim</h1><p>Daerah Istimewa Yogyakarta · Merapi sampai Samudra Hindia</p><div class="lb"><span id="lmsg">Memuat data…</span><span id="lpct">0 MB</span></div><div class="pb"><i id="lbar"></i></div><div class="err" id="lerr"></div></div></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

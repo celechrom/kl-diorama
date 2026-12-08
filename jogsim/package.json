@@ -1,0 +1,10 @@
+{
+  "name": "jogsim",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "JogSim: Daerah Istimewa Yogyakarta 3D diorama with live data. Map data (c) OpenStreetMap contributors.",
+  "scripts": { "dev": "vite --host 127.0.0.1 --port 8099", "build": "vite build" },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "vite": "^6.3.5" }
+}

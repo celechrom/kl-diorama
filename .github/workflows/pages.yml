@@ -30,6 +30,15 @@ jobs:
           # Custom domain: set the repository variable CUSTOM_DOMAIN (e.g. dioramai.my); the site then lives at the domain root.
           VITE_BASE: ${{ vars.CUSTOM_DOMAIN != '' && '/' || format('/{0}/', github.event.repository.name) }}
           VITE_STATIC_HOST: '1'
+      - name: JogSim (Daerah Istimewa Yogyakarta diorama) into dist/jogsim
+        run: |
+          cd jogsim && npm ci --no-audit --no-fund && npx vite build --outDir ../dist/jogsim --emptyOutDir
+          cd .. && if git fetch -q --depth 1 origin jogsim-data; then
+            mkdir -p jd && git --work-tree=jd checkout FETCH_HEAD -- data && cp -r jd/data dist/jogsim/data
+            git reset -q && rm -rf jd
+          else echo "jogsim-data branch not found yet: page shows a wait message"; fi
+        env:
+          JOGSIM_BASE: ${{ vars.CUSTOM_DOMAIN != '' && '/jogsim/' || format('/{0}/jogsim/', github.event.repository.name) }}
       - name: CNAME for the custom domain
         if: ${{ vars.CUSTOM_DOMAIN != '' }}
         run: echo "${{ vars.CUSTOM_DOMAIN }}" > dist/CNAME

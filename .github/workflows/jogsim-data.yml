@@ -1,0 +1,59 @@
+name: JogSim data bake
+
+# Downloads OpenStreetMap (Geofabrik Java extract), Copernicus GLO-30 and the Merapi 8 m DEM,
+# compiles the province tiles (jogsim/pipeline/build.py) and force-pushes them to the orphan branch
+# `jogsim-data`. Then it starts the Pages deploy, which copies that branch into dist/jogsim/data.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['jogsim/pipeline/**', '.github/workflows/jogsim-data.yml']
+  schedule:
+    - cron: '17 19 * * 0'   # weekly refresh of OSM (Sunday 02:17 WIB)
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: jogsim-data
+  cancel-in-progress: false
+
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          pip install -q -r jogsim/pipeline/requirements.txt
+      - name: Fetch raw data
+        run: RAW=$GITHUB_WORKSPACE/raw bash jogsim/pipeline/fetch.sh 2>&1 | tee fetch.log
+      - name: Build tiles
+        working-directory: jogsim/pipeline
+        run: RAW=$GITHUB_WORKSPACE/raw OUT=$GITHUB_WORKSPACE/out python build.py 2>&1 | tee $GITHUB_WORKSPACE/build.log
+      - name: Publish branch jogsim-data
+        run: |
+          mkdir pub && mv out pub/data && cp fetch.log build.log pub/
+          echo "${GITHUB_SHA}" > pub/source-commit.txt
+          cd pub && git init -q -b jogsim-data
+          git add -A
+          git -c user.name="jogsim-bake" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "JogSim data $(date -u +%F) from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" jogsim-data
+      - name: Deploy Pages with the new data
+        run: gh workflow run pages.yml --ref main -R "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Publish log on failure (branch jogsim-log)
+        if: failure()
+        run: |
+          mkdir -p logpub && cp *.log logpub/ 2>/dev/null || true
+          df -h > logpub/disk.txt; ls -la raw > logpub/raw.txt 2>&1 || true
+          cd logpub && git init -q -b jogsim-log && git add -A
+          git -c user.name="jogsim-bake" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "JogSim bake failed ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" jogsim-log

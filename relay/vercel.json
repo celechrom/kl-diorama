@@ -7,13 +7,64 @@
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Access-Control-Allow-Methods", "value": "GET, OPTIONS" },
-        { "key": "Cache-Control", "value": "public, max-age=5, s-maxage=5" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET, OPTIONS"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=5, s-maxage=5"
+        }
+      ]
+    },
+    {
+      "source": "/api/magma/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=120, s-maxage=300"
+        }
+      ]
+    },
+    {
+      "source": "/api/bmkgav/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=120, s-maxage=300"
+        }
+      ]
+    },
+    {
+      "source": "/api/bmkg/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, s-maxage=120"
+        }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/api/adsb/:path*", "destination": "https://api.adsb.lol/:path*" }
+    {
+      "source": "/api/adsb/:path*",
+      "destination": "https://api.adsb.lol/:path*"
+    },
+    {
+      "source": "/api/magma/:path*",
+      "destination": "https://magma.esdm.go.id/:path*"
+    },
+    {
+      "source": "/api/bmkg/:path*",
+      "destination": "https://data.bmkg.go.id/:path*"
+    },
+    {
+      "source": "/api/bmkgav/:path*",
+      "destination": "https://web-aviation.bmkg.go.id/:path*"
+    }
   ]
 }

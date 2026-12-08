@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const u = new URL(req.url);
-  if (u.origin !== self.location.origin || !STATIC.test(u.pathname)) return;
+  if (u.origin !== self.location.origin || !STATIC.test(u.pathname) || u.pathname.includes('/jogsim/')) return;   // JogSim streams its own tiles
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const hit = await c.match(req, { ignoreSearch: false });
