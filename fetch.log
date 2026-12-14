@@ -1,0 +1,15 @@
+curl: (22) The requested URL returned error: 404
+total 1550560
+drwxr-xr-x  3 runner runner       4096 Dec 14 09:25 .
+drwxr-xr-x 12 runner runner       4096 Dec 14 08:38 ..
+-rw-r--r--  1 runner runner    7362138 Dec 14 09:25 Copernicus_DSM_COG_10_S07_00_E109_00_DEM.tif
+-rw-r--r--  1 runner runner   14371834 Dec 14 09:25 Copernicus_DSM_COG_10_S07_00_E110_00_DEM.tif
+-rw-r--r--  1 runner runner   37366881 Dec 14 09:25 Copernicus_DSM_COG_10_S08_00_E109_00_DEM.tif
+-rw-r--r--  1 runner runner   46029148 Dec 14 09:25 Copernicus_DSM_COG_10_S08_00_E110_00_DEM.tif
+-rw-r--r--  1 runner runner    5466171 Dec 14 09:25 Copernicus_DSM_COG_10_S09_00_E110_00_DEM.tif
+drwxr-xr-x  5 runner runner       4096 Dec 14 09:25 dclaw
+-rw-r--r--  1 runner runner        225 Dec 14 09:25 diy-boundary.json
+-rw-r--r--  1 runner runner   80709871 Dec 14 09:24 diy-f.osm.pbf
+-rw-r--r--  1 runner runner 1315147275 Dec 14 09:25 diy.geojsonseq
+-rw-r--r--  1 runner runner   81288512 Dec 14 09:24 diy.osm.pbf
+-rw-r--r--  1 runner runner        178 Dec 14 09:25 osm-info.txt

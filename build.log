@@ -1,0 +1,26 @@
+[    0.0s] reading /home/runner/work/kl-diorama/kl-diorama/raw/diy.geojsonseq
+[  405.3s] features 4599674: buildings 2034231 + big 11031, roads 6732+281630, rail 551, water 7694/981, landuse 20196, places 1913, province True
+[  406.2s] dem Copernicus_DSM_COG_10_S08_00_E109_00_DEM.tif (3600, 3600)
+[  406.7s] dem Copernicus_DSM_COG_10_S08_00_E110_00_DEM.tif (3600, 3600)
+[  407.1s] dem Copernicus_DSM_COG_10_S09_00_E110_00_DEM.tif (3600, 3600)
+[  408.3s] summit patch (721, 721) 2912.573486328125
+[  408.3s] heights (3361, 4001) 2912.37451171875
+[  408.5s] mask: land cells 324194 sea cells 16386 tiles 262
+[  415.8s] buildings in slab 1270156 + big 5464
+[  443.3s] ground overview (1680, 2000, 3)
+[  443.6s] tile 0/262 {'buildings': 1391, 'big': 1, 'trees': 32000, 'roads': 271}
+[  449.6s] tile 20/262 {'buildings': 51676, 'big': 272, 'trees': 468363, 'roads': 6052}
+[  456.5s] tile 40/262 {'buildings': 177367, 'big': 840, 'trees': 736078, 'roads': 18629}
+[  464.7s] tile 60/262 {'buildings': 430758, 'big': 2132, 'trees': 985085, 'roads': 44691}
+[  472.5s] tile 80/262 {'buildings': 640403, 'big': 3614, 'trees': 1219293, 'roads': 66515}
+[  479.7s] tile 100/262 {'buildings': 838035, 'big': 4298, 'trees': 1481137, 'roads': 84624}
+[  486.7s] tile 120/262 {'buildings': 962846, 'big': 4704, 'trees': 1735921, 'roads': 97205}
+[  493.2s] tile 140/262 {'buildings': 1082118, 'big': 5058, 'trees': 1980675, 'roads': 106839}
+[  499.2s] tile 160/262 {'buildings': 1174621, 'big': 5272, 'trees': 2221673, 'roads': 115223}
+[  504.9s] tile 180/262 {'buildings': 1235665, 'big': 5405, 'trees': 2417352, 'roads': 123075}
+[  510.2s] tile 200/262 {'buildings': 1254155, 'big': 5420, 'trees': 2712345, 'roads': 127350}
+[  515.3s] tile 220/262 {'buildings': 1267023, 'big': 5446, 'trees': 3075911, 'roads': 130303}
+[  520.4s] tile 240/262 {'buildings': 1269305, 'big': 5457, 'trees': 3411129, 'roads': 132434}
+[  525.1s] tile 260/262 {'buildings': 1270156, 'big': 5464, 'trees': 3653808, 'roads': 133403}
+[  525.4s] global lines 3470
+[  525.4s] done {'buildings': 1270156, 'big': 5464, 'trees': 3653815, 'roads': 133403} 62.1 MB
